@@ -61,6 +61,17 @@ Number of consecutive months a path spends with total assets below its previous 
 
 `medianMaxUw` and `worst10MaxUw` are the median and 90th-percentile worst values across all paths, computed via `quickselectSafe` on `maxUwPerPath`.
 
+### Consecutive Loss-Sell Period (worst 10%)
+
+Number of consecutive months a path sells risk assets while total assets are below the initial total assets (`consecutiveSellPeriods` / `maxConsecutiveSellPeriod`). `worst10ConsecutiveSell` is the 90th-percentile worst value across all paths — i.e., the severe 1-in-10 case — computed via `quickselectSafe` on a non-mutating copy of `consecutiveSellPeriods` (defaulting to `0` when omitted or empty):
+
+```
+worst10SellIdx = floor(0.90 × (simPaths − 1))
+worst10ConsecutiveSell = quickselectSafe(sellCopy, worst10SellIdx, ...)
+```
+
+Source: `src/core/aggregation.ts` (`aggregateResultsProduction`).
+
 ### CDF / CCDF Charts
 
 Cumulative and complementary-cumulative distribution functions of per-path statistics (maximum drawdown, stagnation period, etc.).

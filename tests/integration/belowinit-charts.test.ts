@@ -53,6 +53,7 @@ function makeDummyResultWithNewMetrics(overrides: Partial<AggregatedMetrics> = {
         worst5MaxDd: -1,
         medianMaxUw: 102,
         worst10MaxUw: 310,
+        worst10ConsecutiveSell: 36,
         maxDdPerPath: new Float32Array(simPaths),
         maxUwPerPath: new Float32Array(simPaths),
         // Below-initial and consecutive sell metrics data

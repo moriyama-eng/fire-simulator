@@ -67,6 +67,7 @@ export interface AggregatedMetrics {
   worst5MaxDd: number;
   medianMaxUw: number;
   worst10MaxUw: number;
+  worst10ConsecutiveSell: number;
   maxDdPerPath: Float32Array;
   maxUwPerPath: Float32Array;
   belowInitPeriods: Float32Array;

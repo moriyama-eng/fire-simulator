@@ -194,4 +194,63 @@ describe('aggregateResultsProduction - targetAssetMaintainRate', () => {
         expect(result.consecutiveSellPeriods).toBeInstanceOf(Float32Array);
         expect(Array.from(result.belowInitPeriods)).toEqual([0, 1, 2, 3]);
     });
+
+    it('computes worst10ConsecutiveSell at floor(0.90 * (simPaths - 1)) without mutating input', () => {
+        const simPaths = 10;
+        const dataLen = 2;
+        const mock = createMockBuffers(simPaths, dataLen, Array(simPaths).fill(100_000_000));
+        const unsortedSell = new Float32Array([24, 0, 12, 60, 6, 36, 18, 48, 30, 54]);
+        const originalOrder = Array.from(unsortedSell);
+
+        const result = aggregateResultsProduction({
+            ...mock,
+            consecutiveSellPeriods: unsortedSell,
+            simPaths,
+            dataLen,
+            percentiles: [50],
+            bankruptCount: 0,
+            targetAssetRatio: 100,
+            initialTotalAssets: 100_000_000,
+        });
+
+        // Sorted: [0, 6, 12, 18, 24, 30, 36, 48, 54, 60]
+        // index = floor(0.90 * 9) = 8 -> 54
+        expect(result.worst10ConsecutiveSell).toBe(54);
+        // Original input array must not be mutated by quickselect
+        expect(Array.from(unsortedSell)).toEqual(originalOrder);
+        expect(Array.from(result.consecutiveSellPeriods)).toEqual(originalOrder);
+    });
+
+    it('returns worst10ConsecutiveSell = 0 when consecutiveSellPeriods is undefined or empty', () => {
+        const simPaths = 4;
+        const dataLen = 2;
+        const mock = createMockBuffers(simPaths, dataLen, Array(simPaths).fill(100_000_000));
+
+        const resUndefined = aggregateResultsProduction({
+            totalsBuffer: mock.totalsBuffer,
+            cashesBuffer: mock.cashesBuffer,
+            ddsBuffer: mock.ddsBuffer,
+            maxDdPerPath: mock.maxDdPerPath,
+            maxUwPerPath: mock.maxUwPerPath,
+            simPaths,
+            dataLen,
+            percentiles: [50],
+            bankruptCount: 0,
+            targetAssetRatio: 100,
+            initialTotalAssets: 100_000_000,
+        });
+        expect(resUndefined.worst10ConsecutiveSell).toBe(0);
+
+        const resEmpty = aggregateResultsProduction({
+            ...mock,
+            consecutiveSellPeriods: new Float32Array(0),
+            simPaths,
+            dataLen,
+            percentiles: [50],
+            bankruptCount: 0,
+            targetAssetRatio: 100,
+            initialTotalAssets: 100_000_000,
+        });
+        expect(resEmpty.worst10ConsecutiveSell).toBe(0);
+    });
 });

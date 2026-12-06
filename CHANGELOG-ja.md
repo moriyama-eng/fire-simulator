@@ -5,6 +5,19 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.1.0] - 2026-12-06
+
+### 追加
+- **心理的負荷 KPI 集計指標（`worst10ConsecutiveSell`）**: `AggregatedMetrics`（`src/types/simulation.d.ts`）に元本割れ連続売却期間の下位10%点（90%タイル値・月数）を表す `worst10ConsecutiveSell` を追加し、`aggregateResultsProduction()`（`src/core/aggregation.ts`）で非破壊コピー＋`quickselectSafe`（未指定/空時 `0` フォールバック）により算出するようにしました。CLI のデフォルト標準出力スカラーサマリー JSON（`src/cli.ts`）にも追加し、`docs/reference/metrics-glossary.md` に定義を追記しました。
+- **サマリーカードへの心理的負荷 KPI 追加とモバイル優先 UX**: `src/app/summary.ts` に心理的負荷 3 指標（最大下落率 下位10%・最長停滞期間 中央値・元本割れ連続売却 下位10%）の専用ブロックを追加しました。WCAG AA 準拠の閾値色分け（緑・黄・赤）、スマホ優先の DOM 順序（基本KPI → 心理KPI → パラメータ）、対応する CCDF グラフ（`#ddHistCanvas` / `#uwHistCanvas` / `#sellChartCanvas`）へのスムーススクロールとキーボード操作、最小 32×32px タップ領域・`stopPropagation` 付き `ℹ️` ツールチップ、未実行時 `-` プレースホルダによる CLS 防止、条件変更時（dirty）の `opacity-75` ディミングを実装しました。
+- **3:4 単一シェア画像（PNG）再設計と保存完了トースト**: `#captureContainer`（`index.html`, `css/style.css`, `src/app/actions.ts`）をスマホ X タイムラインで判読しやすい 3:4（`1080×1440`、`scale: 2` で `2160×2880`）へ再設計し、基本 KPI 3 指標＋心理的負荷 KPI 3 指標（連続保存時の色クラスリセット付き）の 2 段 3 列グリッドとフォント下限（ラベル 24px 以上・心理KPI 40px 以上・基本KPI 48px 以上）を導入しました。PNG 保存成功後には X 投稿時の手動添付を案内する軽量トースト（`role="status" aria-live="polite"`）を表示します。
+- **画像なし単体完結の X 投稿テキスト刷新と加重文字数テスト（466 テスト）**: `src/i18n.ts` の `share.x.template`（日英）を空行チャンク付きの単体完結構成（前提条件＋成功率＋心理的負荷 3 指標＋共有 URL）へ刷新し、`src/app/actions.ts` に純粋関数 `buildXShareText()` を切り出しました。`tests/unit/aggregation.test.ts`・`tests/unit/summary.test.ts`・新規 `tests/unit/share-x.test.ts` で 10 件のテストを追加（計 46 ファイル・466 ケース）し、日英・最大桁・CB ON/OFF すべてで X 加重文字数 240 以下（上限 280 に対し余白 40 以上）を自動保証するとともに、`docs/internal/testing-guide.md` のパリティを更新しました。
+
+### 修正
+- **現金バッファ OFF 時のシェア出力不整合を修正**: `src/app/actions.ts` の `saveImage()`（`#capCash`）および `shareToX()`（`buildXShareText()`）において、`cashBufferToggle` が OFF の際に裏設定値（例: `1,000万円`）ではなく、PNG では `OFF`、X 投稿では `(現金なし)` / `(No Cash)` を正しく出力するよう修正しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、コア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.0.4 とビット単位で完全に一致します。**
+
 ## [v3.0.4] - 2026-11-28
 
 ### 修正

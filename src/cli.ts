@@ -27,7 +27,7 @@ function getPackageVersion(): string {
       // Continue to next candidate
     }
   }
-  return '3.0.4';
+  return '3.1.0';
 }
 
 const VERSION = getPackageVersion();
@@ -290,6 +290,7 @@ async function main(): Promise<void> {
     worst5MaxDd: simResult.worst5MaxDd,
     medianMaxUw: simResult.medianMaxUw,
     worst10MaxUw: simResult.worst10MaxUw,
+    worst10ConsecutiveSell: simResult.worst10ConsecutiveSell,
     targetAssetMaintainRate: simResult.targetAssetMaintainRate,
     usedSeed: simResult.usedSeed,
     modelType: simResult.modelType,

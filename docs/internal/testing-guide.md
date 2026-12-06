@@ -10,13 +10,13 @@
 
 ## 1. Test Overview
 
-This project uses two layers of automated testing with Vitest + jsdom across 45 TypeScript test files.
+This project uses two layers of automated testing with Vitest + jsdom across 46 TypeScript test files.
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 38 files (394 test cases) |
+| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 39 files (404 test cases) |
 | Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (62 test cases) |
-| **Total** | `tests/` | Vitest | Full test suite coverage | **45 files (456 test cases)** |
+| **Total** | `tests/` | Vitest | Full test suite coverage | **46 files (466 test cases)** |
 
 ### 1.1 Test Target Module Map
 
@@ -35,6 +35,7 @@ src/core/
 
 src/app/
 ├── charts.ts            → tests/unit/chart-helpers.test.ts, tests/integration/belowinit-charts.test.ts
+├── actions.ts           → tests/unit/share-x.test.ts
 ├── actions-url-options.ts → tests/unit/actions-url-options.test.ts
 ├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts
 ├── summary.ts           → tests/unit/summary.test.ts
