@@ -5,6 +5,19 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.1.0] - 2026-12-06
+
+### Added
+- **Psychological Load KPI Metric (`worst10ConsecutiveSell`)**: Added `worst10ConsecutiveSell` (90th-percentile worst consecutive loss-sell period in months) to `AggregatedMetrics` (`src/types/simulation.d.ts`), computed non-destructively via `quickselectSafe` in `aggregateResultsProduction()` (`src/core/aggregation.ts`) with `0` fallback for empty/undefined input, exposed in the CLI default scalar summary JSON (`src/cli.ts`), and documented in `docs/reference/metrics-glossary.md`.
+- **Summary Card Psychological Load KPIs & Mobile-First UX**: Enhanced `src/app/summary.ts` with a dedicated 3-metric Psychological Load section (Max Drawdown P10, Max Underwater Median, Loss-Sell Streak P10) using WCAG AA threshold color coding (`text-emerald-400` / `text-amber-400` / `text-rose-400`), strict mobile-first DOM ordering (Basic KPIs -> Psychological Load KPIs -> Parameters), smooth-scroll navigation to corresponding CCDF chart cards (`#ddHistCanvas`, `#uwHistCanvas`, `#sellChartCanvas`) with keyboard support, isolated `32x32px` accessible `ℹ️` tooltip triggers (`stopPropagation`), zero-CLS empty-state placeholders, and subtle `opacity-75` dimming in dirty state.
+- **3:4 Single-Image Share PNG & Save-to-Share Toast**: Redesigned `#captureContainer` (`index.html`, `css/style.css`, `src/app/actions.ts`) to a 3:4 (`1080x1440`, `scale: 2` -> `2160x2880`) mobile-X-readable layout with a 2-tier 3-column results grid incorporating all 3 psychological load KPIs (with dynamic threshold color reset across repeated saves), canvas font size floors (`>= 24px` labels, `>= 40px` psychological KPIs, `>= 48px` basic KPIs), and an accessible auto-dismissing toast (`role="status" aria-live="polite"`) guiding users to attach the saved PNG on X.
+- **Standalone X Share Text & Weighted Character Count Tests (466 Tests)**: Redesigned `share.x.template` (EN/JA) in `src/i18n.ts` and extracted `buildXShareText()` in `src/app/actions.ts` for blank-line-chunked standalone tweets containing assumptions, success rate, psychological load KPIs, and share URL within 240 X weighted characters (`>= 40`-weight margin under the 280 limit). Added 10 new unit tests across `tests/unit/aggregation.test.ts`, `tests/unit/summary.test.ts`, and `tests/unit/share-x.test.ts` (46 files / 466 cases) plus CLI summary key coverage and `docs/internal/testing-guide.md` parity.
+
+### Fixed
+- **Cash Buffer OFF Share Output Consistency**: Fixed `saveImage()` (`#capCash`) and `shareToX()` (`buildXShareText()`) in `src/app/actions.ts` so disabling `cashBufferToggle` outputs `OFF` in the share PNG and `(No Cash)` (and its localized Japanese equivalent) in X share text instead of leaking the hidden `initialCashBuffer` value.
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.0.4 against historical golden fixtures.**
+
 ## [v3.0.4] - 2026-11-28
 
 ### Fixed

@@ -115,6 +115,7 @@ describe('T3: CLI run subcommand', () => {
     expect(parsed).toHaveProperty('worst5MaxDd');
     expect(parsed).toHaveProperty('medianMaxUw');
     expect(parsed).toHaveProperty('worst10MaxUw');
+    expect(parsed).toHaveProperty('worst10ConsecutiveSell');
     expect(parsed).toHaveProperty('targetAssetMaintainRate');
     expect(parsed).toHaveProperty('usedSeed');
     expect(parsed).toHaveProperty('modelType');

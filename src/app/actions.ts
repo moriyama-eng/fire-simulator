@@ -25,7 +25,7 @@ import {
     renderDdCdfChart, renderUwCdfChart,
     renderBelowInitCdfChart, renderConsecutiveSellCdfChart,
 } from './charts.js';
-import { updateSummaryCard } from './summary.js';
+import { updateSummaryCard, getPsychMetricColorClass, formatMonthsAsYears } from './summary.js';
 import type { SimulationParams } from '../types/params.js';
 import type { AggregatedMetrics } from '../types/simulation.js';
 import type { BaseEffectiveParams } from '../analysis-state.js';
@@ -205,7 +205,9 @@ export async function saveImage(): Promise<void> {
         }
         const capCash = document.getElementById('capCash');
         if (capCash) {
-            capCash.textContent = formatCurrency(params.initialCashBuffer, '\u4e07\u5186');
+            capCash.textContent = params.cashBufferToggle
+                ? formatCurrency(params.initialCashBuffer, '\u4e07\u5186')
+                : t('summary.off');
         }
         const capExpense = document.getElementById('capExpense');
         if (capExpense) {
@@ -239,7 +241,31 @@ export async function saveImage(): Promise<void> {
         const capTargetMaintainRate = document.getElementById('capTargetMaintainRate');
         if (capTargetMaintainRate) capTargetMaintainRate.textContent = lastSimResult.targetAssetMaintainRate.toFixed(1) + '%';
         const capTargetRatio = document.getElementById('capTargetRatio');
-        if (capTargetRatio) capTargetRatio.textContent = params.targetAssetRatio.toString();
+        if (capTargetRatio) capTargetRatio.textContent = t('capture.targetLabel', [params.targetAssetRatio]);
+
+        const psychColorClasses = ['text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-slate-400', 'text-slate-500'];
+        const applyPsychCaptureMetric = (id: string, text: string, colorClass: string): void => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text;
+            el.classList.remove(...psychColorClasses);
+            el.classList.add(colorClass);
+        };
+        applyPsychCaptureMetric(
+            'capWorst10Dd',
+            `${(lastSimResult.worst10MaxDd * 100).toFixed(1)}%`,
+            getPsychMetricColorClass('maxDd', lastSimResult.worst10MaxDd)
+        );
+        applyPsychCaptureMetric(
+            'capMedianUw',
+            formatMonthsAsYears(lastSimResult.medianMaxUw),
+            getPsychMetricColorClass('medianUw', lastSimResult.medianMaxUw)
+        );
+        applyPsychCaptureMetric(
+            'capWorst10Sell',
+            formatMonthsAsYears(lastSimResult.worst10ConsecutiveSell),
+            getPsychMetricColorClass('lossSell', lastSimResult.worst10ConsecutiveSell)
+        );
 
         // 2. Transfer the chart image (temporarily change to a fixed size to maintain the PC aspect ratio even on smartphones)
         const chartCanvas = document.getElementById('assetChartCanvas') as HTMLCanvasElement | null;
@@ -369,9 +395,9 @@ export async function saveImage(): Promise<void> {
             backgroundColor: "#0f172a", // Explicitly specify the background color
             logging: false,
             width: 1080,
-            height: 1350,
+            height: 1440,
             windowWidth: 1080,
-            windowHeight: 1350,
+            windowHeight: 1440,
             x: 0,
             y: 0,
             scrollX: 0,
@@ -391,6 +417,7 @@ export async function saveImage(): Promise<void> {
         // Display feedback on success
         btn.innerHTML = `<svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>${t('button.imageSaved')}`;
         btn.classList.add('text-emerald-400');
+        showSaveImageToast();
         setTimeout(() => {
             btn.innerHTML = originalHtml;
             btn.classList.remove('text-emerald-400');
@@ -409,6 +436,73 @@ export async function saveImage(): Promise<void> {
     }
 }
 
+let saveImageToastTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Displays a lightweight auto-dismissing toast guiding users to attach
+ * the saved PNG when posting on X.
+ */
+export function showSaveImageToast(): void {
+    if (typeof document === 'undefined' || !document.body) return;
+    let toast = document.getElementById('saveImageToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'saveImageToast';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.className = 'save-toast';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = t('toast.imageSavedShareHint');
+    toast.classList.add('visible');
+    if (saveImageToastTimer !== null) {
+        clearTimeout(saveImageToastTimer);
+    }
+    saveImageToastTimer = setTimeout(() => {
+        toast?.classList.remove('visible');
+        saveImageToastTimer = null;
+    }, 3500);
+}
+
+/**
+ * Builds the standalone X share text from simulation parameters, result metrics, and share URL.
+ * Uses the active global i18n language state consistently via t(), formatCurrency(), and formatYears().
+ */
+export function buildXShareText(
+    p: Pick<
+        SimulationParams,
+        | 'initialRiskAsset'
+        | 'initialCashBuffer'
+        | 'cashBufferToggle'
+        | 'monthlyExpense'
+        | 'expectedReturn'
+        | 'volatility'
+        | 'inflationRate'
+        | 'simYears'
+    >,
+    result: Pick<AggregatedMetrics, 'successRate' | 'worst10MaxDd' | 'medianMaxUw' | 'worst10ConsecutiveSell'>,
+    shareUrl: string
+): string {
+    const cbLabel = p.cashBufferToggle
+        ? t('share.x.cbOn', [formatCurrency(p.initialCashBuffer, '\u4e07\u5186')])
+        : t('share.x.cbOff');
+
+    return t('share.x.template', [
+        formatCurrency(p.initialRiskAsset, '\u5104\u5186'),
+        cbLabel,
+        formatCurrency(p.monthlyExpense, '\u4e07\u5186'),
+        formatYears(p.simYears),
+        p.expectedReturn.toFixed(1),
+        p.volatility.toFixed(1),
+        p.inflationRate.toFixed(1),
+        result.successRate.toFixed(1),
+        (result.worst10MaxDd * 100).toFixed(1),
+        formatMonthsAsYears(result.medianMaxUw),
+        formatMonthsAsYears(result.worst10ConsecutiveSell),
+        shareUrl
+    ]);
+}
+
 // ====================================================================
 // Share to X (Twitter)
 // ====================================================================
@@ -416,24 +510,13 @@ export function shareToX(): void {
     const lastSimResult = getLastSimResult();
     if (!lastSimResult || getIsResultDirty()) return;
     const p = getParamsFromDom();
-    const s = lastSimResult.successRate.toFixed(1);
     const pctInput = document.getElementById('percentileInput') as HTMLInputElement | null;
     const url = buildSimulationUrl(p, getShareUrlOptions({
         seed: lastSimResult.usedSeed,
         percentileRaw: pctInput ? pctInput.value : '',
         lang: getLanguage()
     }));
-    const text = t('share.x.template', [
-        formatCurrency(p.initialRiskAsset, '\u5104\u5186'),
-        formatCurrency(p.initialCashBuffer, '\u4e07\u5186'),
-        formatCurrency(p.monthlyExpense, '\u4e07\u5186'),
-        p.expectedReturn.toFixed(1),
-        p.volatility.toFixed(1),
-        p.inflationRate.toFixed(1),
-        formatYears(p.simYears),
-        s,
-        url.toString()
-    ]);
+    const text = buildXShareText(p, lastSimResult, url.toString());
     window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 }
 

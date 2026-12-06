@@ -93,6 +93,7 @@ export interface DummySimResultOverrides {
   worst5MaxDd?: number;
   medianMaxUw?: number;
   worst10MaxUw?: number;
+  worst10ConsecutiveSell?: number;
   belowInitPeriods?: Float32Array;
   consecutiveSellPeriods?: Float32Array;
   usedSeed?: number;
@@ -138,6 +139,7 @@ export function makeDummySimResult(overrides: DummySimResultOverrides = {}): Agg
     worst5MaxDd: overrides.worst5MaxDd ?? -1,
     medianMaxUw: overrides.medianMaxUw ?? 102,
     worst10MaxUw: overrides.worst10MaxUw ?? 310,
+    worst10ConsecutiveSell: overrides.worst10ConsecutiveSell ?? 0,
     maxDdPerPath: new Float32Array(1000),
     maxUwPerPath: new Float32Array(1000),
     belowInitPeriods: overrides.belowInitPeriods ?? new Float32Array(1000),

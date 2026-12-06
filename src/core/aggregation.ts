@@ -93,6 +93,13 @@ export function aggregateResultsProduction({
     const medianMaxUw = quickselectSafe(uwCopy, medianIdx, 0, uwCopy.length - 1);
     const worst10MaxUw = quickselectSafe(uwCopy, worst10UwIdx, 0, uwCopy.length - 1);
 
+    let worst10ConsecutiveSell = 0;
+    if (consecutiveSellPeriods && consecutiveSellPeriods.length > 0) {
+        const sellCopy = Float32Array.from(consecutiveSellPeriods);
+        const worst10SellIdx = Math.min(worst10UwIdx, sellCopy.length - 1);
+        worst10ConsecutiveSell = quickselectSafe(sellCopy, worst10SellIdx, 0, sellCopy.length - 1);
+    }
+
     // Calculation of target asset maintenance probability
     // targetAssetThreshold = initial total assets * targetAssetRatio
     // Determine if the total assets in the final month (index dataLen-1) are at or above the threshold
@@ -129,6 +136,7 @@ export function aggregateResultsProduction({
         finalMedian,
         worst10MaxDd, worst5MaxDd,
         medianMaxUw, worst10MaxUw,
+        worst10ConsecutiveSell,
         maxDdPerPath: toFloat32Array(maxDdPerPath, simPaths),
         maxUwPerPath: toFloat32Array(maxUwPerPath, simPaths),
         belowInitPeriods: toFloat32Array(belowInitPeriods, simPaths),

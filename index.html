@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="header.title">FIRE モンテカルロ・シミュレータ</title>
-    <meta name="app-version" content="3.0.4">
+    <meta name="app-version" content="3.1.0">
     <meta name="description"
         content="Using Monte Carlo simulation with risk assets and a cash buffer, calculate the probability of achieving FIRE.">
     <!-- FOUC Prevention Gate -->
@@ -69,8 +69,8 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- App CSS -->
-    <link rel="stylesheet" href="css/tailwind.css?v=3.0.4">
-    <link rel="stylesheet" href="css/style.css?v=3.0.4">
+    <link rel="stylesheet" href="css/tailwind.css?v=3.1.0">
+    <link rel="stylesheet" href="css/style.css?v=3.1.0">
 </head>
 
 <body class="text-slate-100 min-h-screen">
@@ -1181,7 +1181,7 @@
             <p class="text-slate-300 text-sm font-bold tracking-wider mb-2" data-i18n="footer.title">FIRE モンテカルロ・シミュレータ
             </p>
             <p class="text-slate-500 text-xs mb-4 flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                <span>v3.0.4</span>
+                <span>v3.1.0</span>
 
                 <span class="hidden sm:inline text-slate-700">|</span>
                 <a href="https://github.com/moriyama-eng/fire-simulator" target="_blank" rel="noopener noreferrer"
@@ -1206,88 +1206,88 @@
         </div>
     </footer>
 
-    <!-- Off-screen container for image saving (1080x1350, 4:5 ratio spec) -->
+    <!-- Off-screen container for image saving (1080x1440, 3:4 ratio spec) -->
     <!-- Use position: fixed to completely block the influence of the viewport and scrolling -->
 
     <div id="captureContainer">
-        <!-- Header (fixed height with title vertically centered, minimal top margin) -->
-        <div class="h-[140px] flex items-center justify-center px-12">
-            <h1 class="font-extrabold tracking-tight text-[52px] text-slate-200 leading-[1.2] m-0 text-center drop-shadow-[0_4px_20px_#6366f166]"
+        <!-- Header (height 100px) -->
+        <div class="h-[100px] shrink-0 flex items-center justify-center px-10">
+            <h1 class="font-extrabold tracking-tight text-[44px] text-slate-200 leading-[1.2] m-0 text-center drop-shadow-[0_4px_20px_#6366f166]"
                 data-i18n="capture.title">
                 FIRE モンテカルロ・シミュレータ
             </h1>
         </div>
 
-        <!-- Content area (fixed heights stacked, margins strictly managed) -->
+        <!-- Content area (fixed heights stacked, 4x10px gaps total with outer #captureContainer gap) -->
         <div class="flex-1 px-8 flex flex-col gap-[10px]">
-            <!-- Simulation conditions (height 320px) -->
-            <div class="bg-slate-900/60 rounded-3xl border border-slate-700/50 p-5 shadow-2xl relative h-[320px]">
+            <!-- Simulation conditions (metadata band, height 270px) -->
+            <div class="bg-slate-900/60 rounded-3xl border border-slate-700/50 px-6 py-4 shadow-2xl relative h-[270px] shrink-0">
                 <div
                     class="absolute inset-0 bg-gradient-to-b from-indigo-500/5 to-transparent rounded-3xl pointer-events-none">
                 </div>
-                <h2 class="font-bold text-indigo-300 mb-5 flex items-center gap-4 text-[30px]">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <h2 class="font-bold text-indigo-300 mb-3 flex items-center gap-3 text-[28px]">
+                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
                         </path>
                     </svg>
                     <span data-i18n="capture.conditionTitle">シミュレーション条件</span>
                 </h2>
-                <div class="grid grid-cols-2 gap-y-5 gap-x-6 text-2xl text-slate-300 px-4">
+                <div class="grid grid-cols-2 gap-y-2 gap-x-6 text-[26px] leading-normal text-slate-300 px-2">
                     <!-- Row 1 -->
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">💰</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💰</span>
                         <span><span data-i18n="capture.riskAsset">リスク資産:</span> <strong id="capRiskAsset"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-億円</strong></span>
                     </div>
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">💴</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💴</span>
                         <span><span data-i18n="capture.cashBuffer">現金バッファ:</span> <strong id="capCash"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-万円</strong></span>
                     </div>
 
                     <!-- Row 2: Monthly withdrawal + fluctuation model -->
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">💸</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💸</span>
                         <span><span data-i18n="capture.expense">月間取崩し:</span> <strong id="capExpense"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-万円</strong></span>
                     </div>
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">🌊</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">🌊</span>
                         <span><span data-i18n="capture.model">変動モデル:</span> <strong id="capModel"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
                                 data-i18n="capture.emptyModel">対数正規分布</strong></span>
                     </div>
 
                     <!-- Row 3: Return/volatility + inflation rate -->
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">📈</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">📈</span>
                         <span><span data-i18n="capture.returnVol">ﾘﾀｰﾝ / ﾎﾞﾗ:</span> <strong id="capReturnVol"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-%/-%</strong></span>
                     </div>
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">📉</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">📉</span>
                         <span><span data-i18n="capture.inflation">インフレ率:</span> <strong id="capInf"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-%</strong></span>
                     </div>
 
                     <!-- Row 4: Period + spending guardrail -->
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">⏳</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">⏳</span>
                         <span><span data-i18n="capture.years">期間:</span> <strong id="capYears"
-                                class="text-white font-bold text-[30px] whitespace-nowrap"
+                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-年</strong></span>
                     </div>
-                    <div class="flex items-center gap-3"><span class="text-[28px] leading-none">🛡️</span>
+                    <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">🛡️</span>
                         <span><span data-i18n="capture.guardrail">支出ガードレール:</span> <strong id="capGuardrail"
-                                class="text-white font-bold text-[30px] whitespace-nowrap">OFF</strong></span>
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap">OFF</strong></span>
                     </div>
                 </div>
             </div>
 
-            <!-- Total assets progression (height 480px) -->
+            <!-- Total assets progression (height 460px) -->
             <div
-                class="bg-slate-900/60 rounded-3xl border border-slate-700/50 pt-5 pb-5 shadow-2xl flex flex-col h-[480px]">
-                <h2 class="font-bold text-indigo-300 mb-4 px-10 flex items-center gap-4 text-[30px]">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                class="bg-slate-900/60 rounded-3xl border border-slate-700/50 pt-4 pb-4 shadow-2xl flex flex-col h-[460px] shrink-0">
+                <h2 class="font-bold text-indigo-300 mb-3 px-8 flex items-center gap-3 text-[28px]">
+                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z">
                         </path>
@@ -1301,47 +1301,76 @@
                 </div>
             </div>
 
-            <!-- Simulation results (height 315px) -->
+            <!-- Simulation results: 2-tier 3-column grid (height 480px) -->
             <div
-                class="bg-indigo-900/40 rounded-3xl border border-indigo-500/40 p-6 shadow-[0_0_40px_#6366f133] relative overflow-hidden h-[315px]">
+                class="bg-indigo-900/40 rounded-3xl border border-indigo-500/40 px-6 py-4 shadow-[0_0_40px_#6366f133] relative overflow-hidden h-[480px] shrink-0">
                 <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 mix-blend-overlay">
                 </div>
-                <div class="relative z-10">
-                    <div class="flex items-baseline justify-between mb-4">
-                        <h2 class="font-bold text-indigo-300 flex items-center gap-4 text-[30px]">
-                            <span class="text-[32px] leading-none">🏆</span> <span
+                <div class="relative z-10 h-full flex flex-col justify-start">
+                    <div class="flex items-baseline justify-between mb-2.5">
+                        <h2 class="font-bold text-indigo-300 flex items-center gap-3 text-[28px]">
+                            <span class="text-[28px] leading-none">🏆</span> <span
                                 data-i18n="capture.resultTitle">シミュレーション結果</span>
                         </h2>
-                        <div id="capExecTime" class="text-slate-400 text-[24px] font-medium"></div>
+                        <div id="capExecTime" class="text-slate-400 text-[22px] font-medium tabular-nums"></div>
                     </div>
-                    <div class="flex flex-col gap-3 text-slate-200 px-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-4"><span class="text-[32px] leading-none">🔥</span>
-                                <span class="font-bold text-[30px]" data-i18n="capture.successRate">FIRE 成功率</span>
+
+                    <!-- Top tier: Basic survival & wealth KPIs -->
+                    <div class="grid grid-cols-3 gap-4 text-slate-200">
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-4 pb-6 flex flex-col justify-start gap-3 h-[178px]">
+                            <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
+                                <span class="leading-none">🔥</span>
+                                <span data-i18n="capture.successRate">FIRE 成功率</span>
                             </div>
                             <strong id="capSuccess"
-                                class="font-black text-emerald-400 drop-shadow-lg text-[64px]">-%</strong>
+                                class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.15] tabular-nums whitespace-nowrap">-%</strong>
                         </div>
-                        <div class="h-px bg-indigo-500/20 w-full"></div>
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-4"><span class="text-[32px] leading-none">💰</span>
-                                <span class="font-bold text-[30px]" data-i18n="capture.finalMedian">最終総資産(中央値)</span>
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-4 pb-6 flex flex-col justify-start gap-3 h-[178px]">
+                            <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
+                                <span class="leading-none">💰</span>
+                                <span data-i18n="capture.finalMedian">最終総資産(中央値)</span>
                             </div>
-                            <strong id="capMedian" class="font-black text-blue-300 drop-shadow-lg text-[52px]"
+                            <strong id="capMedian"
+                                class="font-black text-blue-300 drop-shadow-lg text-[48px] leading-[1.15] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-億円</strong>
                         </div>
-                        <div class="h-px bg-indigo-500/20 w-full"></div>
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-4"><span class="text-[32px] leading-none">🎯</span>
-                                <span class="font-bold text-[30px]"
-                                    data-i18n="capture.targetMaintainRate">目標資産維持確率</span>
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3 pb-6 flex flex-col justify-start gap-1.5 h-[178px]">
+                            <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
+                                <span class="leading-none">🎯</span>
+                                <span data-i18n="capture.targetMaintainRate">目標資産維持確率</span>
                             </div>
-                            <div class="text-right">
+                            <div>
                                 <strong id="capTargetMaintainRate"
-                                    class="font-black text-emerald-400 drop-shadow-lg text-[64px]">-%</strong>
-                                <div class="text-[20px] text-slate-400"><span data-i18n="capture.targetLabel">(目標:
-                                    </span><span id="capTargetRatio">100</span>%)
-                                </div>
+                                    class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.08] tabular-nums whitespace-nowrap block">-%</strong>
+                                <div id="capTargetRatio" class="text-[22px] leading-tight text-slate-400 mt-0.5 whitespace-nowrap">(初期比 100%以上)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider + Psychological Load subheading -->
+                    <div class="border-t border-indigo-400/30 pt-2.5 mt-2.5">
+                        <h3 class="font-bold text-indigo-300 text-[24px] leading-tight mb-2 flex items-center gap-2">
+                            <span data-i18n="capture.psychHeading">心理的負荷（下振れ目安）</span>
+                        </h3>
+                        <!-- Bottom tier: Psychological load KPIs -->
+                        <div class="grid grid-cols-3 gap-4 text-slate-200">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
+                                <span class="text-[24px] leading-tight font-semibold text-slate-200"
+                                    data-i18n="capture.psychMaxDd">最大下落(下位10%)</span>
+                                <strong id="capWorst10Dd"
+                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-%</strong>
+                            </div>
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
+                                <span class="text-[24px] leading-tight font-semibold text-slate-200"
+                                    data-i18n="capture.psychMedianUw">最長停滞(中央値)</span>
+                                <strong id="capMedianUw"
+                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-</strong>
+                            </div>
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
+                                <span class="text-[24px] leading-tight font-semibold text-slate-200"
+                                    data-i18n="capture.psychLossSell">元本割れ売却(下位10%)</span>
+                                <strong id="capWorst10Sell"
+                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-</strong>
                             </div>
                         </div>
                     </div>
@@ -1349,13 +1378,13 @@
             </div>
         </div>
 
-        <!-- Footer / Credit (height 100px) -->
+        <!-- Footer / Credit (height 90px) -->
         <div
-            class="h-[100px] px-10 border-t border-slate-800/50 flex flex-row items-center justify-between text-slate-400 gap-3">
+            class="h-[90px] shrink-0 px-10 border-t border-slate-800/50 flex flex-row items-center justify-between text-slate-400 gap-3">
             <div class="flex flex-row items-center gap-3">
                 <span class="text-[24px]">🌐</span>
                 <span id="capFooterUrl" class="text-[22px] font-semibold">https://moriyama-eng.github.io/fire-simulator/
-                    | v3.0.4</span>
+                    | v3.1.0</span>
             </div>
             <div class="flex flex-row items-center gap-3">
                 <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current">
