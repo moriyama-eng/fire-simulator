@@ -70,6 +70,7 @@ The summary mode additionally includes:
   "worst5MaxDd": -1.0,
   "medianMaxUw": 108,
   "worst10MaxUw": 315,
+  "worst10ConsecutiveSell": 36,
   "targetAssetMaintainRate": 88.3,
   "usedSeed": 123456,
   "modelType": "log-normal",

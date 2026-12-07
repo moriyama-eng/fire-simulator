@@ -95,7 +95,7 @@ describe('summary cards', () => {
         expect(sellCard.innerHTML).toContain('text-emerald-400');
 
         setLanguage('en');
-        expect(formatMonthsAsYears(30)).toBe('2.5 yrs');
+        expect(formatMonthsAsYears(30)).toBe('2.5 years');
     });
 
     it('computes psychological KPI threshold color classes accurately at all boundaries', () => {
@@ -133,10 +133,10 @@ describe('summary cards', () => {
         expect(sections).toEqual(['results', 'basic-kpis', 'psych-kpis', 'params']);
 
         const resultsEl = document.querySelector('[data-summary-section="results"]')!;
-        expect(resultsEl.className).toContain('opacity-75');
+        expect(resultsEl.className).toContain('opacity-60');
     });
 
-    it('scrolls smoothly to target CCDF chart card on click and blocks scroll on tooltip click', () => {
+    it('scrolls smoothly to target CCDF chart card on jump button click and keeps tooltip isolated without nested interactive elements', () => {
         document.body.innerHTML = `
             <div id="summaryCardContainer"></div>
             <div class="glass-card" id="ddCard"><canvas id="ddHistCanvas"></canvas></div>
@@ -160,20 +160,91 @@ describe('summary cards', () => {
         );
 
         const maxDdCard = document.querySelector('[data-psych-kpi="maxDd"]') as HTMLElement;
+        const maxDdJumpBtn = maxDdCard.querySelector('button[data-scroll-target="ddHistCanvas"]') as HTMLButtonElement;
         const tooltipTrigger = maxDdCard.querySelector('[data-tooltip-stop="true"]') as HTMLElement;
+
+        // Non-nested A11y structure: jump button must NOT contain tooltip trigger, and card wrapper must NOT be role="button"
+        expect(maxDdCard.getAttribute('role')).toBeNull();
+        expect(maxDdJumpBtn).not.toBeNull();
+        expect(maxDdJumpBtn.contains(tooltipTrigger)).toBe(false);
+        expect(tooltipTrigger.contains(maxDdJumpBtn)).toBe(false);
+        expect(maxDdJumpBtn.getAttribute('aria-label')).toBeTruthy();
 
         // Clicking tooltip must NOT trigger card scroll
         tooltipTrigger.click();
         expect(ddScroll).not.toHaveBeenCalled();
 
-        // Clicking card triggers smooth scroll
-        maxDdCard.click();
+        // Clicking jump button triggers smooth scroll
+        maxDdJumpBtn.click();
         expect(ddScroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
 
-        (document.querySelector('[data-psych-kpi="medianUw"]') as HTMLElement).click();
+        (document.querySelector('[data-psych-kpi="medianUw"] button[data-scroll-target="uwHistCanvas"]') as HTMLButtonElement).click();
         expect(uwScroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
 
-        (document.querySelector('[data-psych-kpi="lossSell"]') as HTMLElement).click();
+        (document.querySelector('[data-psych-kpi="lossSell"] button[data-scroll-target="sellChartCanvas"]') as HTMLButtonElement).click();
         expect(sellScroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    });
+
+    it('uses unified probability labels and chart-linked tooltips without percentile jargon or color legend in JA and EN', () => {
+        document.body.innerHTML = '<div id="summaryCardContainer"></div>';
+
+        setLanguage('ja');
+        updateSummaryCard(makeSummaryResult({ worst10MaxDd: -0.4, medianMaxUw: 36, worst10ConsecutiveSell: 24 }), makeSummaryParams());
+        const jaCardText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(jaCardText).toContain('最大下落率（発生確率10%）');
+        expect(jaCardText).toContain('最長停滞期間（発生確率50%）');
+        expect(jaCardText).toContain('元本割れ連続売却（発生確率10%）');
+        expect(jaCardText).toContain('クリック／タップで該当グラフへ移動');
+        expect(jaCardText).not.toContain('下位10%');
+        expect(jaCardText).not.toContain('↓');
+
+        const jaTooltips = Array.from(document.querySelectorAll('#tooltip-container .tooltip-text'))
+            .map(el => el.textContent ?? '')
+            .join('\n');
+        expect(jaTooltips).toContain('最大ドローダウン 発生確率');
+        expect(jaTooltips).toContain('最長停滞期間 発生確率');
+        expect(jaTooltips).toContain('初期総資産割れ時 リスク資産連続売却期間 発生確率');
+        expect(jaTooltips).toContain('残り期間を加算します');
+        expect(jaTooltips).not.toContain('%タイル');
+
+        setLanguage('en');
+        updateSummaryCard(makeSummaryResult({ worst10MaxDd: -0.4, medianMaxUw: 36, worst10ConsecutiveSell: 24 }), makeSummaryParams());
+        const enCardText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(enCardText).toContain('Max Drawdown (10% Prob)');
+        expect(enCardText).toContain('Max Underwater (50% Prob)');
+        expect(enCardText).toContain('Loss-Sell Streak (10% Prob)');
+        expect(enCardText).toContain('Click or tap a card to jump to its chart');
+        expect(enCardText).not.toContain('P10');
+        expect(enCardText).not.toContain('Prob.');
+        expect(enCardText).not.toContain('↓');
+
+        const enTooltips = Array.from(document.querySelectorAll('#tooltip-container .tooltip-text'))
+            .map(el => el.textContent ?? '')
+            .join('\n');
+        expect(enTooltips).toContain('Max Drawdown Probability');
+        expect(enTooltips).toContain('Longest Underwater Period Probability');
+        expect(enTooltips).toContain('Consecutive Risk-Asset Sales While Below Initial Assets Probability');
+        expect(enTooltips).toContain('until the end of the simulation');
+        expect(enTooltips).not.toContain('percentile');
+    });
+
+    it('renders accessible info tooltips on basic KPIs in empty state and scopes data-i18n updates to summaryCardContainer', () => {
+        document.body.innerHTML = `
+            <div id="outsideSentinel" data-i18n="summary.title">KEEP_ME</div>
+            <div id="summaryCardContainer"></div>
+        `;
+        setLanguage('ja');
+        renderEmptySummaryCard();
+
+        // Outside [data-i18n] element must NOT be overwritten
+        expect(document.getElementById('outsideSentinel')?.textContent).toBe('KEEP_ME');
+
+        // Empty state basic KPIs (Success Rate + Target Asset Maintenance Rate) and 3 psych KPIs all have aria-labeled tooltips
+        const tooltipTriggers = document.querySelectorAll('#summaryCardContainer .tooltip-container[aria-label]');
+        expect(tooltipTriggers.length).toBe(5);
+
+        // Executed state must also keep outside element untouched
+        updateSummaryCard(makeSummaryResult(), makeSummaryParams());
+        expect(document.getElementById('outsideSentinel')?.textContent).toBe('KEEP_ME');
     });
 });

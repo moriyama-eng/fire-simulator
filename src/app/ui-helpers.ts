@@ -181,8 +181,15 @@ export function initTooltips(): void {
                 left = tooltipWidth / 2 + tooltipMargin;
             }
 
+            let top = triggerRect.top - tooltipHeight - tooltipMargin;
+            if (top < tooltipMargin) {
+                top = triggerRect.bottom + tooltipMargin;
+            }
+            const maxTop = Math.max(tooltipMargin, window.innerHeight - tooltipHeight - tooltipMargin);
+            top = Math.min(Math.max(top, tooltipMargin), maxTop);
+
             tooltip.style.left = `${left}px`;
-            tooltip.style.top = `${triggerRect.top - tooltipHeight - tooltipMargin}px`;
+            tooltip.style.top = `${top}px`;
             tooltip.style.transform = 'translateX(-50%)';
         };
 

@@ -39,10 +39,11 @@ The return value of `aggregateResultsProduction()` with the following meta field
 | `percentiles` | `number[]` | Percentile levels computed (e.g., `[10, 30, 50, 70, 90]`) |
 | `successRate` | `number` | Success rate (%) |
 | `finalMedian` | `number` | Median total assets at final month |
-| `worst10MaxDd` | `number` | Worst 10th-percentile maximum drawdown |
-| `worst5MaxDd` | `number` | Worst 5th-percentile maximum drawdown |
-| `medianMaxUw` | `number` | Median longest stagnation period (months) |
-| `worst10MaxUw` | `number` | Worst 10th-percentile longest stagnation period |
+| `worst10MaxDd` | `number` | 10% probability level (10th percentile) maximum drawdown |
+| `worst5MaxDd` | `number` | 5% probability level (5th percentile) maximum drawdown |
+| `medianMaxUw` | `number` | 50% probability level (median) longest stagnation period (months) |
+| `worst10MaxUw` | `number` | 10% probability level (90th percentile) longest stagnation period (months) |
+| `worst10ConsecutiveSell` | `number` | 10% probability level (90th percentile) longest consecutive risk-asset sell period while below initial total assets (months) |
 | `totalPercentileData` | `Float32Array[]` | Total assets percentile time series (pre-conversion) |
 | `cashPercentileData` | `Float32Array[]` | Cash buffer percentile time series |
 | `ddPercentileData` | `Float32Array[]` | Drawdown percentile time series |

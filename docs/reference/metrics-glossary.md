@@ -59,11 +59,15 @@ Source: `src/core/aggregation.ts` (`aggregateResultsProduction`).
 
 Number of consecutive months a path spends with total assets below its previous peak (high-water mark). Longest such period per path is tracked (`maxUwMonths`). Note that consecutive months below the *initial* total assets are tracked separately by `belowInitPeriods` (`maxBelowInitPeriod`).
 
-`medianMaxUw` and `worst10MaxUw` are the median and 90th-percentile worst values across all paths, computed via `quickselectSafe` on `maxUwPerPath`.
+For paths that go bankrupt at month `t`, the remaining simulation months (`remainingMonths = (totalMonths - t) + 1`) are added so that bankruptcy is treated as remaining underwater until the end of the simulation (`src/core/simulation.ts`).
+
+`medianMaxUw` and `worst10MaxUw` are the 50th-percentile (50% probability level on the CCDF chart) and 90th-percentile (10% probability level) values across all paths, computed via `quickselectSafe` on `maxUwPerPath`.
 
 ### Consecutive Loss-Sell Period (worst 10%)
 
-Number of consecutive months a path sells risk assets while total assets are below the initial total assets (`consecutiveSellPeriods` / `maxConsecutiveSellPeriod`). `worst10ConsecutiveSell` is the 90th-percentile worst value across all paths — i.e., the severe 1-in-10 case — computed via `quickselectSafe` on a non-mutating copy of `consecutiveSellPeriods` (defaulting to `0` when omitted or empty):
+Number of consecutive months a path sells risk assets while total assets are below the initial total assets (`consecutiveSellPeriods` / `maxConsecutiveSellPeriod`). For paths that go bankrupt at month `t`, the remaining simulation months (`remainingMonths = (totalMonths - t) + 1`) are added as if selling continues until the end of the simulation (`src/core/simulation.ts`).
+
+`worst10ConsecutiveSell` is the 90th-percentile worst value across all paths — i.e., the 10% probability level (severe 1-in-10 case, corresponding to 10% on the CCDF chart) — computed via `quickselectSafe` on a non-mutating copy of `consecutiveSellPeriods` (defaulting to `0` when omitted or empty):
 
 ```
 worst10SellIdx = floor(0.90 × (simPaths − 1))
@@ -71,6 +75,18 @@ worst10ConsecutiveSell = quickselectSafe(sellCopy, worst10SellIdx, ...)
 ```
 
 Source: `src/core/aggregation.ts` (`aggregateResultsProduction`).
+
+### Psychological Load KPIs (Summary Card Mapping & Color Heuristics)
+
+The summary card's Psychological Load block displays three downside metrics mapped directly to the vertical "Probability" axis of the distribution charts:
+
+| Summary Card Label (EN / JA) | Metric Field | Chart Probability Level | Corresponding Chart |
+|---|---|---|---|
+| `Max Drawdown (10% Prob)` / `最大下落率（発生確率10%）` | `worst10MaxDd` | 10% (10th percentile, negative) | Max Drawdown Probability |
+| `Max Underwater (50% Prob)` / `最長停滞期間（発生確率50%）` | `medianMaxUw` | 50% (50th percentile) | Longest Underwater Period Probability |
+| `Loss-Sell Streak (10% Prob)` / `元本割れ連続売却（発生確率10%）` | `worst10ConsecutiveSell` | 10% (90th percentile) | Consecutive Risk-Asset Sales While Below Initial Assets Probability |
+
+> **Note on UI threshold colors**: The three-tier green / amber / rose text colors applied in `getPsychMetricColorClass()` (`src/app/summary.ts` — Max Drawdown `-30% / -50%`, Max Underwater `36 / 72 months`, Loss-Sell Streak `12 / 36 months`) are tool-specific visual heuristics for quick readability, not standardized clinical or financial stress criteria.
 
 ### CDF / CCDF Charts
 

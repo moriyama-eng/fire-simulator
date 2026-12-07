@@ -5,6 +5,15 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.1.1] - 2026-12-08
+
+### 修正
+- **心理的負荷 KPI の「発生確率」表記統一とグラフ対応ツールチップ刷新**: 英語版 `worst10ConsecutiveSell`（90%タイル＝発生確率 10%）における `P10` 誤表記を修正し、サマリーカード・3:4 共有 PNG（`index.html`、`text-[22px] whitespace-nowrap` による 1 行収まり調整）・X 投稿文（`src/i18n.ts`）の心理的負荷ラベルを分布グラフ縦軸と整合する表記（JA UI: `発生確率10%` / `発生確率50%`、JA PNG・X: `確率10%` / `確率50%`、EN 全出力面: `10% Prob` / `50% Prob`）へ統一しました。心理的負荷ツールチップから `%タイル` 表記を廃し、対応する分布グラフの正式名称および破綻時は終了まで継続加算される仕様を明記しました（`chart.uw.tooltip` および `index.html` 静的フォールバックへも同期）。
+- **サマリーカードのレイアウト・アクセシビリティ・ツールチップ反転修正**: 心理的負荷 KPI カード（`src/app/summary.ts`）をデスクトップ・モバイル共通の `flex-col` 構成＋`ℹ️` 全カード右上固定へ統一し、不自然な `↓` 矢印を撤去、モバイル見出しを `flex-col sm:flex-row` で整理してクリック／タップ誘導文言を明確化しました。兄弟配置のネイティブ `<button type="button">`（`z-10`、`focus-visible:ring-2`、i18n `aria-label`）と `.tooltip-container`（`z-index: 110`）による非ネスト A11y 構造へ刷新し、`FIRE 成功率` と未実行状態の `目標資産維持確率` への `ℹ️` 統一、`isDirty` 時の `opacity-60` 視認性向上、`#summaryCardContainer` への `[data-i18n]` 再適用スコープ限定、`formatMonthsAsYears()` の英語単位 `years` 統一、および `positionTooltip()`（`src/app/ui-helpers.ts`）の上端はみ出し時下側反転・ビューポートクランプを実装しました。
+- **X 投稿文の可読性改善とドキュメントパリティ整合**: 日英 `share.x.template` を正式ヘッダー＋ ` | ` 区切りに統一（`$3K/mo` との `/` 衝突を解消）し、`tests/unit/share-x.test.ts` の加重文字数上限を一律 `<= 260` に整理しました。`tests/unit/summary.test.ts` および新規 `tests/unit/ui-helpers-tooltip.test.ts` を含め全 47 ファイル・471 ケースへ拡充し、`docs/reference/metrics-glossary.md`・`docs/reference/headless-api.md`・`docs/guide/cli-usage.md`・`docs/guide/getting-started.md`・`docs/internal/testing-guide.md` を実装と完全整合させました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、コア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.1.0 とビット単位で完全に一致します。**
+
 ## [v3.1.0] - 2026-12-06
 
 ### 追加

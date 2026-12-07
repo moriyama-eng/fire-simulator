@@ -27,7 +27,7 @@ function getPackageVersion(): string {
       // Continue to next candidate
     }
   }
-  return '3.1.0';
+  return '3.1.1';
 }
 
 const VERSION = getPackageVersion();
