@@ -70,12 +70,12 @@ export function getPsychMetricColorClass(kind: PsychMetricKind, value: number): 
 
 /**
  * Formats a duration in months as years with 1 decimal place
- * according to the current UI language (e.g., "4.2 yrs" in EN).
+ * according to the current UI language (e.g., "4.2 years" in EN).
  */
 export function formatMonthsAsYears(months: number): string {
     const lang = getLanguage() || '';
     const yrs = (months / 12).toFixed(1);
-    return lang.startsWith('ja') ? `${yrs}\u5e74` : `${yrs} yrs`;
+    return lang.startsWith('ja') ? `${yrs}\u5e74` : `${yrs} years`;
 }
 
 function bindPsychKpiInteractions(container: HTMLElement): void {
@@ -99,21 +99,11 @@ function bindPsychKpiInteractions(container: HTMLElement): void {
         }
     };
 
-    container.querySelectorAll<HTMLElement>('[data-scroll-target]').forEach(card => {
-        const targetId = card.getAttribute('data-scroll-target');
+    container.querySelectorAll<HTMLElement>('[data-scroll-target]').forEach(btn => {
+        const targetId = btn.getAttribute('data-scroll-target');
         if (!targetId) return;
 
-        card.addEventListener('click', (e: MouseEvent) => {
-            const targetEl = e.target as HTMLElement | null;
-            if (targetEl?.closest('[data-tooltip-stop="true"]')) return;
-            scrollToTargetChart(targetId);
-        });
-
-        card.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            const targetEl = e.target as HTMLElement | null;
-            if (targetEl?.closest('[data-tooltip-stop="true"]')) return;
-            e.preventDefault();
+        btn.addEventListener('click', () => {
             scrollToTargetChart(targetId);
         });
     });
@@ -130,30 +120,29 @@ function renderPsychKpiCard(opts: {
 }): string {
     const labelText = t(opts.labelKey);
     const tooltipAria = t('summary.psych.tooltipAria', [labelText]);
-    const interactiveAttrs = opts.interactive
-        ? `data-scroll-target="${opts.scrollTarget}" role="button" tabindex="0"`
-        : '';
-    const interactiveClasses = opts.interactive
-        ? 'cursor-pointer hover:border-indigo-400/50 hover:bg-slate-900/80 focus:outline-none focus:ring-2 focus:ring-indigo-400/60'
+    const jumpAria = t('summary.psych.jumpAria', [labelText]);
+    const interactiveContainerClasses = opts.interactive
+        ? 'hover:border-indigo-400/50 hover:bg-slate-900/80'
         : '';
 
     return `
-        <div data-psych-kpi="${opts.kind}" ${interactiveAttrs}
-            class="flex sm:flex-col items-center sm:items-stretch justify-between gap-2 p-3 rounded-lg bg-slate-900/60 border border-slate-700/50 transition-colors ${interactiveClasses}">
-            <div class="flex items-center gap-1 min-w-0">
+        <div data-psych-kpi="${opts.kind}"
+            class="relative flex flex-col justify-between gap-1.5 sm:gap-2 p-3 rounded-lg bg-slate-900/60 border border-slate-700/50 transition-colors ${interactiveContainerClasses}">
+            <div class="flex items-center justify-between gap-2 min-w-0">
                 <span class="text-xs text-slate-200 font-semibold leading-snug" data-i18n="${opts.labelKey}">${labelText}</span>
                 <div class="tooltip-container tooltip-center-align shrink-0" data-tooltip-stop="true" tabindex="0" aria-label="${tooltipAria}">
-                    <span class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] -my-1.5 rounded-full text-xs cursor-pointer text-indigo-400 hover:text-indigo-300 hover:bg-slate-800/70">ℹ️</span>
+                    <span class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] -my-1.5 -mr-1.5 rounded-full text-xs cursor-pointer text-indigo-400 hover:text-indigo-300 hover:bg-slate-800/70">ℹ️</span>
                     <div class="tooltip-text">
                         ${t(opts.tooltipKey)}
                     </div>
                 </div>
             </div>
-            <div class="flex items-center shrink-0">
+            <div class="flex items-center">
                 <p class="text-xl sm:text-2xl font-bold tabular-nums whitespace-nowrap ${opts.colorClass} drop-shadow-sm">
                     ${opts.valueText}
                 </p>
             </div>
+            ${opts.interactive ? `<button type="button" data-scroll-target="${opts.scrollTarget}" aria-label="${jumpAria}" class="absolute inset-0 z-10 rounded-lg cursor-pointer bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"></button>` : ''}
         </div>
     `;
 }
@@ -195,7 +184,7 @@ export function updateSummaryCard(
     const lossSellText = hasLossSell ? formatMonthsAsYears(result.worst10ConsecutiveSell as number) : '-';
     const lossSellColor = hasLossSell ? getPsychMetricColorClass('lossSell', result.worst10ConsecutiveSell as number) : 'text-slate-500';
 
-    const kpiDimClass = isDirty ? 'opacity-75 transition-opacity duration-200' : 'transition-opacity duration-200';
+    const kpiDimClass = isDirty ? 'opacity-60 transition-opacity duration-200' : 'transition-opacity duration-200';
 
     container.innerHTML = `
         <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden group">
@@ -213,9 +202,15 @@ export function updateSummaryCard(
                 <div data-summary-section="results" class="${kpiDimClass}">
                     <div data-summary-section="basic-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
-                            <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest mb-1 flex justify-between">
-                                <span data-i18n="summary.successRate">${t('summary.successRate')}</span>
-                            </p>
+                            <div class="flex justify-between items-center mb-1">
+                                <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.successRate">${t('summary.successRate')}</p>
+                                <div class="tooltip-container tooltip-center-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.successRate')])}">
+                                    <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
+                                    <div class="tooltip-text">
+                                        ${t('summary.successRate.tooltip')}
+                                    </div>
+                                </div>
+                            </div>
                             <p class="text-3xl sm:text-4xl font-extrabold tabular-nums whitespace-nowrap ${statusText} drop-shadow-md">
                                 ${successRate}<span class="text-xl ml-1">%</span>
                             </p>
@@ -236,10 +231,10 @@ export function updateSummaryCard(
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <div class="flex justify-between items-center mb-1">
                                 <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.targetMaintainRate">${t('summary.targetMaintainRate')}</p>
-                                <div class="tooltip-container tooltip-left-align" tabindex="0">
+                                <div class="tooltip-container tooltip-left-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.targetMaintainRate')])}">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text">
-                                        ${t('summary.targetMaintainRate.tooltip', [params.targetAssetRatio])}
+                                        ${t('summary.targetMaintainRate.tooltip')}
                                     </div>
                                 </div>
                             </div>
@@ -252,7 +247,7 @@ export function updateSummaryCard(
 
                     <!-- Psychological Load KPIs -->
                     <div data-summary-section="psych-kpis" class="mt-4 rounded-xl bg-slate-900/40 border border-slate-700/40 border-l-2 border-l-indigo-400/70 p-3 sm:p-4">
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 mb-2.5">
                             <p class="text-xs font-semibold tracking-wider text-indigo-300 uppercase" data-i18n="summary.psych.heading">${t('summary.psych.heading')}</p>
                             <span class="text-[11px] text-slate-400" data-i18n="summary.psych.jumpHint">${t('summary.psych.jumpHint')}</span>
                         </div>
@@ -380,8 +375,8 @@ export function updateSummaryCard(
     void container.offsetWidth;
     container.classList.add('opacity-100');
 
-    // Apply dynamic translations
-    document.querySelectorAll('[data-i18n]').forEach(el => {
+    // Apply dynamic translations within summary container
+    container.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (key) el.textContent = t(key);
     });
@@ -409,9 +404,15 @@ export function renderEmptySummaryCard(_cbChecked: boolean = false): void {
                 <div data-summary-section="results">
                     <div data-summary-section="basic-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
-                            <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest mb-1 flex justify-between">
-                                <span data-i18n="summary.successRate">${t('summary.successRate')}</span>
-                            </p>
+                            <div class="flex justify-between items-center mb-1">
+                                <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.successRate">${t('summary.successRate')}</p>
+                                <div class="tooltip-container tooltip-center-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.successRate')])}">
+                                    <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
+                                    <div class="tooltip-text">
+                                        ${t('summary.successRate.tooltip')}
+                                    </div>
+                                </div>
+                            </div>
                             <p class="text-3xl sm:text-4xl font-extrabold text-slate-500 drop-shadow-md">
                                 -
                             </p>
@@ -425,6 +426,12 @@ export function renderEmptySummaryCard(_cbChecked: boolean = false): void {
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <div class="flex justify-between items-center mb-1">
                                 <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.targetMaintainRate">${t('summary.targetMaintainRate')}</p>
+                                <div class="tooltip-container tooltip-left-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.targetMaintainRate')])}">
+                                    <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
+                                    <div class="tooltip-text">
+                                        ${t('summary.targetMaintainRate.tooltip')}
+                                    </div>
+                                </div>
                             </div>
                             <p class="text-2xl sm:text-3xl font-bold text-slate-500 drop-shadow-md">
                                 -
@@ -528,8 +535,8 @@ export function renderEmptySummaryCard(_cbChecked: boolean = false): void {
     void container.offsetWidth;
     container.classList.add('opacity-100');
 
-    // Apply dynamic translations
-    document.querySelectorAll('[data-i18n]').forEach(el => {
+    // Apply dynamic translations within summary container
+    container.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (key) el.textContent = t(key);
     });

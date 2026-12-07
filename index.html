@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="header.title">FIRE モンテカルロ・シミュレータ</title>
-    <meta name="app-version" content="3.1.0">
+    <meta name="app-version" content="3.1.1">
     <meta name="description"
         content="Using Monte Carlo simulation with risk assets and a cash buffer, calculate the probability of achieving FIRE.">
     <!-- FOUC Prevention Gate -->
@@ -69,8 +69,8 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- App CSS -->
-    <link rel="stylesheet" href="css/tailwind.css?v=3.1.0">
-    <link rel="stylesheet" href="css/style.css?v=3.1.0">
+    <link rel="stylesheet" href="css/tailwind.css?v=3.1.1">
+    <link rel="stylesheet" href="css/style.css?v=3.1.1">
 </head>
 
 <body class="text-slate-100 min-h-screen">
@@ -976,7 +976,7 @@
                                 <div class="tooltip-container tooltip-center-align" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.uw.tooltip">
-                                        総資産が過去最高値を更新できずに停滞し続ける期間（最長停滞期間）が、特定の年数以上長引く確率を表します。<br>例えばグラフ上で横軸が5年、縦軸が20%の場合、「最高値の回復までに5年以上かかる確率が20%ある」ことを意味します。
+                                        総資産が過去最高値を更新できずに停滞し続ける期間（最長停滞期間）が、特定の年数以上長引く確率を表します。<br>例えばグラフ上で横軸が5年、縦軸が20%の場合、「最高値の回復までに5年以上かかる確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで停滞が継続したものとしてカウントされます。
                                     </div>
                                 </div>
                             </div>
@@ -1181,7 +1181,7 @@
             <p class="text-slate-300 text-sm font-bold tracking-wider mb-2" data-i18n="footer.title">FIRE モンテカルロ・シミュレータ
             </p>
             <p class="text-slate-500 text-xs mb-4 flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                <span>v3.1.0</span>
+                <span>v3.1.1</span>
 
                 <span class="hidden sm:inline text-slate-700">|</span>
                 <a href="https://github.com/moriyama-eng/fire-simulator" target="_blank" rel="noopener noreferrer"
@@ -1355,20 +1355,20 @@
                         <!-- Bottom tier: Psychological load KPIs -->
                         <div class="grid grid-cols-3 gap-4 text-slate-200">
                             <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
-                                <span class="text-[24px] leading-tight font-semibold text-slate-200"
-                                    data-i18n="capture.psychMaxDd">最大下落(下位10%)</span>
+                                <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
+                                    data-i18n="capture.psychMaxDd">最大下落(確率10%)</span>
                                 <strong id="capWorst10Dd"
                                     class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-%</strong>
                             </div>
                             <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
-                                <span class="text-[24px] leading-tight font-semibold text-slate-200"
-                                    data-i18n="capture.psychMedianUw">最長停滞(中央値)</span>
+                                <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
+                                    data-i18n="capture.psychMedianUw">最長停滞(確率50%)</span>
                                 <strong id="capMedianUw"
                                     class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-</strong>
                             </div>
                             <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
-                                <span class="text-[24px] leading-tight font-semibold text-slate-200"
-                                    data-i18n="capture.psychLossSell">元本割れ売却(下位10%)</span>
+                                <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
+                                    data-i18n="capture.psychLossSell">元本割れ売却(確率10%)</span>
                                 <strong id="capWorst10Sell"
                                     class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-</strong>
                             </div>
@@ -1384,7 +1384,7 @@
             <div class="flex flex-row items-center gap-3">
                 <span class="text-[24px]">🌐</span>
                 <span id="capFooterUrl" class="text-[22px] font-semibold">https://moriyama-eng.github.io/fire-simulator/
-                    | v3.1.0</span>
+                    | v3.1.1</span>
             </div>
             <div class="flex flex-row items-center gap-3">
                 <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current">

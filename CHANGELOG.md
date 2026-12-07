@@ -5,6 +5,15 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.1.1] - 2026-12-08
+
+### Fixed
+- **Psychological Load KPI Probability Labels & Chart-Linked Tooltips**: Fixed the English `P10` mislabeling on `worst10ConsecutiveSell` (90th percentile / 10% exceedance probability) and unified all psychological load KPI labels across summary cards, 3:4 share PNGs (`index.html`, `text-[22px] whitespace-nowrap` for 1-line fit), and X share text (`src/i18n.ts`) to match the probability distribution charts (`10% Prob` / `50% Prob` in EN; `発生確率10%` / `発生確率50%` on UI and `確率10%` / `確率50%` in PNG/X in JA). Replaced percentile jargon in psychological load tooltips with plain probability descriptions referencing the exact corresponding chart titles and the bankruptcy continuation rule (also synced to `chart.uw.tooltip` and its static fallback in `index.html`).
+- **Summary Card Layout, Accessibility & Tooltip Positioning**: Unified psychological load KPI cards (`src/app/summary.ts`) to a `flex-col` layout with top-right aligned `ℹ️` triggers across desktop and mobile, removed stray downward arrow symbols, stacked the mobile block header cleanly (`flex-col sm:flex-row`) with clear click/tap navigation copy, eliminated nested interactive elements by separating a sibling `<button type="button">` (`z-10`, `focus-visible:ring-2`, localized `aria-label`) from `.tooltip-container` (`z-index: 110`), added consistent `ℹ️` tooltips to `FIRE Success Rate` and empty-state `Target Asset Maintenance Rate`, improved dirty-state dimming (`opacity-60`), scoped dynamic `[data-i18n]` updates to `#summaryCardContainer`, unified `formatMonthsAsYears()` to `years` in English, and added vertical flip/viewport clamping to `positionTooltip()` (`src/app/ui-helpers.ts`).
+- **X Share Text Readability & Documentation Parity**: Unified JA and EN `share.x.template` with formal headers and ` | ` delimiters (eliminating `/` collision with `$3K/mo`) under a uniform `<= 260` X weighted character limit (`tests/unit/share-x.test.ts`), added 5 new unit tests across `tests/unit/summary.test.ts` and `tests/unit/ui-helpers-tooltip.test.ts` (47 files / 471 cases), and synced `docs/reference/metrics-glossary.md`, `docs/reference/headless-api.md`, `docs/guide/cli-usage.md`, `docs/guide/getting-started.md`, and `docs/internal/testing-guide.md`.
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.1.0 against historical golden fixtures.**
+
 ## [v3.1.0] - 2026-12-06
 
 ### Added

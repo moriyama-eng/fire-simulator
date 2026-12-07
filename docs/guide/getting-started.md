@@ -66,8 +66,9 @@ Click **Run Simulation**. Results appear in the summary card and charts below.
 
 - **Success rate**: Percentage of simulation paths that did not run out of money before the end of the period.
 - **Final total assets (median / P10)**: Asset level at the end of the simulation period for the median and the 10th-percentile (pessimistic) path.
-- **Maximum drawdown (worst 10%)**: The 10th-percentile worst peak-to-trough decline across all paths.
-- **CDF / CCDF charts**: Cumulative probability distributions showing how likely various drawdown depths and stagnation durations are.
+- **Target asset maintenance rate**: Probability of maintaining at least the configured target percentage of initial total assets (nominal) at the end of the simulation period.
+- **Psychological Load KPIs**: Summary card downside metrics aligned with the probability charts — **Max Drawdown (10% Prob)**, **Max Underwater (50% Prob)**, and **Loss-Sell Streak (10% Prob)**. Click any metric card to scroll directly to its corresponding probability distribution chart.
+- **CDF / CCDF charts**: Cumulative probability distributions showing how likely various drawdown depths, stagnation durations, and consecutive loss-sell periods are.
 
 ## Analysis Tab
 
