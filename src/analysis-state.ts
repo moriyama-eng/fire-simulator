@@ -9,6 +9,9 @@ export interface BaseEffectiveParams {
     initialRiskAsset: number;
     initialCashBuffer: number;
     monthlyExpense: number;
+    expenseChangeToggle?: boolean;
+    expenseChangeYear?: number;
+    postChangeMonthlyExpense?: number;
     expectedReturn: number;
     volatility: number;
     inflationRate: number;

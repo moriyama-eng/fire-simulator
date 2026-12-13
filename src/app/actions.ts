@@ -6,7 +6,7 @@
 //       app/state.ts, app/charts.ts, app/summary.ts, app/ui-helpers.ts
 // ====================================================================
 
-import { DEFAULTS, getParamsFromInputs, safeNumber } from '../core/params.js';
+import { DEFAULTS, clampExpenseChangeYear, clampRange, getParamsFromInputs, safeNumber } from '../core/params.js';
 import { formatPercentileInput, parsePercentiles } from '../core/format.js';
 import { buildSimulationUrl } from '../core/url.js';
 import { getCopyUrlOptions, getShareUrlOptions, getCompareUrlOptions } from './actions-url-options.js';
@@ -26,6 +26,7 @@ import {
     renderBelowInitCdfChart, renderConsecutiveSellCdfChart,
 } from './charts.js';
 import { updateSummaryCard, getPsychMetricColorClass, formatMonthsAsYears } from './summary.js';
+import { flashClampRing, syncExpenseChangeYearBounds, updateExpenseChangePanel } from './ui-helpers.js';
 import type { SimulationParams } from '../types/params.js';
 import type { AggregatedMetrics } from '../types/simulation.js';
 import type { BaseEffectiveParams } from '../analysis-state.js';
@@ -60,6 +61,9 @@ function getParamsFromDom(): SimulationParams {
         initialRiskAssetNum: getValue('initialRiskAssetNum'),
         initialCashBufferNum: getValue('initialCashBufferNum'),
         monthlyExpenseNum: getValue('monthlyExpenseNum'),
+        expenseChangeToggle: getChecked('expenseChangeToggle'),
+        expenseChangeYearNum: getValue('expenseChangeYearNum'),
+        postChangeMonthlyExpenseNum: getValue('postChangeMonthlyExpenseNum'),
         expectedReturnNum: getValue('expectedReturnNum'),
         volatilityNum: getValue('volatilityNum'),
         inflationRateNum: getValue('inflationRateNum'),
@@ -99,6 +103,40 @@ export async function runMain(): Promise<void> {
     const seedToggle = document.getElementById('seedToggle') as HTMLInputElement | null;
     if (seedToggle?.checked || !simSeedInput?.value) {
         if (simSeedInput) simSeedInput.value = (((Date.now() >>> 0) % 99999999) + 1).toString();
+    }
+
+    // UI-layer clamp & DOM sync BEFORE getParamsFromDom() so DOM and executed params stay strictly aligned
+    let expenseDomClamped = false;
+    const simYearsInput = document.getElementById('simYearsNum') as HTMLInputElement | null;
+    if (simYearsInput) {
+        const simMin = safeNumber(simYearsInput.getAttribute('min'), 5);
+        const simMax = safeNumber(simYearsInput.getAttribute('max'), 60);
+        const rawSimYears = safeNumber(simYearsInput.value, DEFAULTS.simYears);
+        const clampedSimYears = Math.round(clampRange(rawSimYears, simMin, simMax));
+        if (clampedSimYears !== rawSimYears || simYearsInput.value.trim() === '') {
+            simYearsInput.value = String(clampedSimYears);
+            flashClampRing(simYearsInput);
+            expenseDomClamped = true;
+        }
+    }
+    expenseDomClamped = syncExpenseChangeYearBounds(true) || expenseDomClamped;
+    const postExpInput = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement | null;
+    const expChgToggle = document.getElementById('expenseChangeToggle') as HTMLInputElement | null;
+    if (postExpInput) {
+        const minAttr = safeNumber(postExpInput.getAttribute('min'), 0);
+        const maxAttr = safeNumber(postExpInput.getAttribute('max'), getLanguage() === 'en' ? 50 : 500);
+        const rawVal = safeNumber(postExpInput.value, minAttr);
+        const clampedVal = clampRange(rawVal, minAttr, maxAttr);
+        if (clampedVal !== rawVal || postExpInput.value.trim() === '') {
+            postExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
+            if (expChgToggle?.checked) {
+                flashClampRing(postExpInput);
+            }
+            expenseDomClamped = true;
+        }
+    }
+    if (expenseDomClamped) {
+        updateExpenseChangePanel();
     }
 
     const params = getParamsFromDom();
@@ -209,9 +247,31 @@ export async function saveImage(): Promise<void> {
                 ? formatCurrency(params.initialCashBuffer, '\u4e07\u5186')
                 : t('summary.off');
         }
+        const capExpenseLabel = document.getElementById('capExpenseLabel');
         const capExpense = document.getElementById('capExpense');
         if (capExpense) {
-            capExpense.textContent = formatCurrency(params.monthlyExpense, '\u4e07\u5186');
+            if (params.expenseChangeToggle === true) {
+                const changeYr = clampExpenseChangeYear(params.expenseChangeYear, params.simYears);
+                const postExpense = params.postChangeMonthlyExpense ?? 200_000;
+                if (capExpenseLabel) capExpenseLabel.textContent = t('capture.expenseScheduled');
+                capExpense.classList.remove('text-[26px]');
+                capExpense.classList.add('text-[22px]');
+                if (isJa) {
+                    const fmtMan = (v: number): string => (v / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+                    capExpense.textContent = `${fmtMan(params.monthlyExpense)}\u2192${fmtMan(postExpense)}\u4e07(${changeYr}\u5e74\u76ee~)`;
+                } else {
+                    const fmtK = (v: number): string => {
+                        const k = v / 100000;
+                        return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 1 }) + (k === 0 ? '' : 'K');
+                    };
+                    capExpense.textContent = `${fmtK(params.monthlyExpense)}\u2192${fmtK(postExpense)}(Yr${changeYr}+)`;
+                }
+            } else {
+                if (capExpenseLabel) capExpenseLabel.textContent = t('capture.expense');
+                capExpense.classList.remove('text-[22px]');
+                capExpense.classList.add('text-[26px]');
+                capExpense.textContent = formatCurrency(params.monthlyExpense, '\u4e07\u5186');
+            }
         }
 
         const modelText = lastSimResult.modelType === 'log-t' ? t('summary.model.logt') : t('summary.model.lognormal');
@@ -479,13 +539,48 @@ export function buildXShareText(
         | 'volatility'
         | 'inflationRate'
         | 'simYears'
-    >,
+    > & Partial<Pick<SimulationParams, 'expenseChangeToggle' | 'expenseChangeYear' | 'postChangeMonthlyExpense'>>,
     result: Pick<AggregatedMetrics, 'successRate' | 'worst10MaxDd' | 'medianMaxUw' | 'worst10ConsecutiveSell'>,
     shareUrl: string
 ): string {
     const cbLabel = p.cashBufferToggle
         ? t('share.x.cbOn', [formatCurrency(p.initialCashBuffer, '\u4e07\u5186')])
         : t('share.x.cbOff');
+
+    if (p.expenseChangeToggle === true) {
+        const lang = getLanguage() || 'ja';
+        const isJa = lang.startsWith('ja');
+        const changeYr = clampExpenseChangeYear(p.expenseChangeYear, p.simYears);
+        const postExpense = p.postChangeMonthlyExpense ?? 200_000;
+        let expenseStr: string;
+        let yearsStr: string;
+        if (isJa) {
+            const fmtMan = (v: number): string => (v / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+            expenseStr = `\u6708${fmtMan(p.monthlyExpense)}\u2192${fmtMan(postExpense)}\u4e07(${changeYr}\u5e74\u76ee~)`;
+            yearsStr = formatYears(p.simYears);
+        } else {
+            const fmtK = (v: number): string => {
+                const k = v / 100000;
+                return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 1 }) + (k === 0 ? '' : 'K');
+            };
+            expenseStr = `${fmtK(p.monthlyExpense)}\u2192${fmtK(postExpense)}/mo(Yr${changeYr}+)`;
+            yearsStr = `${p.simYears}y`;
+        }
+        return t('share.x.template.scheduled', [
+            formatCurrency(p.initialRiskAsset, '\u5104\u5186'),
+            cbLabel,
+            expenseStr,
+            yearsStr,
+            p.expectedReturn.toFixed(1),
+            p.volatility.toFixed(1),
+            p.inflationRate.toFixed(1),
+            result.successRate.toFixed(1),
+            (result.worst10MaxDd * 100).toFixed(1),
+            formatMonthsAsYears(result.medianMaxUw),
+            formatMonthsAsYears(result.worst10ConsecutiveSell),
+            shareUrl
+        ]);
+    }
 
     return t('share.x.template', [
         formatCurrency(p.initialRiskAsset, '\u5104\u5186'),
@@ -610,6 +705,9 @@ export function convertToEffectiveParams(
         initialRiskAsset: params.initialRiskAsset,
         initialCashBuffer: params.cashBufferToggle ? params.initialCashBuffer : 10_000_000,
         monthlyExpense: params.monthlyExpense,
+        expenseChangeToggle: Boolean(params.expenseChangeToggle),
+        expenseChangeYear: params.expenseChangeToggle ? (params.expenseChangeYear ?? 16) : 16,
+        postChangeMonthlyExpense: params.expenseChangeToggle ? (params.postChangeMonthlyExpense ?? 200_000) : 200_000,
         expectedReturn: params.expectedReturn,
         volatility: params.volatility,
         inflationRate: params.inflationRate,

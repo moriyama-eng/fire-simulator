@@ -2,6 +2,7 @@
 // Comparison tab execution logic
 
 import { runSimulation } from './simulation-engine.js';
+import { clampExpenseChangeYear, DEFAULTS } from './core/params.js';
 import { setScenarioResult, setScenarioError, setIsRunning, getIsRunning, getScenarios, getCommonSeed, getCommonPaths } from './comparison-state.js';
 import type { ComparisonScenarioInputs } from './comparison-state.js';
 import type { SimulationParams } from './types/params.js';
@@ -23,6 +24,9 @@ export function convertComparisonParamsToLegacy(
         initialRiskAsset: inputs.initialRiskAsset,
         initialCashBuffer: inputs.cashBufferEnabled ? inputs.initialCashBuffer : 0,
         monthlyExpense: inputs.monthlyExpense,
+        expenseChangeToggle: Boolean(inputs.expenseChangeEnabled),
+        expenseChangeYear: clampExpenseChangeYear(inputs.expenseChangeYear ?? DEFAULTS.expenseChangeYear, inputs.simYears),
+        postChangeMonthlyExpense: Math.max(0, inputs.postChangeMonthlyExpense ?? 200_000),
         expectedReturn: inputs.expectedReturn,
         volatility: inputs.volatility,
         inflationRate: inputs.inflationRate,

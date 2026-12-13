@@ -26,6 +26,7 @@ import {
 import { renderEmptySummaryCard, updateSummaryCard } from './summary.js';
 import {
     initTooltips, setupHybridInputs, updateDfPanel, convertCurrencyInputs,
+    syncExpenseChangeYearBounds, updateExpenseChangePanel,
 } from './ui-helpers.js';
 
 // ====================================================================
@@ -160,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateDfPanel();
             // Convert currency inputs on language switch
             convertCurrencyInputs(getLanguage());
+            updateExpenseChangePanel();
             const lastSimResult = getLastSimResult();
             const lastExecutedParams = getLastExecutedParams();
             if (lastSimResult && lastExecutedParams) {
@@ -368,6 +370,42 @@ document.addEventListener('DOMContentLoaded', () => {
         updateGrPanel();
     }
 
+    // 16b. Scheduled monthly withdrawal change toggle & schedule linkage
+    const expChgToggle = document.getElementById('expenseChangeToggle') as HTMLInputElement | null;
+    const simYearsInput = document.getElementById('simYearsNum') as HTMLInputElement | null;
+    const monthlyExpInput = document.getElementById('monthlyExpenseNum') as HTMLInputElement | null;
+    const expChgYearInput = document.getElementById('expenseChangeYearNum') as HTMLInputElement | null;
+    const postExpInput = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement | null;
+    const infRateInput = document.getElementById('inflationRateNum') as HTMLInputElement | null;
+
+    if (expChgToggle) {
+        expChgToggle.addEventListener('change', () => {
+            syncExpenseChangeYearBounds(false);
+            updateExpenseChangePanel();
+        });
+    }
+    if (simYearsInput) {
+        // Non-destructive display-only refresh during typing (prevents premature clamping mid-keystroke)
+        simYearsInput.addEventListener('input', () => {
+            updateExpenseChangePanel();
+        });
+        // Clamp and sync bounds only on committed change (stepper click or blur/Enter)
+        simYearsInput.addEventListener('change', () => {
+            syncExpenseChangeYearBounds(true);
+            updateExpenseChangePanel();
+        });
+    }
+    [monthlyExpInput, expChgYearInput, postExpInput, infRateInput].forEach(el => {
+        if (!el) return;
+        el.addEventListener('input', updateExpenseChangePanel);
+        el.addEventListener('change', updateExpenseChangePanel);
+    });
+    if (infToggle) {
+        infToggle.addEventListener('change', updateExpenseChangePanel);
+    }
+    syncExpenseChangeYearBounds(false);
+    updateExpenseChangePanel();
+
     // 17. Initial rendering of summary card for un-executed state
     applyTranslations();
     updateActiveLangButton();  // Activate the button corresponding to the current language on initial display
@@ -379,6 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (initialLang === 'en') {
         convertCurrencyInputs('en');
     }
+    updateExpenseChangePanel();
 
     // 19. Add listeners to each input/select that update the un-executed summary or display a warning badge when parameters change
     // Exclude display control toggles (downsideFocusAsset, downsideFocusCash, logScaleToggle)

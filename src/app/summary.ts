@@ -29,6 +29,9 @@ export type SummaryParamsInput = SimulationParams | (Record<string, unknown> & {
     initialRiskAsset: number;
     initialCashBuffer: number;
     monthlyExpense: number;
+    expenseChangeToggle?: boolean;
+    expenseChangeYear?: number;
+    postChangeMonthlyExpense?: number;
     expectedReturn: number;
     volatility: number;
     inflationRate: number;
@@ -308,15 +311,22 @@ export function updateSummaryCard(
     })() : '<span class="text-slate-500">0</span>'}</p>
                     </div>
                     <div class="space-y-1">
-                        <p class="text-xs text-slate-300 font-medium tracking-wide" data-i18n="summary.expense">${t('summary.expense')}</p>
-                        <p class="font-bold text-white text-base">${(() => {
+                        <p class="text-xs text-slate-300 font-medium tracking-wide" data-i18n="${params.expenseChangeToggle ? 'summary.expenseScheduled' : 'summary.expense'}">${params.expenseChangeToggle ? t('summary.expenseScheduled') : t('summary.expense')}</p>
+                        ${(() => {
         const lang = getLanguage() || '';
         const isJa = lang.startsWith('ja');
-        if (isJa) return (params.monthlyExpense / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 0 }) + '\u4e07\u5186';
-        const usd = params.monthlyExpense / 100;
-        const k = usd / 1000;
-        return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' K';
-    })()}</p>
+        const fmtMonthly = (amount: number): string => {
+            if (isJa) return (amount / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '\u4e07\u5186';
+            const k = amount / 100000;
+            return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' K';
+        };
+        if (params.expenseChangeToggle) {
+            const postVal = typeof params.postChangeMonthlyExpense === 'number' ? params.postChangeMonthlyExpense : 200000;
+            const changeYr = typeof params.expenseChangeYear === 'number' ? params.expenseChangeYear : 16;
+            return `<p class="font-bold text-white text-base">${fmtMonthly(params.monthlyExpense)} \u2192 ${fmtMonthly(postVal)}</p><p class="text-xs text-indigo-300/90 mt-0.5">${t('summary.expenseScheduled.sub', [changeYr])}</p>`;
+        }
+        return `<p class="font-bold text-white text-base">${fmtMonthly(params.monthlyExpense)}</p>`;
+    })()}
                     </div>
 
                     <div class="space-y-1">

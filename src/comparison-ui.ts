@@ -52,6 +52,9 @@ const PARAM_ROWS: ParamRowDef[] = [
     { key: 'initial_risk_asset', labelKey: 'summary.riskAsset', inputType: 'number', unitKey: 'unit.oku', tooltipKey: 'asset.riskAsset.tooltip', field: 'initialRiskAsset', step: 0.1, min: 0, max: 10, scale: 1e8, displayCondition: null },
     { key: 'initial_cash_buffer', labelKey: 'summary.cashBuffer', inputType: 'number', unitKey: 'unit.man', tooltipKey: 'asset.cashBuffer.tooltip', field: 'initialCashBuffer', step: 500, min: 0, max: 10000, scale: 1e4, displayCondition: (inputs) => inputs.cashBufferEnabled },
     { key: 'monthly_expense', labelKey: 'summary.expense', inputType: 'number', unitKey: 'unit.man', tooltipKey: 'asset.expense.tooltip', field: 'monthlyExpense', step: 5, min: 0, max: 500, scale: 1e4, displayCondition: null },
+    { key: 'expense_change_enabled', labelKey: 'asset.expenseChange.toggle', inputType: 'checkbox', tooltipKey: 'asset.expenseChange.tooltip', field: 'expenseChangeEnabled', displayCondition: null },
+    { key: 'expense_change_year', labelKey: 'asset.expenseChange.year', inputType: 'number', unitKey: 'unit.yearFrom', tooltipKey: 'asset.expenseChange.year.tooltip', field: 'expenseChangeYear', step: 1, min: 2, max: 30, scale: 1, displayCondition: (inputs) => inputs.expenseChangeEnabled },
+    { key: 'post_change_monthly_expense', labelKey: 'asset.expenseChange.postExpense', inputType: 'number', unitKey: 'unit.man', tooltipKey: 'asset.expenseChange.postExpense.tooltip', field: 'postChangeMonthlyExpense', step: 5, min: 0, max: 500, scale: 1e4, displayCondition: (inputs) => inputs.expenseChangeEnabled },
     { key: 'target_asset_ratio', labelKey: 'asset.targetAsset', inputType: 'number', unitKey: 'unit.percent', tooltipKey: 'asset.targetAsset.tooltip', field: 'targetAssetRatio', step: 1, min: 0, max: 500, scale: 1, displayCondition: null },
     { key: 'expected_return', labelKey: 'market.expectedReturn', inputType: 'number', unitKey: 'unit.percent', tooltipKey: 'market.expectedReturn.tooltip', field: 'expectedReturn', step: 1.0, min: 0, max: 50, scale: 1, displayCondition: null },
     { key: 'volatility', labelKey: 'market.volatility', inputType: 'number', unitKey: 'unit.percent', tooltipKey: 'market.volatility.tooltip', field: 'volatility', step: 1.0, min: 0, max: 80, scale: 1, displayCondition: null },
@@ -108,6 +111,7 @@ export function getLocalizedInputBounds(rowDef: { key: string; step?: number; mi
     if (rowDef.key === 'initial_risk_asset') return { step: 0.1, min: 0, max: 10 };
     if (rowDef.key === 'initial_cash_buffer') return { step: 50, min: 0, max: 1000 };
     if (rowDef.key === 'monthly_expense') return { step: 0.5, min: 0, max: 50 };
+    if (rowDef.key === 'post_change_monthly_expense') return { step: 0.5, min: 0, max: 50 };
     return { step: rowDef.step, min: rowDef.min, max: rowDef.max };
 }
 
@@ -143,6 +147,47 @@ function processInputValue(input: HTMLInputElement, scenarioId: string, field: s
         internalValue = newValue;
     }
     CS.updateScenarioInput(scenarioId, field, internalValue);
+
+    if (field === 'simYears') {
+        const newMax = Math.max(2, Math.round(internalValue));
+        const scenario = CS.getScenarios().find(s => s.id === scenarioId);
+        const currentChangeYear = scenario ? (scenario.inputs.expenseChangeYear ?? 16) : 16;
+        const container = document.getElementById('comparisonTableContainer');
+        if (scenario && currentChangeYear > newMax) {
+            CS.updateScenarioInput(scenarioId, 'expenseChangeYear', newMax);
+            const showChangeYearFeedback = Boolean(scenario.inputs.expenseChangeEnabled);
+            renderComparisonTab();
+            const refreshedContainer = document.getElementById('comparisonTableContainer');
+            if (clamped && refreshedContainer) {
+                const simYearsEl = refreshedContainer.querySelector<HTMLInputElement>(
+                    `input[data-id="${scenarioId}"][data-field="simYears"]`
+                );
+                if (simYearsEl) {
+                    simYearsEl.classList.add('clamp-feedback');
+                    setTimeout(() => simYearsEl.classList.remove('clamp-feedback'), 300);
+                }
+            }
+            if (showChangeYearFeedback && refreshedContainer) {
+                const changeYearEl = refreshedContainer.querySelector<HTMLInputElement>(
+                    `input[data-id="${scenarioId}"][data-field="expenseChangeYear"]`
+                );
+                if (changeYearEl) {
+                    changeYearEl.classList.add('clamp-feedback');
+                    setTimeout(() => changeYearEl.classList.remove('clamp-feedback'), 300);
+                }
+            }
+            return;
+        }
+        if (container) {
+            const changeYearEl = container.querySelector<HTMLInputElement>(
+                `input[data-id="${scenarioId}"][data-field="expenseChangeYear"]`
+            );
+            if (changeYearEl) {
+                changeYearEl.setAttribute('max', String(newMax));
+            }
+        }
+    }
+
     if (clamped) {
         input.classList.add('clamp-feedback');
         setTimeout(() => input.classList.remove('clamp-feedback'), 300);
@@ -414,9 +459,13 @@ export function renderComparisonTab(): void {
             
             let displayValue = rawValue;
             if (rowDef.scale && rowDef.scale !== 1 && typeof rawValue === 'number') displayValue = rawValue / rowDef.scale;
-            if (isEnglish && (rowDef.key === 'initial_risk_asset' || rowDef.key === 'initial_cash_buffer' || rowDef.key === 'monthly_expense')) {
+            if (isEnglish && (rowDef.key === 'initial_risk_asset' || rowDef.key === 'initial_cash_buffer' || rowDef.key === 'monthly_expense' || rowDef.key === 'post_change_monthly_expense')) {
                 displayValue = convertJPYToDisplayValue(rawValue, rowDef.unitKey);
             }
+
+            const colMax = rowDef.key === 'expense_change_year'
+                ? Math.max(2, scenario.inputs.simYears)
+                : max;
 
             let autoIndicator = '';
             if (rowDef.key === 't_df_manual' && scenario.inputs.tDfMode === 'auto') {
@@ -431,7 +480,7 @@ export function renderComparisonTab(): void {
             if (rowDef.inputType === 'number') {
                 rowHtml += `<td class="p-3 border-b border-slate-700 ${pendingClass}">
                     <div class="flex items-center gap-1">
-                        <input type="number" value="${displayValue}" step="${step}" min="${min}" max="${max}"
+                        <input type="number" value="${displayValue}" step="${step}" min="${min}" max="${colMax}"
                             data-id="${scenario.id}" data-field="${rowDef.field}" data-scale="${rowDef.scale || 1}" data-unit-key="${rowDef.unitKey || ''}"
                             class="scenario-input w-full bg-slate-800 border border-slate-600 rounded px-2 py-1 ${disabledClass}" ${disabledAttr}>
                         ${autoIndicator ? `<span class="text-xs text-slate-400 whitespace-nowrap">${autoIndicator}</span>` : ''}

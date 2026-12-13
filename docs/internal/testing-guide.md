@@ -10,13 +10,13 @@
 
 ## 1. Test Overview
 
-This project uses two layers of automated testing with Vitest + jsdom across 47 TypeScript test files.
+This project uses two layers of automated testing with Vitest + jsdom across 49 TypeScript test files.
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 40 files (409 test cases) |
-| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (62 test cases) |
-| **Total** | `tests/` | Vitest | Full test suite coverage | **47 files (471 test cases)** |
+| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 42 files (429 test cases) |
+| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (64 test cases) |
+| **Total** | `tests/` | Vitest | Full test suite coverage | **49 files (493 test cases)** |
 
 ### 1.1 Test Target Module Map
 
@@ -27,7 +27,7 @@ src/core/
 ├── params.ts            → tests/unit/params.test.ts, tests/unit/pbt-core.test.ts
 ├── percentile.ts        → tests/unit/percentile.test.ts, tests/unit/pbt-core.test.ts
 ├── random.ts            → tests/unit/random.test.ts
-├── simulation.ts        → tests/unit/simulation.test.ts, tests/unit/simulation-edge-cases.test.ts
+├── simulation.ts        → tests/unit/simulation.test.ts, tests/unit/simulation-edge-cases.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── state.ts             → tests/integration/ui-state.test.ts, tests/unit/core-state.test.ts
 ├── url.ts               → tests/unit/url.test.ts, tests/integration/query-params.test.ts
 ├── factors.ts           → tests/unit/analysis-runner.test.ts
@@ -35,7 +35,7 @@ src/core/
 
 src/app/
 ├── charts.ts            → tests/unit/chart-helpers.test.ts, tests/integration/belowinit-charts.test.ts
-├── actions.ts           → tests/unit/share-x.test.ts
+├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── actions-url-options.ts → tests/unit/actions-url-options.test.ts
 ├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts, tests/unit/ui-helpers-tooltip.test.ts
 ├── summary.ts           → tests/unit/summary.test.ts
@@ -72,6 +72,7 @@ tests/helpers/
 Documentation & Repository Parity
 ├── README.md            → tests/unit/readme-parity.test.ts
 ├── docs/**/*.md         → tests/unit/doc-links-integrity.test.ts
+├── cli-usage.md         → tests/unit/cli-docs-parity.test.ts
 ├── testing-guide.md     → tests/unit/testing-guide-parity.test.ts
 ├── stale paths sweep    → tests/unit/stale-paths.test.ts
 └── version surfaces     → tests/unit/version-parity.test.ts
@@ -377,7 +378,7 @@ it('toggles state on click', () => {
 | T7 | tests/unit/headless.test.ts | normalizeHeadlessParams: HEADLESS_DEFAULTS fallback, clamp boundaries, guardrail cross-validation, boolean defaults, simDfManual=false |
 | T8 | tests/unit/headless.test.ts | Worker vs Headless equivalence: Bit-for-bit output match for numWorkers in [1, 3, 8]. Path work calls production `runWorkerBatch` from `src/worker.ts`. Split/merge orchestration stays in the test. Does not start `new Worker`. |
 | T9 | tests/integration/cli.test.ts | CLI round-trip: re-running with output `params` + `percentiles` produces identical results |
-| T10 | tests/unit/params.test.ts | Shared clamp helpers: Unit tests for pure clamp functions (`clampSimPaths`, `clampNonPositive`, `clampNonNegative`, `clampRange`, `clampMinDf`, `resolveGuardrailRelease`) |
+| T10 | tests/unit/params.test.ts | Shared clamp helpers: Unit tests for pure clamp functions (`clampSimPaths`, `clampNonPositive`, `clampNonNegative`, `clampRange`, `clampMinDf`, `clampExpenseChangeYear`, `resolveGuardrailRelease`) |
 
 ### Test Data
 

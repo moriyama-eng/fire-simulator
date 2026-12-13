@@ -247,4 +247,42 @@ describe('summary cards', () => {
         updateSummaryCard(makeSummaryResult(), makeSummaryParams());
         expect(document.getElementById('outsideSentinel')?.textContent).toBe('KEEP_ME');
     });
+
+    it('renders scheduled withdrawal change in JA and EN with 0.5K decimal preservation and no literal placeholders', () => {
+        document.body.innerHTML = '<div id="summaryCardContainer"></div>';
+
+        setLanguage('ja');
+        updateSummaryCard(
+            makeSummaryResult(),
+            {
+                ...makeSummaryParams(),
+                monthlyExpense: 700_000,
+                expenseChangeToggle: true,
+                expenseChangeYear: 16,
+                postChangeMonthlyExpense: 500_000,
+            }
+        );
+        const jaText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(jaText).toContain('月間取崩し額（途中変更）');
+        expect(jaText).toContain('70万円 → 50万円');
+        expect(jaText).toContain('16年目〜（実質額基準）');
+        expect(jaText).not.toContain('{0}');
+
+        setLanguage('en');
+        updateSummaryCard(
+            makeSummaryResult(),
+            {
+                ...makeSummaryParams(),
+                monthlyExpense: 300_000,
+                expenseChangeToggle: true,
+                expenseChangeYear: 16,
+                postChangeMonthlyExpense: 250_000, // $2.5 K
+            }
+        );
+        const enText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(enText).toContain('Monthly withdrawal (Scheduled)');
+        expect(enText).toContain('$3 K → $2.5 K');
+        expect(enText).toContain('From Yr 16 (real terms)');
+        expect(enText).not.toContain('{0}');
+    });
 });

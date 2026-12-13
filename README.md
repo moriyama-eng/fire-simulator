@@ -94,7 +94,7 @@ For developers and contributors running or developing the application locally:
 
 ## Features
 
-1. **Monte Carlo retirement sustainability simulation** — Probabilistically evaluates retirement asset sustainability by simulating thousands of market return and spending paths to estimate the distribution of long-term asset outcomes.
+1. **Monte Carlo retirement sustainability simulation** — Probabilistically evaluates retirement asset sustainability by simulating thousands of market return and spending paths—including an optional single-step scheduled monthly withdrawal change in real terms—to estimate the distribution of long-term asset outcomes.
 2. **Log-normal and log-t return models** — Supports two return distribution models: a log-normal model for standard return variability and a log-t (Student-t) model for heavier-tailed distributions that better capture fat-tail market risks.
 3. **Cash-buffer management** — Controls asset drawdown using a cash buffer strategy: when total assets fall below a threshold, spending is drawn from the buffer rather than directly liquidating risk assets.
 4. **Spending guardrails** — Automatically reduces spending when drawdown exceeds the guardrail trigger threshold and restores spending when recovery conditions are met.
@@ -161,7 +161,7 @@ The following are intentional scope limitations, not planned future features:
 
 ## Version / Update History
 
-**Current release: v3.1.1**
+**Current release: v3.2.0**
 
 For the full update history, see [CHANGELOG.md](./CHANGELOG.md).
 

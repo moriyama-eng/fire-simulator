@@ -11,6 +11,9 @@ export interface ComparisonScenarioInputs {
     initialRiskAsset: number;
     initialCashBuffer: number;
     monthlyExpense: number;
+    expenseChangeEnabled: boolean;
+    expenseChangeYear: number;
+    postChangeMonthlyExpense: number;
     targetAssetRatio: number;
     expectedReturn: number;
     volatility: number;
@@ -57,6 +60,9 @@ export function createInputsFromSimParams(simParams: Partial<SimulationParams>):
         initialRiskAsset: simParams.initialRiskAsset ?? DEFAULTS.initialRiskAsset,
         initialCashBuffer: simParams.initialCashBuffer ?? DEFAULTS.initialCashBuffer,
         monthlyExpense: simParams.monthlyExpense ?? DEFAULTS.monthlyExpense,
+        expenseChangeEnabled: simParams.expenseChangeToggle ?? false,
+        expenseChangeYear: simParams.expenseChangeYear ?? DEFAULTS.expenseChangeYear,
+        postChangeMonthlyExpense: simParams.postChangeMonthlyExpense ?? 200_000,
         targetAssetRatio: simParams.targetAssetRatio ?? DEFAULTS.targetAssetRatio,
         expectedReturn: simParams.expectedReturn ?? DEFAULTS.expectedReturn,
         volatility: simParams.volatility ?? DEFAULTS.volatility,

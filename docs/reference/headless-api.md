@@ -83,6 +83,9 @@ and `comparison-runner`. Returns a fully normalized params object.
 | `initialRiskAsset` | `100_000_000` | Base currency unit (JPY or USD) |
 | `initialCashBuffer` | `10_000_000` | Base currency unit |
 | `monthlyExpense` | `300_000` | Base currency unit |
+| `expenseChangeToggle` | `false` | boolean (enable scheduled withdrawal change) |
+| `expenseChangeYear` | `16` | 1-indexed start year (`2`–`simYears`; Year 16 = month 181+) |
+| `postChangeMonthlyExpense` | `200_000` | Base currency unit (real terms; specify explicitly in USD mode) |
 | `expectedReturn` | `10.0` | % |
 | `volatility` | `18.0` | % |
 | `inflationRate` | `2.0` | % |

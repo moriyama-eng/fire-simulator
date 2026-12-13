@@ -1,6 +1,6 @@
 # Parameter Reference
 
-Complete list of all 25 simulation input parameters in `HEADLESS_DEFAULTS` (`src/core/headless-params.ts`), plus the separate `percentiles` option accepted by the CLI and the headless API.
+Complete list of all 28 simulation input parameters in `HEADLESS_DEFAULTS` (`src/core/headless-params.ts`), plus the separate `percentiles` option accepted by the CLI and the headless API.
 
 For CLI usage and subcommand options, see [CLI Usage Guide](../guide/cli-usage.md).
 
@@ -11,6 +11,9 @@ For CLI usage and subcommand options, see [CLI Usage Guide](../guide/cli-usage.m
 | `initialRiskAsset` | number | 100000000 | Initial risk assets (base currency unit) |
 | `initialCashBuffer` | number | 10000000 | Initial cash buffer (base currency unit) |
 | `monthlyExpense` | number | 300000 | Initial monthly withdrawal (base currency unit) |
+| `expenseChangeToggle` | boolean | false | Enable single-step scheduled monthly withdrawal change |
+| `expenseChangeYear` | number | 16 | 1-indexed start year for the new withdrawal (clamped to `2`–`simYears`; applies from month `12 * (N - 1) + 1`, e.g., Year 16 = month 181+) |
+| `postChangeMonthlyExpense` | number | 200000 | Post-change monthly withdrawal in initial purchasing power / real terms (base currency unit, ≥ 0) |
 | `expectedReturn` | number | 10.0 | Expected return (%) |
 | `volatility` | number | 18.0 | Volatility (%) |
 | `inflationRate` | number | 2.0 | Expected inflation rate (%) |
@@ -37,7 +40,7 @@ For CLI usage and subcommand options, see [CLI Usage Guide](../guide/cli-usage.m
 
 ## Notes
 
-- All monetary values (`initialRiskAsset`, `initialCashBuffer`, `monthlyExpense`) are in base currency units. No unit conversion is applied by the simulator; pass dollar values as-is in USD mode.
+- All monetary values (`initialRiskAsset`, `initialCashBuffer`, `monthlyExpense`, `postChangeMonthlyExpense`) are in base currency units. No unit conversion is applied by the simulator; pass dollar values as-is in USD mode. When using `expenseChangeToggle: true` with `currency: "USD"`, always specify `postChangeMonthlyExpense` explicitly in USD base units (otherwise the JPY-scale default `200000` is used).
 - `currency` is a metadata label only. It does not affect any monetary calculation. See [Headless API Reference](./headless-api.md) for details.
 - `cashBufferToggle` and `guardrailToggle` must be `true` for their associated parameters (`drawdownTrigger`, etc.) to take effect. The normalizer cross-validates these: if `guardrailTrigger > guardrailRelease` after sign normalization, `guardrailRelease` is adjusted automatically.
 - `simDfManual: false` (default) means `simDfNum` is ignored and degrees of freedom are derived automatically from `volatility`.

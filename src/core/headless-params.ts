@@ -9,6 +9,7 @@ import {
     clampNonNegative,
     clampRange,
     clampMinDf,
+    clampExpenseChangeYear,
     resolveGuardrailRelease
 } from './params.js';
 import type { HeadlessParams } from '../types/params.js';
@@ -19,6 +20,8 @@ export const HEADLESS_DEFAULTS: Readonly<HeadlessParams> = Object.freeze({
     initialRiskAsset:  100_000_000,   // 100M JPY equivalent (base unit)
     initialCashBuffer:  10_000_000,   // 10M JPY equivalent
     monthlyExpense:        300_000,   // 300K JPY equivalent
+    expenseChangeYear:          16,   // 1-indexed start year (Year 16 = month 181 onward)
+    postChangeMonthlyExpense: 200_000, // 200K JPY equivalent (real terms, initial purchasing power)
     expectedReturn:           10.0,
     volatility:               18.0,
     inflationRate:             2.0,
@@ -36,6 +39,7 @@ export const HEADLESS_DEFAULTS: Readonly<HeadlessParams> = Object.freeze({
     seedNum:                123456,
     targetAssetRatio:        100.0,
     // Boolean fields (all false by default)
+    expenseChangeToggle:     false,
     cashBufferToggle:        false,
     guardrailToggle:         false,
     useArInflation:          false,
@@ -93,7 +97,8 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     };
 
     // ----- Normalize booleans strictly (only literal true enables a flag) -----
-    p.cashBufferToggle = p.cashBufferToggle === true;
+    p.expenseChangeToggle = p.expenseChangeToggle === true;
+    p.cashBufferToggle    = p.cashBufferToggle === true;
     p.guardrailToggle  = p.guardrailToggle === true;
     p.useArInflation   = p.useArInflation === true;
     p.useTDistribution = p.useTDistribution === true;
@@ -116,9 +121,11 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     p.seedNum = Math.min(99999999, Math.max(1, Math.floor(rawSeed === 0 ? HEADLESS_DEFAULTS.seedNum : rawSeed)));
 
     // Monetary values: guard against negatives
-    p.initialRiskAsset  = Math.max(0, safeFloat('initialRiskAsset'));
-    p.initialCashBuffer = Math.max(0, safeFloat('initialCashBuffer'));
-    p.monthlyExpense    = Math.max(0, safeFloat('monthlyExpense'));
+    p.initialRiskAsset         = Math.max(0, safeFloat('initialRiskAsset'));
+    p.initialCashBuffer        = Math.max(0, safeFloat('initialCashBuffer'));
+    p.monthlyExpense           = Math.max(0, safeFloat('monthlyExpense'));
+    p.expenseChangeYear        = clampExpenseChangeYear(safeFloat('expenseChangeYear'), p.simYears);
+    p.postChangeMonthlyExpense = Math.max(0, safeFloat('postChangeMonthlyExpense'));
 
     // Negative-clamp (matches getParamsFromInputs / comparison-runner)
     p.drawdownTrigger    = clampNonPositive(safeFloat('drawdownTrigger'));

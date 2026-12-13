@@ -98,6 +98,23 @@ describe('T7: normalizeHeadlessParams', () => {
         // When guardrailToggle is false, guardrailRelease stays -25 (clamped <= 0)
         expect(p.guardrailRelease).toBe(-25);
     });
+
+    it('normalizes scheduled withdrawal change params with backward-compatible OFF default and year clamping', () => {
+        const def = normalizeHeadlessParams({});
+        expect(def.expenseChangeToggle).toBe(false);
+        expect(def.expenseChangeYear).toBe(16);
+        expect(def.postChangeMonthlyExpense).toBe(200_000);
+
+        const clamped = normalizeHeadlessParams({
+            simYears: 10,
+            expenseChangeToggle: true,
+            expenseChangeYear: 25,
+            postChangeMonthlyExpense: -500,
+        });
+        expect(clamped.expenseChangeToggle).toBe(true);
+        expect(clamped.expenseChangeYear).toBe(10);
+        expect(clamped.postChangeMonthlyExpense).toBe(0);
+    });
 });
 
 // ===== normalizeHeadlessPercentiles =====

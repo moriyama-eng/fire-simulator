@@ -170,4 +170,88 @@ describe('X share text formatting and weighted character limits', () => {
         ]);
         expect(countXWeightedLength(enSynthetic)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
     });
+
+    it('formats scheduled withdrawal change ON within 260 weights for JA and EN including max-digit and 0.5K worst cases', () => {
+        const scheduledParams = {
+            initialRiskAsset: 100_000_000,
+            initialCashBuffer: 10_000_000,
+            cashBufferToggle: true,
+            monthlyExpense: 700_000,
+            expenseChangeToggle: true,
+            expenseChangeYear: 16,
+            postChangeMonthlyExpense: 500_000,
+            expectedReturn: 10.0,
+            volatility: 18.0,
+            inflationRate: 2.0,
+            simYears: 30,
+        };
+        const result = {
+            successRate: 95.2,
+            worst10MaxDd: -0.425,
+            medianMaxUw: 50.4,
+            worst10ConsecutiveSell: 30.0,
+        };
+
+        setLanguage('ja');
+        const jaText = buildXShareText(scheduledParams, result, SAMPLE_SHARE_URL);
+        expect(jaText).toContain('月70→50万(16年目~)');
+        expect(countXWeightedLength(jaText)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        setLanguage('en');
+        const enText = buildXShareText(scheduledParams, result, SAMPLE_SHARE_URL);
+        expect(enText).toContain('[FIRE Sim]');
+        expect(enText).toContain('$7K→$5K/mo(Yr16+) | 30y');
+        expect(countXWeightedLength(enText)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        // Max-digit worst cases (0.5K step in EN, 500 man in JA, Year 60)
+        const worstParams = {
+            initialRiskAsset: 990_000_000,
+            initialCashBuffer: 99_500_000,
+            cashBufferToggle: true,
+            monthlyExpense: 4_950_000,
+            expenseChangeToggle: true,
+            expenseChangeYear: 60,
+            postChangeMonthlyExpense: 4_950_000,
+            expectedReturn: 50.0,
+            volatility: 80.0,
+            inflationRate: 15.0,
+            simYears: 60,
+        };
+        const worstResult = {
+            successRate: 100.0,
+            worst10MaxDd: -1.0,
+            medianMaxUw: 720,
+            worst10ConsecutiveSell: 720,
+        };
+
+        setLanguage('ja');
+        const jaWorst = buildXShareText(
+            { ...worstParams, initialRiskAsset: 1_000_000_000, initialCashBuffer: 100_000_000, monthlyExpense: 5_000_000, postChangeMonthlyExpense: 5_000_000 },
+            worstResult,
+            SAMPLE_SHARE_URL
+        );
+        expect(jaWorst).toContain('月500→500万(60年目~)');
+        expect(countXWeightedLength(jaWorst)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        // JA decimal worst case (499.5 -> 499.5 man, Year 60)
+        const jaDecimalWorst = buildXShareText(
+            { ...worstParams, initialRiskAsset: 1_000_000_000, initialCashBuffer: 100_000_000, monthlyExpense: 4_995_000, postChangeMonthlyExpense: 4_995_000 },
+            worstResult,
+            SAMPLE_SHARE_URL
+        );
+        expect(jaDecimalWorst).toContain('月499.5→499.5万(60年目~)');
+        expect(countXWeightedLength(jaDecimalWorst)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        setLanguage('en');
+        const enWorst = buildXShareText(worstParams, worstResult, SAMPLE_SHARE_URL);
+        expect(enWorst).toContain('$49.5K→$49.5K/mo(Yr60+) | 60y');
+        expect(countXWeightedLength(enWorst)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        // Synthetic max-digit strings
+        const enSynthScheduled = t('share.x.template.scheduled', [
+            '$10.0M', ' + Cash $1,000K', '$49.5K→$49.5K/mo(Yr60+)', '60y',
+            '50.0', '80.0', '15.0', '100.0', '-100.0', '60.0 years', '60.0 years', SAMPLE_SHARE_URL,
+        ]);
+        expect(countXWeightedLength(enSynthScheduled)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+    });
 });

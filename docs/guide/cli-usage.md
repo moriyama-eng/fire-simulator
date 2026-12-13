@@ -82,6 +82,8 @@ The summary mode additionally includes:
     "initialRiskAsset": 100000000,
     "initialCashBuffer": 10000000,
     "monthlyExpense": 300000,
+    "expenseChangeYear": 16,
+    "postChangeMonthlyExpense": 200000,
     "expectedReturn": 10.0,
     "volatility": 18.0,
     "inflationRate": 2.0,
@@ -98,6 +100,7 @@ The summary mode additionally includes:
     "simDfNum": 4.0,
     "seedNum": 123456,
     "targetAssetRatio": 100.0,
+    "expenseChangeToggle": false,
     "cashBufferToggle": false,
     "guardrailToggle": false,
     "useArInflation": false,
@@ -171,21 +174,26 @@ No fixed-rate conversion ($1 = 100 JPY) is applied.
 }
 ```
 
-### Input Example (USD)
+### Input Example (USD with Scheduled Withdrawal Change)
 
 ```json
 {
   "initialRiskAsset": 1000000,
   "monthlyExpense": 3000,
+  "expenseChangeToggle": true,
+  "expenseChangeYear": 16,
+  "postChangeMonthlyExpense": 2000,
   "simYears": 30,
   "simPaths": 10000,
   "currency": "USD"
 }
 ```
 
+> **Note**: In USD mode, always specify `postChangeMonthlyExpense` explicitly in USD base units when `expenseChangeToggle` is `true` (otherwise the JPY-scale default `200000` is used).
+
 ### Parameter Reference
 
-For a complete description of all 26 parameters, see [Parameter Reference](../reference/parameter-reference.md).
+For a complete description of all 29 parameters, see [Parameter Reference](../reference/parameter-reference.md).
 
 ## Round-Trip Reproducibility
 
