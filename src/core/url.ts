@@ -3,6 +3,7 @@
 // ====================================================================
 
 import { formatPercentileInput } from './format.js';
+import { clampExpenseChangeYear, clampRange, safeNumber, DEFAULTS } from './params.js';
 import type { SimulationParams } from '../types/params.js';
 
 export interface BuildSimulationUrlOptions {
@@ -45,6 +46,16 @@ export function buildSimulationUrl(
     }
     url.searchParams.set('cash', cashParam);
     url.searchParams.set('expense', expenseParam);
+    if (params.expenseChangeToggle === true) {
+        const changeYr = clampExpenseChangeYear(params.expenseChangeYear, params.simYears);
+        const postExpenseRaw = params.postChangeMonthlyExpense ?? 200_000;
+        const postExpenseParam = isEnglish
+            ? (postExpenseRaw / 100_000).toString()
+            : (postExpenseRaw / 10_000).toString();
+        url.searchParams.set('expChg', '1');
+        url.searchParams.set('expChgYr', changeYr.toString());
+        url.searchParams.set('expChgVal', postExpenseParam);
+    }
     url.searchParams.set('ret', params.expectedReturn.toFixed(1));
     url.searchParams.set('vol', params.volatility.toFixed(1));
     url.searchParams.set('inf', params.inflationRate.toFixed(1));
@@ -81,7 +92,7 @@ export function buildSimulationUrl(
 export function parseQueryParams(searchString: string): Record<string, string> {
     const p = new URLSearchParams(searchString);
     const keys = [
-        'asset','cash','expense','ret','vol','inf','years','paths','pct',
+        'asset','cash','expense','expChg','expChgYr','expChgVal','ret','vol','inf','years','paths','pct',
         'cb','gr','seed','fixSeed','auto','model','dfAuto','dfNum',
         'infModel','infVol','infAr','ddTrig','ddRepl','replPace','grTrig','grRel','grRed',
         'tar', 'lang'
@@ -116,6 +127,34 @@ export function applyParsedParams(parsed: Record<string, string>): void {
     setNum('initialRiskAssetNum','asset'); setNum('initialCashBufferNum','cash'); setNum('monthlyExpenseNum','expense');
     setNum('expectedReturnNum','ret'); setNum('volatilityNum','vol'); setNum('inflationRateNum','inf');
     setNum('simYearsNum','years'); setNum('simPathsNum','paths'); setNum('seedNum','seed');
+
+    // Sync expenseChangeYearNum.max directly from resolved simYears before applying expChg/expChgYr/expChgVal
+    const simYearsEl = document.getElementById('simYearsNum') as HTMLInputElement | null;
+    const simYearsMin = simYearsEl ? safeNumber(simYearsEl.getAttribute('min'), 5) : 5;
+    const simYearsMax = simYearsEl ? safeNumber(simYearsEl.getAttribute('max'), 60) : 60;
+    const resolvedSimYears = Math.round(clampRange(
+        safeNumber(simYearsEl?.value, DEFAULTS.simYears),
+        simYearsMin,
+        simYearsMax
+    ));
+    const changeYearEl = document.getElementById('expenseChangeYearNum') as HTMLInputElement | null;
+    if (changeYearEl) {
+        changeYearEl.setAttribute('min', '2');
+        changeYearEl.setAttribute('max', String(Math.max(2, resolvedSimYears)));
+    }
+
+    setBool('expenseChangeToggle', 'expChg');
+    setNum('expenseChangeYearNum', 'expChgYr');
+    setNum('postChangeMonthlyExpenseNum', 'expChgVal');
+
+    // Ensure expenseChangeYearNum.value is aligned within [2, simYears] (covers missing expChgYr or out-of-range values)
+    if (changeYearEl) {
+        const clampedYear = String(clampExpenseChangeYear(changeYearEl.value, resolvedSimYears));
+        if (changeYearEl.value !== clampedYear) {
+            changeYearEl.value = clampedYear;
+            changeYearEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    }
 
     if (parsed['pct'] !== undefined) {
         const el = document.getElementById('percentileInput') as HTMLInputElement | null;

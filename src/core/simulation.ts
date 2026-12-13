@@ -70,6 +70,7 @@ export function evaluateMonthEnd(
 export function runSinglePath(rngs: RngGenerators, params: SimulationParams): SinglePathResult {
     const {
         initialRiskAsset, initialCashBuffer, monthlyExpense,
+        expenseChangeToggle = false, expenseChangeYear = 16, postChangeMonthlyExpense = 200_000,
         expectedReturn, volatility, inflationRate, simYears,
         cashBufferToggle, drawdownTrigger, drawdownReplenish, replenishPace,
         guardrailToggle, guardrailTrigger, guardrailReduction, guardrailRelease,
@@ -79,6 +80,8 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
 
     const totalMonths = simYears * 12;
     const dataLen = totalMonths + 1;
+    // 1-indexed start year: e.g., Year 16 switches after 15 full years (month 180 -> applies from month 181)
+    const switchMonth = Math.max(1, expenseChangeYear - 1) * 12;
 
     const arithmeticReturn = Math.max(-0.999999, expectedReturn / 100);
     const annualVol = volatility / 100;
@@ -162,8 +165,11 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
         }
         currentRiskAsset *= Math.exp(monthlyDrift + monthlyVol * Z);
 
-        // Spending
-        let currentExpense = monthlyExpense * infMultiplier;
+        // Spending (scheduled single-step withdrawal change uses initial purchasing power, adjusted by infMultiplier)
+        const baseExpense = (expenseChangeToggle && t > switchMonth)
+            ? postChangeMonthlyExpense
+            : monthlyExpense;
+        let currentExpense = baseExpense * infMultiplier;
         const currentBufferLimit = activeInitialCashBuffer * infMultiplier;
 
         if (isGuardrailActive) {

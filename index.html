@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="header.title">FIRE モンテカルロ・シミュレータ</title>
-    <meta name="app-version" content="3.1.1">
+    <meta name="app-version" content="3.2.0">
     <meta name="description"
         content="Using Monte Carlo simulation with risk assets and a cash buffer, calculate the probability of achieving FIRE.">
     <!-- FOUC Prevention Gate -->
@@ -69,8 +69,8 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- App CSS -->
-    <link rel="stylesheet" href="css/tailwind.css?v=3.1.1">
-    <link rel="stylesheet" href="css/style.css?v=3.1.1">
+    <link rel="stylesheet" href="css/tailwind.css?v=3.2.0">
+    <link rel="stylesheet" href="css/style.css?v=3.2.0">
 </head>
 
 <body class="text-slate-100 min-h-screen">
@@ -199,6 +199,137 @@
                                     </div>
                                     <button type="button" class="stepper-btn increment"
                                         data-target="monthlyExpenseNum">＋</button>
+                                </div>
+
+                                <!-- Scheduled monthly withdrawal change (Progressive Disclosure) -->
+                                <div class="mt-3 pt-3 border-t border-slate-700/50">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span id="expenseChangeToggleLabel" class="text-xs text-slate-300 font-medium truncate"
+                                                data-i18n="asset.expenseChange.toggle">途中で取崩し額を変更</span>
+                                            <div class="tooltip-container tooltip-right-align shrink-0" tabindex="0">
+                                                <span
+                                                    class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
+                                                <div class="tooltip-text" data-i18n-html="asset.expenseChange.tooltip">
+                                                    指定した年目から、月間取崩し額を途中で1回変更します。<br>※変更後の金額も、シミュレーション開始時点の購買力（実質額基準）で入力してください。<br>インフレ調整は既存のインフレ率設定に従って自動計算されます。
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="text-[11px] text-slate-400 font-medium" data-i18n="cb.off">OFF</span>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" id="expenseChangeToggle" class="sr-only peer"
+                                                    aria-labelledby="expenseChangeToggleLabel">
+                                                <div
+                                                    class="toggle-bg w-10 h-5 bg-slate-600 rounded-full peer peer-checked:bg-purple-600">
+                                                </div>
+                                                <div
+                                                    class="toggle-dot absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full peer-checked:translate-x-5">
+                                                </div>
+                                            </label>
+                                            <span class="text-[11px] text-slate-400 font-medium" data-i18n="cb.on">ON</span>
+                                        </div>
+                                    </div>
+
+                                    <div id="expenseChangePanel" role="region" aria-labelledby="expenseChangeToggleLabel"
+                                        class="hidden mt-3 p-3 rounded-xl bg-slate-900/55 border border-indigo-500/25 space-y-4">
+                                        <!-- Change from (1-indexed start year) -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-2">
+                                                <label for="expenseChangeYearNum" class="text-xs text-slate-300 font-medium"><span
+                                                        data-i18n="asset.expenseChange.year">変更開始</span> <span
+                                                        class="text-indigo-300 ml-1"
+                                                        data-i18n="unit.yearFrom">年目から</span></label>
+                                                <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                                    <span
+                                                        class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
+                                                    <div class="tooltip-text" data-i18n-html="asset.expenseChange.year.tooltip">
+                                                        何年目から変更後の月間取崩し額を適用するかを設定します（2年目〜シミュレーション年数）。<br>例：16年目からの場合、1〜15年目（1〜180か月目）は初期額、16年目（181か月目）から変更後額が適用されます。
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <button type="button" class="stepper-btn decrement"
+                                                    data-target="expenseChangeYearNum"
+                                                    data-i18n-attr="aria-label:asset.expenseChange.yearDecAria"
+                                                    aria-label="変更開始年目を1年減らす">−</button>
+                                                <div class="stepper-value-container">
+                                                    <input type="number" id="expenseChangeYearNum" min="2" max="30" step="1"
+                                                        value="16" data-integer-only="true" class="stepper-input">
+                                                </div>
+                                                <button type="button" class="stepper-btn increment"
+                                                    data-target="expenseChangeYearNum"
+                                                    data-i18n-attr="aria-label:asset.expenseChange.yearIncAria"
+                                                    aria-label="変更開始年目を1年増やす">＋</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- New monthly withdrawal -->
+                                        <div>
+                                            <div class="flex justify-between items-center mb-2">
+                                                <label for="postChangeMonthlyExpenseNum" class="text-xs text-slate-300 font-medium"><span
+                                                        data-i18n="asset.expenseChange.postExpense">変更後の月間取崩し額</span> <span
+                                                        class="text-indigo-300 ml-1"
+                                                        data-i18n="unit.man">万円</span></label>
+                                                <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                                    <span
+                                                        class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
+                                                    <div class="tooltip-text" data-i18n-html="asset.expenseChange.postExpense.tooltip">
+                                                        変更開始年目以降に適用される月間取崩し額です。<br>※シミュレーション開始時点の実質額（購買力基準）で入力してください。<br>0万円を設定すると、変更開始年目以降は資産からの取崩しを停止します。
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <button type="button" class="stepper-btn decrement"
+                                                    data-target="postChangeMonthlyExpenseNum"
+                                                    data-i18n-attr="aria-label:asset.expenseChange.postDecAria"
+                                                    aria-label="変更後の月間取崩し額を減らす">−</button>
+                                                <div class="stepper-value-container">
+                                                    <input type="number" id="postChangeMonthlyExpenseNum" min="0" max="500"
+                                                        step="5" value="20" class="stepper-input">
+                                                </div>
+                                                <button type="button" class="stepper-btn increment"
+                                                    data-target="postChangeMonthlyExpenseNum"
+                                                    data-i18n-attr="aria-label:asset.expenseChange.postIncAria"
+                                                    aria-label="変更後の月間取崩し額を増やす">＋</button>
+                                            </div>
+                                            <p class="text-[11px] text-slate-400 mt-1.5 leading-snug"
+                                                data-i18n="asset.expenseChange.realTermsNote">※開始時点の実質額（購買力基準）で入力</p>
+                                        </div>
+
+                                        <!-- Compact Withdrawal Schedule Summary -->
+                                        <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-700/50 space-y-2">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-[11px] font-semibold text-slate-300"
+                                                    data-i18n="asset.expenseChange.scheduleTitle">取崩しスケジュール</span>
+                                                <span id="expenseChangeDeltaBadge"
+                                                    class="px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">-33.3%</span>
+                                            </div>
+                                            <div class="w-full h-1.5 rounded-full overflow-hidden flex bg-slate-800">
+                                                <div id="expenseChangeBarBefore" class="h-full bg-indigo-400 transition-all duration-200" style="width: 50%"></div>
+                                                <div id="expenseChangeBarAfter" class="h-full bg-emerald-400 transition-all duration-200" style="width: 50%"></div>
+                                            </div>
+                                            <div class="space-y-1 text-[11px]">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="flex items-center gap-1.5 text-slate-300 min-w-0 truncate">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span>
+                                                        <span id="expenseChangePeriodBefore">1〜15年目</span>
+                                                    </span>
+                                                    <span id="expenseChangeAmountBefore" class="font-semibold text-white tabular-nums shrink-0">30万円 / 月</span>
+                                                </div>
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="flex items-center gap-1.5 text-slate-300 min-w-0 truncate">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                                                        <span id="expenseChangePeriodAfter">16〜30年目</span>
+                                                    </span>
+                                                    <span id="expenseChangeAmountAfter" class="font-semibold text-white tabular-nums shrink-0">20万円 / 月</span>
+                                                </div>
+                                            </div>
+                                            <p id="expenseChangeSameNote" class="hidden text-[10px] text-amber-300/90 leading-snug"
+                                                data-i18n="asset.expenseChange.sameAmountNote">※初期月間取崩し額と同額が設定されています</p>
+                                            <p id="expenseChangeInflationNote" class="text-[10px] text-slate-400 leading-snug">※名目額はインフレ率（2.0%）で自動調整</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div>
@@ -1181,7 +1312,7 @@
             <p class="text-slate-300 text-sm font-bold tracking-wider mb-2" data-i18n="footer.title">FIRE モンテカルロ・シミュレータ
             </p>
             <p class="text-slate-500 text-xs mb-4 flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                <span>v3.1.1</span>
+                <span>v3.2.0</span>
 
                 <span class="hidden sm:inline text-slate-700">|</span>
                 <a href="https://github.com/moriyama-eng/fire-simulator" target="_blank" rel="noopener noreferrer"
@@ -1248,7 +1379,7 @@
 
                     <!-- Row 2: Monthly withdrawal + fluctuation model -->
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💸</span>
-                        <span><span data-i18n="capture.expense">月間取崩し:</span> <strong id="capExpense"
+                        <span><span id="capExpenseLabel" data-i18n="capture.expense">月間取崩し:</span> <strong id="capExpense"
                                 class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-万円</strong></span>
                     </div>
@@ -1384,7 +1515,7 @@
             <div class="flex flex-row items-center gap-3">
                 <span class="text-[24px]">🌐</span>
                 <span id="capFooterUrl" class="text-[22px] font-semibold">https://moriyama-eng.github.io/fire-simulator/
-                    | v3.1.1</span>
+                    | v3.2.0</span>
             </div>
             <div class="flex flex-row items-center gap-3">
                 <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current">

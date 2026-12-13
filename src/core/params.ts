@@ -15,6 +15,8 @@ export const DEFAULTS: DefaultsConfig = Object.freeze({
     initialRiskAsset: 1.0,
     initialCashBuffer: 1000,
     monthlyExpense: 30,
+    expenseChangeYear: 16,
+    postChangeMonthlyExpense: 20,
     expectedReturn: 10.0,
     volatility: 18.0,
     inflationRate: 2.0,
@@ -37,6 +39,8 @@ export type NumericInputKey =
     | 'initialRiskAssetNum'
     | 'initialCashBufferNum'
     | 'monthlyExpenseNum'
+    | 'expenseChangeYearNum'
+    | 'postChangeMonthlyExpenseNum'
     | 'expectedReturnNum'
     | 'volatilityNum'
     | 'inflationRateNum'
@@ -58,6 +62,8 @@ export const INPUT_TO_DEFAULT_KEY: Record<NumericInputKey, keyof DefaultsConfig>
     initialRiskAssetNum: 'initialRiskAsset',
     initialCashBufferNum: 'initialCashBuffer',
     monthlyExpenseNum: 'monthlyExpense',
+    expenseChangeYearNum: 'expenseChangeYear',
+    postChangeMonthlyExpenseNum: 'postChangeMonthlyExpense',
     expectedReturnNum: 'expectedReturn',
     volatilityNum: 'volatility',
     inflationRateNum: 'inflationRate',
@@ -114,13 +120,26 @@ export function getParamsFromInputs(inputs: RawInputs): SimulationParams {
 
     let cashBufferVal = raw('initialCashBufferNum');
     let monthlyExpenseVal = raw('monthlyExpenseNum');
+    const rawPostExpenseInput = inputs['postChangeMonthlyExpenseNum'];
+    const hasPostExpenseInput =
+        rawPostExpenseInput !== undefined &&
+        rawPostExpenseInput !== null &&
+        !(typeof rawPostExpenseInput === 'string' && rawPostExpenseInput.trim() === '');
+    let postChangeMonthlyExpenseVal = hasPostExpenseInput
+        ? safeNumber(rawPostExpenseInput, isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense)
+        : (isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense);
 
     // In English mode, input values are in K-dollar units ($1K = 100,000 JPY display convention),
     // so multiply by 10 here before the subsequent * 10_000 (giving an exact * 100,000 conversion).
     if (isEn) {
         cashBufferVal = cashBufferVal * 10;
         monthlyExpenseVal = monthlyExpenseVal * 10;
+        postChangeMonthlyExpenseVal = postChangeMonthlyExpenseVal * 10;
     }
+
+    const simYears = Math.max(1, Math.round(raw('simYearsNum')));
+    const expenseChangeToggle = Boolean(inputs.expenseChangeToggle);
+    const expenseChangeYear = clampExpenseChangeYear(raw('expenseChangeYearNum'), simYears);
 
     const targetRaw = inputs['targetAssetRatioNum'] !== undefined
         ? safeNumber(inputs['targetAssetRatioNum'], getDefaultValue('targetAssetRatioNum'))
@@ -133,10 +152,13 @@ export function getParamsFromInputs(inputs: RawInputs): SimulationParams {
         initialRiskAsset: Math.max(0, raw('initialRiskAssetNum') * 100_000_000),
         initialCashBuffer: Math.max(0, cashBufferVal * 10_000),
         monthlyExpense: Math.max(0, monthlyExpenseVal * 10_000),
+        expenseChangeToggle,
+        expenseChangeYear,
+        postChangeMonthlyExpense: Math.max(0, postChangeMonthlyExpenseVal * 10_000),
         expectedReturn: Math.max(-99.99, raw('expectedReturnNum')),
         volatility: raw('volatilityNum'),
         inflationRate: Math.max(-99.99, raw('inflationRateNum')),
-        simYears: Math.max(1, Math.round(raw('simYearsNum'))),
+        simYears,
         simPaths: clampSimPaths(raw('simPathsNum')),
         cashBufferToggle: Boolean(inputs.cashBufferToggle),
         drawdownTrigger: clampNonPositive(raw('drawdownTriggerNum')),
@@ -201,4 +223,13 @@ export function clampMinDf(v: unknown): number {
 // is intentionally excluded; this returns only the resolved release value.
 export function resolveGuardrailRelease(toggle: boolean, trigger: number, release: number): number {
     return (toggle && release < trigger) ? trigger : release;
+}
+
+// Scheduled withdrawal change start year clamp (PURE function).
+// 1-indexed year number: rounds to integer year and clamps to [2, Math.max(2, simYears)].
+export function clampExpenseChangeYear(v: unknown, simYears: unknown): number {
+    const safeYear = safeNumber(v, DEFAULTS.expenseChangeYear);
+    const safeSimYears = Math.max(1, Math.round(safeNumber(simYears, DEFAULTS.simYears)));
+    const maxYear = Math.max(2, safeSimYears);
+    return clampRange(Math.round(safeYear), 2, maxYear);
 }

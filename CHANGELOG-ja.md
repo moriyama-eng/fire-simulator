@@ -5,6 +5,15 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.0] - 2026-12-13
+
+### 追加
+- **月間取崩し額の途中変更機能（1回変更・コア / Headless API / CLI）**: `src/types/params.d.ts`・`src/core/params.ts`・`src/core/headless-params.ts`（25 → 28 パラメータ）・`src/core/simulation.ts` に後方互換な 3 パラメータ（`expenseChangeToggle`, `expenseChangeYear`, `postChangeMonthlyExpense`）を追加しました。変更開始年は誤解のない 1 始まり序数（`2〜シミュレーション年数`、デフォルト `16年目から`＝181か月目から、`t > Math.max(1, expenseChangeYear - 1) * 12` で切替）とし、変更後金額は開始時点の購買力（実質額基準）として既存の固定／AR-1 インフレ乗数を単一適用します。乱数消費順序（共通乱数法）を一切変更せず、OFF 時は `v3.1.1` とビット単位で完全一致します。
+- **引き算の美学に沿った段階的表示 UI・他タブ連携・既存統一のクランプ挙動**: `index.html` の「資産設定」カード内・`初期月間取崩し額` 直下にインライン ON/OFF トグル（`途中で取崩し額を変更`）を配置し、ON 時のみ 2 入力（`変更開始 年目から`・`変更後の月間取崩し額`）とリアルタイム `取崩しスケジュール`（`1〜15年目` / `16〜30年目`、単年表記、増減率バッジ、固定／AR-1 インフレ注記）を展開します（`src/app/ui-helpers.ts`, `src/app/init.ts`）。境界フィードバックは既存入力と完全統一した自動クランプ＋0.5秒ローズ色リング（`simYearsNum` 打鍵途中の非破壊表示、`data-integer-only="true"` 丸め、`runMain()` 実行前 DOM 同期を含む）としました。あわせて `src/params-accessor.ts`・分析タブ（`src/analysis-*.ts`、OFF時デフォルト正規化によるキャッシュ保護および EN 因子ラベル統一）・比較タブ（`src/comparison-*.ts`、列別動的 `max`・`simYears` 連動・`.clamp-feedback`）へ完全対応しました。
+- **URL 共有・3:4 共有 PNG・X 投稿文・テスト／ドキュメントパリティ（493 テスト）**: `src/core/url.ts`（OFF 時は `expChg*` 非出力、復元時の自己完結 `max` 整合）、`src/app/summary.ts`（EN `0.5 K` 小数保持）、`src/app/actions.ts`（`#captureContainer` の ON 時短縮表記＋EN `Withdrawal:` / `text-[22px]` と OFF 時確実復元、および小数最悪桁を含む日英全ケースで `<= 260` ウェイトを満たす `share.x.template.scheduled`）、`src/i18n.ts` を拡張しました。新規 `tests/unit/simulation-expense-change.test.ts` および `tests/unit/cli-docs-parity.test.ts` を含む 22 件のテストを追加（全 49 ファイル / 493 ケース）し、`docs/explanation/decision-timing.md`・`docs/reference/parameter-reference.md`・`docs/reference/headless-api.md`・`docs/guide/cli-usage.md`・`docs/internal/testing-guide.md`・`docs/internal/release-checklist.template.md`・`README.md`・`README-ja.md` を完全同期しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、途中変更 OFF 時のコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.1.1 とビット単位で完全に一致します。**
+
 ## [v3.1.1] - 2026-12-08
 
 ### 修正

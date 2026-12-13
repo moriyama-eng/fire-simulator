@@ -90,7 +90,7 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] All README documentation links resolve — <result or reason>
 - [ ] No forbidden obsolete documentation path is used by current README links — <result or reason>
 - [ ] testing-guide.md matches actual test structure — <result or reason>
-- [ ] cli-usage.md examples match current CLI implementation — <result or reason>
+- [ ] cli-usage.md examples match current CLI implementation and default/fixed-rate conventions (`tests/unit/cli-docs-parity.test.ts` PASS) — <result or reason>
 - [ ] No stale current-version marker remains — <result or reason>
 - [ ] CHANGELOG EN/JA latest entries describe the target release — <result or reason>
 - [ ] docs/guide/overview.md is content-consistent with README.md source sections (Overview, Psychological Load, Privacy, Deliberate Scope, Disclaimer); README.md is the single source of truth and overview.md is synced one-way (developer-only sections such as Features / CLI / License / Documentation are intentionally excluded) — <result or reason>

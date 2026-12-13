@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { convertCurrencyInputs } from '../../src/app/ui-helpers.js';
+import { convertCurrencyInputs, setupHybridInputs } from '../../src/app/ui-helpers.js';
 import { getParamsFromInputs } from '../../src/core/params.js';
 import { setLanguage } from '../../src/i18n.js';
 
@@ -112,5 +112,48 @@ describe('convertCurrencyInputs', () => {
         document.body.innerHTML = '';
         expect(() => convertCurrencyInputs('en')).not.toThrow();
         expect(() => convertCurrencyInputs('ja')).not.toThrow();
+    });
+
+    it('converts optional postChangeMonthlyExpenseNum in JA <-> EN round trip when present', () => {
+        const postInput = document.createElement('input');
+        postInput.id = 'postChangeMonthlyExpenseNum';
+        postInput.value = '20';
+        postInput.setAttribute('step', '5');
+        postInput.setAttribute('min', '0');
+        postInput.setAttribute('max', '500');
+        document.body.appendChild(postInput);
+
+        convertCurrencyInputs('en');
+        expect(postInput.value).toBe('2');
+        expect(postInput.getAttribute('step')).toBe('0.5');
+        expect(postInput.getAttribute('max')).toBe('50');
+
+        convertCurrencyInputs('ja');
+        expect(postInput.value).toBe('20');
+        expect(postInput.getAttribute('step')).toBe('5');
+        expect(postInput.getAttribute('max')).toBe('500');
+    });
+
+    it('rounds and clamps data-integer-only="true" inputs on blur and stepper increment', () => {
+        document.body.innerHTML = `
+            <div class="stepper-value-container">
+                <button type="button" class="stepper-btn increment" data-target="expenseChangeYearNum">+</button>
+                <input type="number" id="expenseChangeYearNum" min="2" max="30" step="1" value="15.6" data-integer-only="true" class="stepper-input" />
+            </div>
+        `;
+        setupHybridInputs();
+        const yrInput = document.getElementById('expenseChangeYearNum') as HTMLInputElement;
+        yrInput.dispatchEvent(new Event('blur'));
+        expect(yrInput.value).toBe('16');
+
+        // Value 30.6 rounds to 31 then clamps to max 30
+        yrInput.value = '30.6';
+        yrInput.dispatchEvent(new Event('blur'));
+        expect(yrInput.value).toBe('30');
+
+        // Stepper increment at max clamps cleanly at 30
+        const incBtn = document.querySelector('.stepper-btn.increment') as HTMLButtonElement;
+        incBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(yrInput.value).toBe('30');
     });
 });

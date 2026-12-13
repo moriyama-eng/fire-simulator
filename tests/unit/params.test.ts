@@ -9,6 +9,7 @@ import {
     clampNonNegative,
     clampRange,
     clampMinDf,
+    clampExpenseChangeYear,
     resolveGuardrailRelease
 } from '../../src/core/params.js';
 import { setLanguage } from '../../src/i18n.js';
@@ -244,5 +245,43 @@ describe('T10: Shared clamp helper functions', () => {
 
         const seedBounds = getParamsFromInputs({ seedNum: '999999999' });
         expect(seedBounds.seedNum).toBe(99999999);
+    });
+
+    it('clampExpenseChangeYear rounds, clamps to [2, simYears], and handles empty/null/NaN safely', () => {
+        expect(clampExpenseChangeYear(16, 30)).toBe(16);
+        expect(clampExpenseChangeYear(0, 30)).toBe(2);
+        expect(clampExpenseChangeYear(1, 30)).toBe(2);
+        expect(clampExpenseChangeYear(35, 30)).toBe(30);
+        expect(clampExpenseChangeYear(15.6, 30)).toBe(16);
+        expect(clampExpenseChangeYear('', 30)).toBe(16);
+        expect(clampExpenseChangeYear(null, 30)).toBe(16);
+        expect(clampExpenseChangeYear(undefined, 10)).toBe(10);
+        expect(clampExpenseChangeYear(5, 1)).toBe(2);
+    });
+
+    it('getParamsFromInputs handles scheduled withdrawal in JA and EN including omitted EN fallback', () => {
+        setLanguage('ja');
+        const jaParams = getParamsFromInputs({
+            simYearsNum: '30',
+            expenseChangeToggle: true,
+            expenseChangeYearNum: '16',
+            postChangeMonthlyExpenseNum: '50',
+        });
+        expect(jaParams.expenseChangeToggle).toBe(true);
+        expect(jaParams.expenseChangeYear).toBe(16);
+        expect(jaParams.postChangeMonthlyExpense).toBe(500_000);
+
+        setLanguage('en');
+        const enParams = getParamsFromInputs({
+            simYearsNum: '30',
+            expenseChangeToggle: true,
+            expenseChangeYearNum: '16',
+            postChangeMonthlyExpenseNum: '5',
+        });
+        expect(enParams.postChangeMonthlyExpense).toBe(500_000);
+
+        // Omitted postChangeMonthlyExpenseNum in EN must fall back to 200,000 (not 2,000,000)
+        const enOmitted = getParamsFromInputs({ simYearsNum: '30' });
+        expect(enOmitted.postChangeMonthlyExpense).toBe(200_000);
     });
 });

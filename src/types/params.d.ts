@@ -4,6 +4,9 @@ export interface SimulationParams {
   initialRiskAsset: number;
   initialCashBuffer: number;
   monthlyExpense: number;
+  expenseChangeToggle?: boolean;
+  expenseChangeYear?: number;
+  postChangeMonthlyExpense?: number;
   expectedReturn: number;
   volatility: number;
   inflationRate: number;
@@ -37,6 +40,9 @@ export interface RawInputs {
   initialRiskAssetNum?: string | number;
   initialCashBufferNum?: string | number;
   monthlyExpenseNum?: string | number;
+  expenseChangeToggle?: boolean;
+  expenseChangeYearNum?: string | number;
+  postChangeMonthlyExpenseNum?: string | number;
   expectedReturnNum?: string | number;
   volatilityNum?: string | number;
   inflationRateNum?: string | number;
@@ -79,6 +85,8 @@ export interface DefaultsConfig {
   readonly initialRiskAsset: number;
   readonly initialCashBuffer: number;
   readonly monthlyExpense: number;
+  readonly expenseChangeYear: number;
+  readonly postChangeMonthlyExpense: number;
   readonly expectedReturn: number;
   readonly volatility: number;
   readonly inflationRate: number;

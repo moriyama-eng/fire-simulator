@@ -86,6 +86,9 @@ describe('applyParsedParams and applyQueryParams', () => {
             <input id="initialRiskAssetNum" />
             <input id="initialCashBufferNum" />
             <input id="monthlyExpenseNum" />
+            <input type="checkbox" id="expenseChangeToggle" />
+            <input id="expenseChangeYearNum" min="2" max="30" value="16" />
+            <input id="postChangeMonthlyExpenseNum" min="0" max="500" value="20" />
             <input id="expectedReturnNum" />
             <input id="volatilityNum" />
             <input id="inflationRateNum" />
@@ -187,5 +190,42 @@ describe('applyParsedParams and applyQueryParams', () => {
             dfNum: '5.0',
             cb: '1'
         })).not.toThrow();
+    });
+
+    it('omits expChg* query params when expenseChangeToggle is false and includes locale units when true', () => {
+        const base = getParamsFromInputs({ simYearsNum: '30', monthlyExpenseNum: '70' });
+        const urlOff = buildSimulationUrl({ ...base, expenseChangeToggle: false }, { baseUrl: 'https://example.com/' });
+        expect(urlOff.searchParams.has('expChg')).toBe(false);
+        expect(urlOff.searchParams.has('expChgYr')).toBe(false);
+        expect(urlOff.searchParams.has('expChgVal')).toBe(false);
+
+        const urlOnJa = buildSimulationUrl(
+            { ...base, expenseChangeToggle: true, expenseChangeYear: 16, postChangeMonthlyExpense: 500_000 },
+            { baseUrl: 'https://example.com/', lang: 'ja' }
+        );
+        expect(urlOnJa.searchParams.get('expChg')).toBe('1');
+        expect(urlOnJa.searchParams.get('expChgYr')).toBe('16');
+        expect(urlOnJa.searchParams.get('expChgVal')).toBe('50');
+
+        const urlOnEn = buildSimulationUrl(
+            { ...base, expenseChangeToggle: true, expenseChangeYear: 16, postChangeMonthlyExpense: 500_000 },
+            { baseUrl: 'https://example.com/', lang: 'en' }
+        );
+        expect(urlOnEn.searchParams.get('expChgVal')).toBe('5');
+    });
+
+    it('applyParsedParams updates expenseChangeYearNum.max directly from years before applying expChgYr and clamps missing expChgYr', () => {
+        // Extended years=50 with expChgYr=45 (beyond initial max=30)
+        applyParsedParams({ years: '50', expChg: '1', expChgYr: '45', expChgVal: '50' });
+        const yrEl = document.getElementById('expenseChangeYearNum') as HTMLInputElement;
+        expect(yrEl.getAttribute('max')).toBe('50');
+        expect(yrEl.value).toBe('45');
+        expect((document.getElementById('expenseChangeToggle') as HTMLInputElement).checked).toBe(true);
+        expect((document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement).value).toBe('50');
+
+        // Shortened years=10 with missing expChgYr -> clamps value from 45 down to 10
+        applyParsedParams({ years: '10', expChg: '1' });
+        expect(yrEl.getAttribute('max')).toBe('10');
+        expect(yrEl.value).toBe('10');
     });
 });

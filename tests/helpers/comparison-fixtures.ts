@@ -4,6 +4,9 @@ export interface MockScenarioInputs {
     initialRiskAsset: number;
     initialCashBuffer: number;
     monthlyExpense: number;
+    expenseChangeEnabled: boolean;
+    expenseChangeYear: number;
+    postChangeMonthlyExpense: number;
     targetAssetRatio: number;
     expectedReturn: number;
     volatility: number;
@@ -51,6 +54,9 @@ export function makeMockScenarioInputs(overrides: Partial<MockScenarioInputs> = 
         initialRiskAsset: 100000000,          // 100 million yen
         initialCashBuffer: 10000000,          // 10 million yen
         monthlyExpense: 300000,               // 300 thousand yen
+        expenseChangeEnabled: false,
+        expenseChangeYear: 16,
+        postChangeMonthlyExpense: 200000,     // 200 thousand yen
         targetAssetRatio: 100,                // 100%
         expectedReturn: 10.0,
         volatility: 18.0,

@@ -77,7 +77,9 @@ function renderBaseCard(): void {
         <div class="space-y-1">
             <p>${t('summary.riskAsset')}: ${formatCurrency(bp.initialRiskAsset, '\u5104\u5186')}</p>
             <p>${t('summary.cashBuffer')}: ${bp.cashBufferToggle ? formatCurrency(bp.initialCashBuffer, '\u4e07\u5186') : t('summary.off')}</p>
-            <p>${t('summary.expense')}: ${formatCurrency(bp.monthlyExpense, '\u4e07\u5186')}</p>
+            <p>${bp.expenseChangeToggle
+                ? `${t('summary.expenseScheduled')}: ${formatCurrency(bp.monthlyExpense, '\u4e07\u5186')} \u2192 ${formatCurrency(bp.postChangeMonthlyExpense ?? 200_000, '\u4e07\u5186')} (${t('summary.expenseScheduled.sub', [bp.expenseChangeYear ?? 16])})`
+                : `${t('summary.expense')}: ${formatCurrency(bp.monthlyExpense, '\u4e07\u5186')}`}</p>
             <p>${t('summary.returnVol')}: ${bp.expectedReturn.toFixed(1)}% / ${bp.volatility.toFixed(1)}%</p>
             <p>${t('summary.inflation')}: ${bp.inflationRate.toFixed(1)}%</p>
             <p>${t('summary.simSettings')}: ${formatYears(bp.simYears)} / ${formatNumber(bp.simPaths)} ${t('unit.paths')}</p>

@@ -30,4 +30,14 @@ describe('getCurrentSimParams', () => {
         expect(params.monthlyExpense).toBe(400_000);
         expect(params.expectedReturn).toBe(7.0);
     });
+
+    it('falls back to 200,000 internal postChangeMonthlyExpense even in EN mode when DOM element is absent', () => {
+        setLanguage('en');
+        document.body.innerHTML = '';
+        const params = getCurrentSimParams();
+        expect(params.expenseChangeToggle).toBe(false);
+        expect(params.expenseChangeYear).toBe(16);
+        expect(params.postChangeMonthlyExpense).toBe(200_000);
+        setLanguage('ja');
+    });
 });

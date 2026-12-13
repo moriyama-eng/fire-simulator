@@ -163,4 +163,48 @@ describe('comparison-ui integration', () => {
         expect(container?.querySelector('img')).toBeNull();
         expect(container?.textContent).toContain('<img src=x onerror=alert(1)>');
     });
+
+    it('syncs per-column expenseChangeYear max on simYears extend/shorten and applies clamp-feedback only when enabled', () => {
+        const scenario = CS.getScenarios()[0]!;
+        CS.updateScenarioInput(scenario.id, 'expenseChangeEnabled', true);
+        CS.updateScenarioInput(scenario.id, 'expenseChangeYear', 20);
+        renderComparisonTab();
+
+        const container = document.getElementById('comparisonTableContainer')!;
+        const simYearsInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="simYears"]`)!;
+        const changeYearInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="expenseChangeYear"]`)!;
+        expect(changeYearInput.getAttribute('max')).toBe('30');
+
+        // Extend simYears 30 -> 50: max must update to 50 even without clamping expenseChangeYear
+        simYearsInput.value = '50';
+        simYearsInput.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(changeYearInput.getAttribute('max')).toBe('50');
+
+        // Shorten simYears 50 -> 15: expenseChangeYear (20) must clamp to 15 and receive .clamp-feedback after re-render
+        simYearsInput.value = '15';
+        simYearsInput.dispatchEvent(new Event('change', { bubbles: true }));
+        const updatedScenario = CS.getScenarios()[0]!;
+        expect(updatedScenario.inputs.expenseChangeYear).toBe(15);
+        const refreshedChangeYear = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="expenseChangeYear"]`)!;
+        expect(refreshedChangeYear.getAttribute('max')).toBe('15');
+        expect(refreshedChangeYear.value).toBe('15');
+        expect(refreshedChangeYear.classList.contains('clamp-feedback')).toBe(true);
+    });
+
+    it('clamps hidden expenseChangeYear without applying clamp-feedback when expenseChangeEnabled is false', () => {
+        const scenario = CS.getScenarios()[0]!;
+        CS.updateScenarioInput(scenario.id, 'expenseChangeEnabled', false);
+        CS.updateScenarioInput(scenario.id, 'expenseChangeYear', 20);
+        renderComparisonTab();
+
+        const container = document.getElementById('comparisonTableContainer')!;
+        const simYearsInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="simYears"]`)!;
+        simYearsInput.value = '10';
+        simYearsInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+        expect(CS.getScenarios()[0]!.inputs.expenseChangeYear).toBe(10);
+        const refreshedChangeYear = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="expenseChangeYear"]`)!;
+        expect(refreshedChangeYear.disabled).toBe(true);
+        expect(refreshedChangeYear.classList.contains('clamp-feedback')).toBe(false);
+    });
 });
