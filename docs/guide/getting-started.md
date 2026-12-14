@@ -52,7 +52,7 @@ Opening `index.html` directly in a browser (via `file://`) is not supported beca
 
 | Section | Key Parameters |
 |---|---|
-| **Asset Settings** | Initial risk assets, initial cash buffer, monthly withdrawal |
+| **Asset Settings** | Initial risk assets, initial cash buffer, initial monthly withdrawal (plus optional single-step scheduled monthly withdrawal change) |
 | **Market Settings** | Expected return (arithmetic mean, %), volatility (%), inflation rate (%) |
 | **Simulation Settings** | Years, number of paths (5,000–50,000), random seed, percentile lines |
 

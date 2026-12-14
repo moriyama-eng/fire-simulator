@@ -12,7 +12,10 @@ import { buildSimulationUrl } from '../core/url.js';
 import { getCopyUrlOptions, getShareUrlOptions, getCompareUrlOptions } from './actions-url-options.js';
 import { runSimulation } from '../simulation-engine.js';
 import { markResultClean, markInputChanged as coreMarkInputChanged } from '../core/state.js';
-import { t, formatCurrency, formatPercent, formatDate, formatYears, getLanguage } from '../i18n.js';
+import {
+    t, formatCurrency, formatMonthlyManNumber, formatMonthlyUsdK,
+    formatMonthlyWithdrawal, formatPercent, formatDate, formatYears, getLanguage,
+} from '../i18n.js';
 import {
     getAssetChart,
     getLastSimResult, setLastSimResult,
@@ -107,29 +110,54 @@ export async function runMain(): Promise<void> {
 
     // UI-layer clamp & DOM sync BEFORE getParamsFromDom() so DOM and executed params stay strictly aligned
     let expenseDomClamped = false;
+    const isEn = getLanguage() === 'en';
     const simYearsInput = document.getElementById('simYearsNum') as HTMLInputElement | null;
     if (simYearsInput) {
         const simMin = safeNumber(simYearsInput.getAttribute('min'), 5);
         const simMax = safeNumber(simYearsInput.getAttribute('max'), 60);
+        const isEmpty = simYearsInput.value.trim() === '';
         const rawSimYears = safeNumber(simYearsInput.value, DEFAULTS.simYears);
+        const outOfRange = rawSimYears < simMin || rawSimYears > simMax;
         const clampedSimYears = Math.round(clampRange(rawSimYears, simMin, simMax));
-        if (clampedSimYears !== rawSimYears || simYearsInput.value.trim() === '') {
+        if (clampedSimYears !== rawSimYears || isEmpty) {
             simYearsInput.value = String(clampedSimYears);
-            flashClampRing(simYearsInput);
+            if (isEmpty || outOfRange) {
+                flashClampRing(simYearsInput);
+            }
+            expenseDomClamped = true;
+        }
+    }
+    const monthlyExpInput = document.getElementById('monthlyExpenseNum') as HTMLInputElement | null;
+    if (monthlyExpInput) {
+        const minAttr = safeNumber(monthlyExpInput.getAttribute('min'), 0);
+        const maxAttr = safeNumber(monthlyExpInput.getAttribute('max'), isEn ? 50 : 500);
+        const defaultMonthly = isEn ? DEFAULTS.monthlyExpense / 10 : DEFAULTS.monthlyExpense;
+        const isEmpty = monthlyExpInput.value.trim() === '';
+        const rawVal = safeNumber(monthlyExpInput.value, defaultMonthly);
+        const outOfRange = rawVal < minAttr || rawVal > maxAttr;
+        const clampedVal = clampRange(rawVal, minAttr, maxAttr);
+        if (clampedVal !== rawVal || isEmpty) {
+            monthlyExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
+            if (isEmpty || outOfRange) {
+                flashClampRing(monthlyExpInput);
+            }
             expenseDomClamped = true;
         }
     }
     expenseDomClamped = syncExpenseChangeYearBounds(true) || expenseDomClamped;
     const postExpInput = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement | null;
     const expChgToggle = document.getElementById('expenseChangeToggle') as HTMLInputElement | null;
-    if (postExpInput) {
+    if (postExpInput && expChgToggle?.checked) {
         const minAttr = safeNumber(postExpInput.getAttribute('min'), 0);
-        const maxAttr = safeNumber(postExpInput.getAttribute('max'), getLanguage() === 'en' ? 50 : 500);
-        const rawVal = safeNumber(postExpInput.value, minAttr);
+        const maxAttr = safeNumber(postExpInput.getAttribute('max'), isEn ? 50 : 500);
+        const defaultPost = isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense;
+        const isEmpty = postExpInput.value.trim() === '';
+        const rawVal = safeNumber(postExpInput.value, defaultPost);
+        const outOfRange = rawVal < minAttr || rawVal > maxAttr;
         const clampedVal = clampRange(rawVal, minAttr, maxAttr);
-        if (clampedVal !== rawVal || postExpInput.value.trim() === '') {
+        if (clampedVal !== rawVal || isEmpty) {
             postExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
-            if (expChgToggle?.checked) {
+            if (isEmpty || outOfRange) {
                 flashClampRing(postExpInput);
             }
             expenseDomClamped = true;
@@ -215,7 +243,7 @@ export async function runMain(): Promise<void> {
 export async function saveImage(): Promise<void> {
     const lastSimResult = getLastSimResult();
     const assetChart = getAssetChart();
-    if (!lastSimResult || getIsRunning()) return;
+    if (!lastSimResult || getIsRunning() || getIsResultDirty()) return;
     const btn = document.getElementById('saveImageBtn') as HTMLButtonElement | null;
     if (!btn) return;
     const originalHtml = btn.innerHTML;
@@ -257,20 +285,15 @@ export async function saveImage(): Promise<void> {
                 capExpense.classList.remove('text-[26px]');
                 capExpense.classList.add('text-[22px]');
                 if (isJa) {
-                    const fmtMan = (v: number): string => (v / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
-                    capExpense.textContent = `${fmtMan(params.monthlyExpense)}\u2192${fmtMan(postExpense)}\u4e07(${changeYr}\u5e74\u76ee~)`;
+                    capExpense.textContent = `${formatMonthlyManNumber(params.monthlyExpense)}\u2192${formatMonthlyManNumber(postExpense)}\u4e07(${changeYr}\u5e74\u76ee~)`;
                 } else {
-                    const fmtK = (v: number): string => {
-                        const k = v / 100000;
-                        return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 1 }) + (k === 0 ? '' : 'K');
-                    };
-                    capExpense.textContent = `${fmtK(params.monthlyExpense)}\u2192${fmtK(postExpense)}(Yr${changeYr}+)`;
+                    capExpense.textContent = `${formatMonthlyUsdK(params.monthlyExpense)}\u2192${formatMonthlyUsdK(postExpense)}(Yr${changeYr}+)`;
                 }
             } else {
                 if (capExpenseLabel) capExpenseLabel.textContent = t('capture.expense');
                 capExpense.classList.remove('text-[22px]');
                 capExpense.classList.add('text-[26px]');
-                capExpense.textContent = formatCurrency(params.monthlyExpense, '\u4e07\u5186');
+                capExpense.textContent = formatMonthlyWithdrawal(params.monthlyExpense);
             }
         }
 
@@ -555,15 +578,10 @@ export function buildXShareText(
         let expenseStr: string;
         let yearsStr: string;
         if (isJa) {
-            const fmtMan = (v: number): string => (v / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
-            expenseStr = `\u6708${fmtMan(p.monthlyExpense)}\u2192${fmtMan(postExpense)}\u4e07(${changeYr}\u5e74\u76ee~)`;
+            expenseStr = `\u6708${formatMonthlyManNumber(p.monthlyExpense)}\u2192${formatMonthlyManNumber(postExpense)}\u4e07(${changeYr}\u5e74\u76ee~)`;
             yearsStr = formatYears(p.simYears);
         } else {
-            const fmtK = (v: number): string => {
-                const k = v / 100000;
-                return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 1 }) + (k === 0 ? '' : 'K');
-            };
-            expenseStr = `${fmtK(p.monthlyExpense)}\u2192${fmtK(postExpense)}/mo(Yr${changeYr}+)`;
+            expenseStr = `${formatMonthlyUsdK(p.monthlyExpense)}\u2192${formatMonthlyUsdK(postExpense)}/mo(Yr${changeYr}+)`;
             yearsStr = `${p.simYears}y`;
         }
         return t('share.x.template.scheduled', [
@@ -585,7 +603,7 @@ export function buildXShareText(
     return t('share.x.template', [
         formatCurrency(p.initialRiskAsset, '\u5104\u5186'),
         cbLabel,
-        formatCurrency(p.monthlyExpense, '\u4e07\u5186'),
+        formatMonthlyWithdrawal(p.monthlyExpense),
         formatYears(p.simYears),
         p.expectedReturn.toFixed(1),
         p.volatility.toFixed(1),

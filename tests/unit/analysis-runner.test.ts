@@ -238,4 +238,24 @@ describe('runAnalysis guard errors and level params', () => {
     expect(result.infAr).toBe(0.5);
     expect(result.simDfNum).toBe(4.0);
   });
+
+  it('propagates scheduled withdrawal params, clamps expenseChangeYear, and guards negative asset/expense inputs', () => {
+    const ep = makeBaseEffectiveParams({
+      initialRiskAsset: -50_000_000,
+      initialCashBuffer: -1_000_000,
+      cashBufferToggle: true,
+      monthlyExpense: -50_000,
+      simYears: 10,
+      expenseChangeToggle: true,
+      expenseChangeYear: 25,
+      postChangeMonthlyExpense: -100_000,
+    });
+    const result = convertToLegacyParams(ep);
+    expect(result.initialRiskAsset).toBe(0);
+    expect(result.initialCashBuffer).toBe(0);
+    expect(result.monthlyExpense).toBe(0);
+    expect(result.expenseChangeToggle).toBe(true);
+    expect(result.expenseChangeYear).toBe(10);
+    expect(result.postChangeMonthlyExpense).toBe(0);
+  });
 });

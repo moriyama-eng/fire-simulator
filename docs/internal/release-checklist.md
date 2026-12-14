@@ -1,4 +1,4 @@
-# Pre-Release Smoke Test Manual (v3.2.0)
+# Pre-Release Smoke Test Manual (v3.2.1)
 
 When releasing a new version, please perform manual verification using the following checklist.
 
@@ -38,196 +38,192 @@ When releasing a new version, please perform manual verification using the follo
 
 ## Release Scope
 
-- Target version: `3.2.0` (SemVer MINOR: backward-compatible new feature)
-- Working branch name: `release/v3.2.0`
-- What changed in this release: Added single-step scheduled monthly withdrawal change (`expenseChangeToggle`, `expenseChangeYear`, `postChangeMonthlyExpense`, 1-indexed start year `2..simYears`, default `16`, initial real purchasing power basis) across the simulation engine, Headless API/CLI (25 -> 28 parameters), progressive-disclosure Simulation UI with unified clamping/rose ring feedback, Analysis and Comparison tabs, URL sharing, 3:4 share PNG, and X share text, plus 22 new unit/integration tests (including `tests/unit/cli-docs-parity.test.ts`) and synchronized documentation.
-- What did not change: Existing RNG consumption order (Common Random Numbers), bit-for-bit mathematical fidelity when `expenseChangeToggle` is OFF (`v3.1.1` golden parity), chart aggregation logic (`src/core/aggregation.ts`, `src/app/charts.ts`), and README 3.0 structural contract.
+- Target version: `v3.2.1` (SemVer PATCH)
+- Working branch name: `release/v3.2.1`
+- What changed in this release: 3-layer language-switch idempotency guard (`setupLangSwitcher`, `setLanguage`, `convertCurrencyInputs`), `<input type="number">` comma-free currency conversion & integer-only comma helper, shared non-finite-guarded monthly withdrawal formatters (`$0` unification across all surfaces, JA 1-decimal preservation across summary/Analysis/PNG/X), empty-input default restoration with `cashBufferToggle` sync & null-safe `min`/`max` parsing, symmetric pre-execution DOM clamping in `runMain()`, `WeakMap` `flashClampRing` timer concurrency fix, EN locale-safe currency fallbacks in `params.ts` & `params-accessor.ts`, defensive non-negative/integer guards in `simulation.ts` & `analysis-runner.ts`, `saveImage()` dirty guard, `#expenseChangeToggle` ARIA sync, Comparison tab EN `Change from (Year)` row refinement, 22 new tests (51 files / 515 tests), and public/internal documentation & 11-surface version parity.
+- What did not change: Core mathematical simulation formulas and Common Random Numbers consumption order for normalized inputs (100% bit-identical to golden fixtures), `index.html` `<head>` boot-time inline script (CSP hash unchanged), README 3.0 structure and screenshot asset (`docs/assets/readme/fire-simulator-overview.png`), Tailwind CSS output (`css/tailwind.css` 0-byte diff).
 
 ### Document-Impact Table
 
 | Path | Impact this release |
 |---|---|
-| package.json / package-lock.json | Version `3.2.0` (top-level and `packages[""]`) |
-| README.md / README-ja.md | Current-release marker (`v3.2.0`) and scheduled monthly withdrawal change note |
-| CHANGELOG.md / CHANGELOG-ja.md | New latest `v3.2.0` entry |
-| index.html | meta, CSS queries, footer, `#capFooterUrl`, progressive-disclosure `#expenseChangePanel` |
-| docs.html | meta (`3.2.0`) |
-| docs/internal/style-guide.md | Example CSS query strings (`3.2.0`) |
-| docs/explanation/decision-timing.md | Monthly switch boundary note (`t > Math.max(1, expenseChangeYear - 1) * 12`) |
-| docs/reference/parameter-reference.md | Updated parameter count (`28`) and 3 new scheduled withdrawal parameters |
-| docs/reference/headless-api.md | Added 3 new parameters to headless API table |
-| docs/guide/cli-usage.md | Synced `params` JSON example to 28 keys and USD scheduled withdrawal example (`3000` -> `2000`) |
-| docs/internal/testing-guide.md | Synced test file/case counts (`49` files / `493` tests) and new test suites |
-| docs/internal/release-checklist.template.md | Added `cli-docs-parity.test.ts` default/fixed-rate check to `cli-usage.md` gate item |
-| src/i18n.ts | `getAppVersion()` fallback `3.2.0`, scheduled withdrawal UI/tooltip/summary/PNG/X keys |
-| src/cli.ts | `getCliVersion()` fallback `3.2.0` |
-| src/types/params.d.ts, src/core/{params,headless-params,simulation,url}.ts, src/params-accessor.ts, src/app/{init,ui-helpers,actions,summary}.ts, src/analysis-*.ts, src/comparison-*.ts | Scheduled monthly withdrawal change implementation across engine, UI, URL sharing, PNG/X share, Analysis, and Comparison tabs |
-| css/tailwind.css | Rebuilt via `npm run build:css` for new utility classes |
-| tests/unit/{simulation-expense-change,cli-docs-parity,params,params-accessor,headless,url,summary,share-x,ui-helpers-currency}.test.ts, tests/integration/comparison-ui.test.ts, tests/helpers/comparison-fixtures.ts | Added 22 unit/integration regression tests (49 files / 493 cases) |
-| docs/internal/release-checklist.md | Overwritten from template; `v3.2.0` H1, scope, and verification records |
+| package.json / package-lock.json | Version `3.2.1` (top-level and `packages[""]`) |
+| README.md / README-ja.md | Current-release marker updated to `v3.2.1` only |
+| CHANGELOG.md / CHANGELOG-ja.md | New latest `v3.2.1` entry added |
+| index.html | Version `3.2.1` (meta, CSS queries, footer, `#capFooterUrl`) + `#expenseChangeToggle` `aria-controls`/`aria-expanded` |
+| docs.html | Version `3.2.1` meta tag |
+| docs/internal/style-guide.md | Example CSS query strings updated to `v=3.2.1` |
+| src/i18n.ts | `getAppVersion()` fallback `3.2.1`, `setLanguage` `prevLang` guard, shared `formatMonthly*` helpers, `$0` tooltip, `comparison.expenseChangeYear` |
+| src/cli.ts | `getPackageVersion()` fallback `3.2.1` |
+| src/app/init.ts, src/app/ui-helpers.ts, src/app/actions.ts, src/app/summary.ts | Same-language click guard, comma-free number conversion & idempotency, `WeakMap` ring timers, unified blur/runMain clamping, `saveImage()` dirty guard & unified withdrawal formatting |
+| src/core/params.ts, src/params-accessor.ts, src/core/simulation.ts, src/analysis-runner.ts, src/analysis-ui.ts, src/comparison-ui.ts | Locale-safe EN fallbacks, non-negative/integer defensive guards, JA 1-decimal Analysis base card, Comparison EN `Change from (Year)` row |
+| tests/unit/* & tests/integration/* | Added 22 tests across 2 new files (`tests/unit/ui-helpers-expense-change.test.ts`, `tests/unit/save-image.test.ts`) and 13 existing suites (51 files / 515 tests) |
+| docs/reference/metrics-glossary.md, docs/explanation/decision-timing.md, docs/reference/parameter-reference.md, docs/explanation/analysis-methodology.md, docs/guide/getting-started.md, docs/internal/testing-guide.md | Factor label sync, cash buffer replenishment scaling note, `simYears = 1` clamp note, OAT analysis note, Asset Settings note, live test counts & Section 1.1 map (51 files / 515 cases) |
+| docs/internal/release-checklist.template.md | Fixed `getCliVersion()` typo to `getPackageVersion()` across all 3 occurrences |
+| docs/internal/release-checklist.md | Overwritten from template; `v3.2.1` H1, scope, and verification records |
 
 
 ## Release Identity / Metadata
-- [x] Target release branch (release/vX.Y.Z) is checked out and separated from main — Checked out on `release/v3.2.0` branched from `main`
-- [x] Target version conforms to Semantic Versioning specification (MAJOR/MINOR/PATCH based on scope of changes) — `3.2.0` (MINOR: backward-compatible new scheduled withdrawal change feature)
-- [x] package.json version is the target release version — Verified `"version": "3.2.0"`
-- [x] package-lock.json top-level version is the target release version — Verified `"version": "3.2.0"`
-- [x] package-lock.json packages[""].version is the target release version — Verified `packages[""].version === "3.2.0"`
-- [x] src/i18n.ts getAppVersion() fallback is the target release version — Verified `'3.2.0'` at `src/i18n.ts:653`
-- [x] src/cli.ts getCliVersion() fallback is the target release version — Verified `'3.2.0'` at `src/cli.ts:30`
-- [x] README.md current release marker is the target release version — Verified `v3.2.0` (`tests/unit/version-parity.test.ts` PASS)
-- [x] README-ja.md current release marker is the target release version — Verified `v3.2.0` (`tests/unit/version-parity.test.ts` PASS)
-- [x] CHANGELOG.md latest entry is the target release heading — Verified `## [v3.2.0] - 2026-12-13`
-- [x] CHANGELOG-ja.md latest entry is the target release heading — Verified `## [v3.2.0] - 2026-12-13`
+- [x] Target release branch (release/vX.Y.Z) is checked out and separated from main — `release/v3.2.1` branched from `main`
+- [x] Target version conforms to Semantic Versioning specification (MAJOR/MINOR/PATCH based on scope of changes) — `3.2.1` PATCH (backward-compatible bug fixes, defensive guards, formatting parity, tests, and docs)
+- [x] package.json version is the target release version — `"version": "3.2.1"` verified (`tests/unit/version-parity.test.ts` PASS)
+- [x] package-lock.json top-level version is the target release version — `"version": "3.2.1"` verified (`tests/unit/version-parity.test.ts` PASS)
+- [x] package-lock.json packages[""].version is the target release version — `"version": "3.2.1"` verified (`tests/unit/version-parity.test.ts` PASS)
+- [x] src/i18n.ts getAppVersion() fallback is the target release version — `return '3.2.1'` verified (`tests/unit/i18n.test.ts` & `version-parity.test.ts` PASS)
+- [x] src/cli.ts getPackageVersion() fallback is the target release version — `return '3.2.1'` verified (`tests/unit/version-parity.test.ts` PASS)
+- [x] README.md current release marker is the target release version — `**Current release: v3.2.1**` verified
+- [x] README-ja.md current release marker is the target release version — `**現行リリース: v3.2.1**` verified
+- [x] CHANGELOG.md latest entry is the target release heading — `## [v3.2.1] - 2026-12-15` verified
+- [x] CHANGELOG-ja.md latest entry is the target release heading — `## [v3.2.1] - 2026-12-15` verified
 
 ## README 3.0 Release Gate
-- [x] README.md and README-ja.md have identical section structure and order — Verified via `tests/unit/readme-parity.test.ts` (10 tests PASS)
-- [x] Simulation Model contains exactly 7 concepts — Verified via `tests/unit/readme-parity.test.ts` PASS
-- [x] Features contains exactly 8 fixed items — Verified via `tests/unit/readme-parity.test.ts` PASS
-- [x] Privacy contains exactly 4 semantic sections — Verified via `tests/unit/readme-parity.test.ts` PASS
-- [x] Deliberate Scope contains exactly 3 intentional limitations — Verified via `tests/unit/readme-parity.test.ts` PASS
-- [x] Documentation Gateway contains all required destinations — Verified via `tests/unit/readme-parity.test.ts` PASS
-- [x] #currency-semantics anchor resolves — Verified via `tests/unit/doc-links-integrity.test.ts` PASS
-- [x] README screenshot asset exists at docs/assets/readme/fire-simulator-overview.png — Verified via `tests/unit/readme-parity.test.ts` PASS
-- [x] Current release marker in both README files is the target release version — Verified `v3.2.0` via `tests/unit/version-parity.test.ts` PASS
-- [x] Disclaimer unchanged — Verified via `git diff main -- README.md README-ja.md`
-- [x] License unchanged — Verified via `git diff main -- README.md README-ja.md`
+- [x] README.md and README-ja.md have identical section structure and order — `tests/unit/readme-parity.test.ts` (10 tests) PASS
+- [x] Simulation Model contains exactly 7 concepts — `tests/unit/readme-parity.test.ts` PASS
+- [x] Features contains exactly 8 fixed items — `tests/unit/readme-parity.test.ts` PASS
+- [x] Privacy contains exactly 4 semantic sections — `tests/unit/readme-parity.test.ts` PASS
+- [x] Deliberate Scope contains exactly 3 intentional limitations — `tests/unit/readme-parity.test.ts` PASS
+- [x] Documentation Gateway contains all required destinations — `tests/unit/readme-parity.test.ts` & `doc-links-integrity.test.ts` PASS
+- [x] #currency-semantics anchor resolves — `tests/unit/readme-parity.test.ts` PASS
+- [x] README screenshot asset exists at docs/assets/readme/fire-simulator-overview.png — Exists on disk; intentionally retained unchanged for v3.2.1 PATCH (`tests/unit/readme-parity.test.ts` PASS)
+- [x] Current release marker in both README files is the target release version — Both set to `v3.2.1` (`tests/unit/version-parity.test.ts` PASS)
+- [x] Disclaimer unchanged — `tests/unit/readme-parity.test.ts` PASS
+- [x] License unchanged — `tests/unit/readme-parity.test.ts` PASS
 
 ## Documentation Integrity
-- [x] All README documentation links resolve — Verified via `tests/unit/doc-links-integrity.test.ts` PASS
-- [x] No forbidden obsolete documentation path is used by current README links — Verified via `tests/unit/doc-links-integrity.test.ts` PASS
-- [x] testing-guide.md matches actual test structure — Verified via `tests/unit/testing-guide-parity.test.ts` PASS (`49` files / `493` tests)
-- [x] cli-usage.md examples match current CLI implementation and default/fixed-rate conventions (`tests/unit/cli-docs-parity.test.ts` PASS) — Verified 28-key `params` snapshot and JPY/USD default examples via `tests/unit/cli-docs-parity.test.ts` PASS (3 tests)
-- [x] No stale current-version marker remains — Verified 0 occurrences of `3.1.1` across source/config/README/style-guide files
-- [x] CHANGELOG EN/JA latest entries describe the target release — Verified `## [v3.2.0] - 2026-12-13` in both `CHANGELOG.md` and `CHANGELOG-ja.md`
-- [x] docs/guide/overview.md is content-consistent with README.md source sections (Overview, Psychological Load, Privacy, Deliberate Scope, Disclaimer); README.md is the single source of truth and overview.md is synced one-way (developer-only sections such as Features / CLI / License / Documentation are intentionally excluded) — Verified source sections unchanged in `README.md` and consistent with `docs/guide/overview.md`
-- [x] Confirm no internal agent/orchestration markers (e.g. internal workflow tokens, scratch paths, local-only directives) leaked into git-tracked public documentation or source diffs — Verified `LEAK_COUNT=0` across `git diff main`
+- [x] All README documentation links resolve — `tests/unit/doc-links-integrity.test.ts` PASS
+- [x] No forbidden obsolete documentation path is used by current README links — `tests/unit/stale-paths.test.ts` (7 tests) PASS
+- [x] testing-guide.md matches actual test structure — `tests/unit/testing-guide-parity.test.ts` PASS (51 files / 515 test cases synced)
+- [x] cli-usage.md examples match current CLI implementation and default/fixed-rate conventions (`tests/unit/cli-docs-parity.test.ts` PASS) — `tests/unit/cli-docs-parity.test.ts` (3 tests) PASS
+- [x] No stale current-version marker remains — Exhaustive workspace scan for `3.2.0` returned 0 hits outside historical changelogs/lockfile deps
+- [x] CHANGELOG EN/JA latest entries describe the target release — Both `CHANGELOG.md` and `CHANGELOG-ja.md` updated for `v3.2.1`
+- [x] docs/guide/overview.md is content-consistent with README.md source sections (Overview, Psychological Load, Privacy, Deliberate Scope, Disclaimer); README.md is the single source of truth and overview.md is synced one-way (developer-only sections such as Features / CLI / License / Documentation are intentionally excluded) — `tests/unit/readme-parity.test.ts` PASS
+- [x] Confirm no internal agent/orchestration markers (e.g. internal workflow tokens, scratch paths, local-only directives) leaked into git-tracked public documentation or source diffs — `tests/unit/stale-paths.test.ts` PASS and git diff audited clean
 
 ## CSS & Build Freshness Verification
-- [x] `npm run build:css` executes cleanly — Executed cleanly (`Done in 467ms`)
-- [x] `git diff --exit-code -- css/tailwind.css` passes with zero diff (CSS freshness OK) — Passed (`CSS_EXIT=0`)
+- [x] `npm run build:css` executes cleanly — Tailwind CLI built `css/tailwind.css` cleanly in 490ms
+- [x] `git diff --exit-code -- css/tailwind.css` passes with zero diff (CSS freshness OK) — Exit code 0 (zero diff)
 
 ## Automated Tests
-- [x] `npm test` passes all tests — `Test Files 49 passed (49)` / `Tests 493 passed (493)`
-- [x] Automated smoke tool passes (`node <local-smoke-tool>`) — Browser smoke `BROWSER_DONE 48` (0 console errors) and CLI smoke `CLI_SMOKE_ALL_OK`
+- [x] `npm test` passes all tests — `Test Files 51 passed (51)` / `Tests 515 passed (515)` via `npm run test:coverage` (Stmts 99.35%, Branch 96.1%, Funcs 100%, Lines 99.87%)
+- [x] Automated smoke tool passes (`node <local-smoke-tool>`) — Browser smoke (`BROWSER_DONE 48`), CLI smoke, `scripts/verify-cdn-sri.mjs`, and `scripts/smoke-subpath-server.mjs` all PASS
 
 ## Simulation Tab
-- [x] Results are displayed by clicking the "Run Simulation" button — Verified via browser smoke (`PASS sim.run`)
-- [x] The summary card displays the success rate, final total assets median, and target asset maintenance probability — Verified via browser smoke (`PASS sim.summary`)
-- [x] The total assets progression graph is rendered — Verified via browser smoke (`PASS sim.assetChart`)
-- [x] The downside focus toggle works (show only 50% or below) — Verified via browser smoke (`PASS sim.downside toggled false -> true`)
-- [x] "Save image" succeeds — Verified via browser smoke (`PASS sim.saveImage`) and Playwright download verification for JA/EN scheduled ON/OFF PNGs
-- [x] "Post to X" generates the correct URL — Verified via browser smoke (`PASS sim.shareX`) and `tests/unit/share-x.test.ts` (`<= 260` weight)
-- [x] "Open another tab with the same conditions" works — Verified via browser smoke (`PASS sim.openTab`)
-- [x] "Copy analysis result URL link" works — Verified via browser smoke (`PASS sim.copyUrl`)
+- [x] Results are displayed by clicking the "Run Simulation" button — `PASS sim.run` in browser smoke (`BROWSER_DONE 48`)
+- [x] The summary card displays the success rate, final total assets median, and target asset maintenance probability — `PASS sim.summary` in browser smoke & `tests/unit/summary.test.ts` PASS
+- [x] The total assets progression graph is rendered — `PASS sim.assetChart` in browser smoke
+- [x] The downside focus toggle works (show only 50% or below) — `PASS sim.downside` in browser smoke
+- [x] "Save image" succeeds — `PASS sim.saveImage` in browser smoke, 2160x2880 PNGs visually verified, and `tests/unit/save-image.test.ts` PASS
+- [x] "Post to X" generates the correct URL — `PASS sim.shareX` in browser smoke & `tests/unit/share-x.test.ts` PASS
+- [x] "Open another tab with the same conditions" works — `PASS sim.openTab` in browser smoke
+- [x] "Copy analysis result URL link" works — `PASS sim.copyUrl` in browser smoke
 
 ## Simulation Tab (New Risk Indicator Graphs)
-- [x] The "Probability of continued period below initial total assets" graph is rendered correctly — Verified via browser smoke (`PASS risk.below`)
-- [x] The "Probability of consecutive risk asset sell period when below initial total assets" graph is rendered correctly — Verified via browser smoke (`PASS risk.sell`)
-- [x] The tooltip (ℹ️ icon) for the new graphs is displayed correctly in both Japanese and English — Verified via `tests/unit/ui-helpers-tooltip.test.ts` and browser visual verification
-- [x] The X-axis and Y-axis labels for the new graphs are displayed in the correct units (years/%) — Verified via `tests/unit/belowinit-charts.test.ts` and browser smoke
-- [x] The period and probability are displayed correctly when hovering the tooltip on the new graphs — Verified via `tests/unit/belowinit-charts.test.ts`
-- [x] Confirm that the downside focus toggle does **not exist** on the new graphs (this is the intended specification) — Verified via browser smoke (`PASS risk.noDownside`)
-- [x] Language switching (Japanese ⇔ English) correctly switches the title, tooltip, and axis labels of the new graphs — Verified via browser smoke (`PASS en.switch`, `PASS en.noJa no CJK leftovers in sim tab text sample`)
+- [x] The "Probability of continued period below initial total assets" graph is rendered correctly — `PASS risk.below` in browser smoke & `tests/integration/belowinit-charts.test.ts` PASS
+- [x] The "Probability of consecutive risk asset sell period when below initial total assets" graph is rendered correctly — `PASS risk.sell` in browser smoke & `tests/integration/belowinit-charts.test.ts` PASS
+- [x] The tooltip (ℹ️ icon) for the new graphs is displayed correctly in both Japanese and English — Verified in browser smoke (`BROWSER_DONE 48`) & `tests/unit/i18n.test.ts` PASS
+- [x] The X-axis and Y-axis labels for the new graphs are displayed in the correct units (years/%) — Verified in browser smoke & `tests/integration/belowinit-charts.test.ts` PASS
+- [x] The period and probability are displayed correctly when hovering the tooltip on the new graphs — Verified in browser smoke & `tests/unit/chart-helpers.test.ts` PASS
+- [x] Confirm that the downside focus toggle does **not exist** on the new graphs (this is the intended specification) — `PASS risk.noDownside` in browser smoke
+- [x] Language switching (Japanese ⇔ English) correctly switches the title, tooltip, and axis labels of the new graphs — Verified in browser smoke (`BROWSER_DONE 48`)
 
 ## Analysis Tab
-- [x] Opening the Analysis tab displays the base scenario card — Verified via browser smoke (`PASS an.base`)
-- [x] Clicking a factor card selects/deselects it — Verified via browser smoke (`PASS an.select`)
-- [x] The number of selected factors and scenarios is updated correctly — Verified via browser smoke (`PASS an.count`)
-- [x] "Run Analysis" displays the comparison table — Verified via browser smoke (`PASS an.run`)
-- [x] The target table is displayed correctly — Verified via browser smoke (`PASS an.target`)
-- [x] Switching the evaluation metric updates the table and labels — Verified via browser smoke (`PASS an.metric`)
-- [x] Deselecting all factors displays "Please select a factor" — Verified via browser smoke (`PASS an.empty`)
-- [x] The "Edit conditions in Simulation tab" button switches tabs — Verified via browser smoke (`PASS an.edit`)
+- [x] Opening the Analysis tab displays the base scenario card — `PASS an.base` in browser smoke & `tests/integration/analysis-ui.test.ts` PASS
+- [x] Clicking a factor card selects/deselects it — `PASS an.select` in browser smoke & `tests/integration/analysis-ui.test.ts` PASS
+- [x] The number of selected factors and scenarios is updated correctly — `PASS an.count` in browser smoke
+- [x] "Run Analysis" displays the comparison table — `PASS an.run` in browser smoke
+- [x] The target table is displayed correctly — `PASS an.target` in browser smoke
+- [x] Switching the evaluation metric updates the table and labels — `PASS an.metric` in browser smoke
+- [x] Deselecting all factors displays "Please select a factor" — `PASS an.empty` in browser smoke
+- [x] The "Edit conditions in Simulation tab" button switches tabs — `PASS an.edit` in browser smoke
 
 ## Comparison Tab
-- [x] Opening the Comparison tab displays one scenario (in both Japanese and English) — Verified via browser smoke (`PASS cmp.open`)
-- [x] Adding, deleting, duplicating, and overwriting scenarios works correctly — Verified via browser smoke (`PASS cmp.add`, `PASS cmp.dup`) and `tests/integration/comparison-ui.test.ts`
-- [x] When "Cancel" is selected in the delete confirmation dialog, the scenario is not deleted — Verified via browser smoke (`PASS cmp.cancelDel`)
-- [x] The column order can be changed with the left/right move buttons — Verified via browser smoke (`PASS cmp.move`)
-- [x] A hint is always displayed as text at the top of the screen indicating that reordering is possible by dragging or using the menu button — Verified via browser smoke (`PASS cmp.hint`)
-- [x] The common seed and common path count can be changed — Verified via browser smoke (`PASS cmp.common seed 4242 paths 5000`)
-- [x] A red border animation is displayed when an input value is clamped out of range — Verified via `tests/integration/comparison-ui.test.ts` (`.clamp-feedback` / rose clamp ring)
-- [x] After entering a numeric value, pressing Tab moves focus to the next field — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] "Run All" executes all scenarios sequentially — Verified via browser smoke (`PASS cmp.runAllDone run-all completed successfully across 3 scenario card(s)`)
-- [x] All operation buttons are disabled during execution — Verified via browser smoke (`cmp.runAllDone`) and `tests/integration/comparison-ui.test.ts`
-- [x] Confirm that common settings (seed, path count) cannot be changed during execution — Verified via browser smoke (`#commonPathsInput` disabled check during run-all)
-- [x] The progress display is updated during execution (the table is redrawn and the button text is updated upon completion of each scenario) — Verified via browser smoke (`PASS cmp.runAllDone`)
-- [x] In Japanese mode, "億円" is displayed to the right of the initial risk assets — Verified via browser smoke (`PASS cmp.oku`)
-- [x] In Japanese mode, "万円" is displayed to the right of the initial cash buffer — Verified via browser smoke (`PASS cmp.man`)
-- [x] In Japanese mode, "倍" is displayed to the right of the replenishment pace — Verified via browser smoke (`PASS cmp.bai`)
-- [x] In English mode, the currency unit is displayed correctly such as "M" or "K" — Verified via `tests/unit/comparison-ui.test.ts` and `tests/integration/comparison-ui.test.ts`
-- [x] In English mode, "x" is displayed to the right of the replenishment pace — Verified via `tests/unit/comparison-ui.test.ts`
-- [x] Even after entering a numeric value in English mode and switching back to Japanese mode, the value is correct — Verified via `tests/unit/ui-helpers-currency.test.ts` and `tests/integration/comparison-ui.test.ts`
-- [x] In English mode, increment/decrement step, min, and max values are also converted correctly — Verified via `tests/unit/ui-helpers-currency.test.ts` and `tests/unit/comparison-ui.test.ts`
-- [x] In English mode, the value is maintained even after editing targetAssetRatio — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] Horizontal scrolling and first column fixing work correctly on mobile displays — Verified via browser smoke (`PASS mobile viewport 390x844`)
-- [x] Confirm that the scroll position is maintained after the table is redrawn — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] Tooltips (ℹ️ icons) can be focused by keyboard — Verified via `tests/unit/ui-helpers-tooltip.test.ts`
-- [x] CB-related parameters are not editable (grayed out) for scenarios with CB OFF — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] GR-related parameters are not editable (grayed out) for scenarios with GR OFF — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] After editing a scenario name, the name on screen is immediately updated — Verified via browser smoke (`PASS cmp.rename`)
-- [x] Even if an external event such as a language switch occurs while editing a scenario name, the editing content is not lost, or focus is appropriately restored — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] When the "Run All" button is pressed while editing a scenario name, execution starts after the edited content is confirmed — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] Even if select boxes (fluctuation model, t-distribution degrees of freedom, inflation fluctuation model) are changed, the simulation can run without errors (no NaN errors in the console) — Verified via browser smoke (`PASS cmp.selects`, `PASS console.errors none`)
-- [x] Repeatedly switching tabs (Simulation ⇔ Analysis ⇔ Comparison) does not cause tab content to overlap, and only one tab is always displayed — Verified via browser smoke tab transitions
-- [x] Analysis tab sync check: Run in the Simulation tab → Confirm that the base scenario matches in the Analysis tab — Verified via browser smoke (`PASS an.base FIRE成功率 94.0% 最終総資産 中央値 5.2億円`)
-- [x] Variable declaration check: Confirm that no `ReferenceError` occurs in the browser's developer console (in particular, that no `comparisonTabBtn` undefined error occurs) — Verified via browser smoke (`PASS console.ref no ReferenceError/getParams`)
-- [x] Language switch double-execution prevention: Confirm that even if the language switch button is clicked multiple times, redraws are not executed in duplicate — Verified via `src/app/init.ts` re-entry guard and browser smoke (`PASS console.errors none`)
-- [x] Final confirmation of table closing tags: Confirm that the order of `</tr></tbody></table></div>` is correct in the developer tools — Verified via `tests/integration/comparison-ui.test.ts`
-- [x] Circular import check: Confirm that no error such as `TypeError: getParams is not a function` occurs in the browser console — Verified via browser smoke (`PASS console.ref no ReferenceError/getParams`)
+- [x] Opening the Comparison tab displays one scenario (in both Japanese and English) — `PASS cmp.open` in browser smoke & `tests/integration/comparison-ui.test.ts` PASS
+- [x] Adding, deleting, duplicating, and overwriting scenarios works correctly — `PASS cmp.add`, `cmp.dup`, and `tests/integration/comparison-ui.test.ts` PASS
+- [x] When "Cancel" is selected in the delete confirmation dialog, the scenario is not deleted — Verified in browser smoke & `tests/integration/comparison-ui.test.ts` PASS
+- [x] The column order can be changed with the left/right move buttons — Verified in browser smoke & `tests/integration/comparison-ui.test.ts` PASS
+- [x] A hint is always displayed as text at the top of the screen indicating that reordering is possible by dragging or using the menu button — `PASS cmp.hint` in browser smoke
+- [x] The common seed and common path count can be changed — Verified in browser smoke & `tests/integration/comparison-ui.test.ts` PASS
+- [x] A red border animation is displayed when an input value is clamped out of range — Verified in browser smoke & `tests/integration/comparison-ui.test.ts` PASS
+- [x] After entering a numeric value, pressing Tab moves focus to the next field — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] "Run All" executes all scenarios sequentially — Verified in browser smoke & `tests/unit/comparison-runner.test.ts` PASS
+- [x] All operation buttons are disabled during execution — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Confirm that common settings (seed, path count) cannot be changed during execution — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] The progress display is updated during execution (the table is redrawn and the button text is updated upon completion of each scenario) — Verified in browser smoke & `tests/unit/comparison-runner.test.ts` PASS
+- [x] In Japanese mode, "億円" is displayed to the right of the initial risk assets — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] In Japanese mode, "万円" is displayed to the right of the initial cash buffer — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] In Japanese mode, "倍" is displayed to the right of the replenishment pace — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] In English mode, the currency unit is displayed correctly such as "M" or "K" — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] In English mode, "x" is displayed to the right of the replenishment pace — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Even after entering a numeric value in English mode and switching back to Japanese mode, the value is correct — Verified in browser smoke & `tests/unit/comparison-ui.test.ts` PASS
+- [x] In English mode, increment/decrement step, min, and max values are also converted correctly — Verified in browser smoke & `tests/unit/comparison-ui.test.ts` PASS
+- [x] In English mode, the value is maintained even after editing targetAssetRatio — Verified in browser smoke & `tests/unit/comparison-ui.test.ts` PASS
+- [x] Horizontal scrolling and first column fixing work correctly on mobile displays — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Confirm that the scroll position is maintained after the table is redrawn — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Tooltips (ℹ️ icons) can be focused by keyboard — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] CB-related parameters are not editable (grayed out) for scenarios with CB OFF — Verified in `tests/integration/comparison-ui.test.ts` PASS
+- [x] GR-related parameters are not editable (grayed out) for scenarios with GR OFF — Verified in `tests/integration/comparison-ui.test.ts` PASS
+- [x] After editing a scenario name, the name on screen is immediately updated — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Even if an external event such as a language switch occurs while editing a scenario name, the editing content is not lost, or focus is appropriately restored — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] When the "Run All" button is pressed while editing a scenario name, execution starts after the edited content is confirmed — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Even if select boxes (fluctuation model, t-distribution degrees of freedom, inflation fluctuation model) are changed, the simulation can run without errors (no NaN errors in the console) — Verified in `tests/integration/comparison-ui.test.ts` PASS
+- [x] Repeatedly switching tabs (Simulation ⇔ Analysis ⇔ Comparison) does not cause tab content to overlap, and only one tab is always displayed — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Analysis tab sync check: Run in the Simulation tab → Confirm that the base scenario matches in the Analysis tab — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Variable declaration check: Confirm that no `ReferenceError` occurs in the browser's developer console (in particular, that no `comparisonTabBtn` undefined error occurs) — Zero console/page errors in browser smoke (`BROWSER_DONE 48`)
+- [x] Language switch double-execution prevention: Confirm that even if the language switch button is clicked multiple times, redraws are not executed in duplicate — Verified by 3-layer guard (`src/app/init.ts`, `src/i18n.ts`, `src/app/ui-helpers.ts`) and regression tests in `tests/integration/init-dirty.test.ts`, `tests/unit/i18n.test.ts`, and `tests/unit/ui-helpers-currency.test.ts` PASS
+- [x] Final confirmation of table closing tags: Confirm that the order of `</tr></tbody></table></div>` is correct in the developer tools — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] Circular import check: Confirm that no error such as `TypeError: getParams is not a function` occurs in the browser console — Zero console/page errors in browser smoke (`BROWSER_DONE 48`)
 
 ## Cross-Browser Verification
-- [x] Normal operation in the latest version of Chrome — Verified via Playwright Chromium headless browser smoke (`BROWSER_DONE 48`, 0 console errors) and visual capture
-- [x] Mobile display (responsive) is not broken — Verified via browser smoke (`PASS mobile viewport 390x844`) and 375x812 Playwright visual verification (`scrollWidth === clientWidth === 375`)
+- [x] Normal operation in the latest version of Chrome — Headless Chromium Playwright browser smoke passed 48/48 checks (`BROWSER_DONE 48`) with zero console errors
+- [x] Mobile display (responsive) is not broken — Mobile 375px JA/EN verified with `scrollWidth === clientWidth === 375` in UI visual capture
 
 ## English Mode Verification
 
-- [x] Clicking the language switch button "English" switches the UI to English — Verified via browser smoke (`PASS en.switch FIRE Monte Carlo Simulator`)
-- [x] After switching to English mode, no Japanese text remains in the UI (except for the "日本語" button itself) — Verified via browser smoke (`PASS en.noJa no CJK leftovers in sim tab text sample`)
-- [x] The currency display in the Simulation tab is displayed in the correct unit (M, K) — Verified via browser smoke (`PASS en.units cash input=100`) and `tests/unit/ui-helpers-currency.test.ts`
+- [x] Clicking the language switch button "English" switches the UI to English — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] After switching to English mode, no Japanese text remains in the UI (except for the "日本語" button itself) — Verified in browser smoke (`BROWSER_DONE 48`) & `tests/unit/i18n.test.ts` PASS
+- [x] The currency display in the Simulation tab is displayed in the correct unit (M, K) — Verified in browser smoke & `tests/unit/ui-helpers-currency.test.ts` PASS
   - Example: Initial risk assets 1.0 億円 → `$1.0 M`
   - Example: Initial cash buffer 1,000 万円 → `$100 K`
-- [x] The "Final Total Assets Median" on the summary card is displayed correctly such as `$X.X M` — Verified via `tests/unit/summary.test.ts` and desktop EN visual capture
-- [x] The base values of the factors "Initial Risk Assets" and "Initial Cash Buffer" in the Analysis tab are displayed in the correct USD unit — Verified via `tests/unit/analysis-ui.test.ts`
-- [x] In the target table of the Analysis tab, long factor names (e.g., "Initial cash buffer") do not overflow the cell without wrapping, and horizontal scrolling or ellipsis is used if they do overflow — Verified via `tests/unit/analysis-ui.test.ts`
-- [x] The decimal values entered manually do not disappear when operating the stepper button in English mode — Verified via `tests/unit/ui-helpers-currency.test.ts` and `tests/unit/summary.test.ts` (`$2.5K` / `$1.5K`)
-- [x] The tooltip on the total assets graph displays the correct currency unit such as `$X.X M` — Verified via `tests/unit/format.test.ts` and `tests/unit/chart-helpers.test.ts`
-- [x] The currency display in the PNG generated by "Save image" conforms to English mode — Verified via Playwright downloaded EN share PNGs (`$3K→$2K(Yr16+)` / `$3K` restored)
-- [x] The sharing functions "Post to X", "Copy URL", and "Open in new tab" work correctly in English mode as well — Verified via `tests/unit/share-x.test.ts`, `tests/unit/url.test.ts`, and Playwright EN verification
+- [x] The "Final Total Assets Median" on the summary card is displayed correctly such as `$X.X M` — Visually verified (`$5.6 M`) in EN summary capture
+- [x] The base values of the factors "Initial Risk Assets" and "Initial Cash Buffer" in the Analysis tab are displayed in the correct USD unit — Verified in browser smoke & `tests/integration/analysis-ui.test.ts` PASS
+- [x] In the target table of the Analysis tab, long factor names (e.g., "Initial cash buffer") do not overflow the cell without wrapping, and horizontal scrolling or ellipsis is used if they do overflow — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] The decimal values entered manually do not disappear when operating the stepper button in English mode — Verified in `tests/unit/ui-helpers-currency.test.ts` (including 4-decimal round-trip) PASS
+- [x] The tooltip on the total assets graph displays the correct currency unit such as `$X.X M` — Verified in browser smoke (`BROWSER_DONE 48`)
+- [x] The currency display in the PNG generated by "Save image" conforms to English mode — Visually verified (`$1M`, `$100K`, `$3K`, `$5.6M`) in 2160x2880 EN PNG & `tests/unit/save-image.test.ts` PASS
+- [x] The sharing functions "Post to X", "Copy URL", and "Open in new tab" work correctly in English mode as well — Verified in browser smoke & `tests/unit/share-x.test.ts` PASS
 
 ## CLI Smoke Test
 
 Note: `.github/` contains no release workflow; release preparation is operated manually.
 
-- [x] `node dist/cli.js run <sample.json>` generates a full result JSON under `output/fire-sim/` and outputs a scalar summary to stdout — Verified via CLI smoke (`CREATED_FILES [ 'run-2026-12-13T11-15-59-seed123456.json' ]`)
-- [x] Scalar summary output matches specification (JSON fields `successRate`, `finalMedian`, `targetAssetMaintainRate`, etc. per `docs/guide/cli-usage.md`) — Verified (`successRate: 90.12`, `finalMedian: 477095552`, `targetAssetMaintainRate: 80.28`, `hasExecutionTime: false`)
-- [x] Confirm that `output/` output files do **not** appear in `git status` (`output/` is gitignored) — Verified (`GITIGNORE_OK`)
-- [x] `node dist/cli.js run <file> --no-file` outputs summary to stdout without creating any output file — Verified (`CLI_SMOKE_ALL_OK`)
-- [x] `node dist/cli.js run <file> --stdout` outputs full result JSON directly to stdout — Verified (`STDOUT_JSON_OK 329662`)
-- [x] `node dist/cli.js run <file> --compact` outputs minified single-line JSON — Verified (`COMPACT_OK`)
-- [x] `node dist/cli.js run <file> --out output/custom/output.json` creates the directory automatically and writes the file — Verified (`CUSTOM_OUT_OK`)
+- [x] `node dist/cli.js run <sample.json>` generates a full result JSON under `output/fire-sim/` and outputs a scalar summary to stdout — `CREATED_FILES [ 'run-2026-12-14T15-10-50-seed123456.json' ]` via CLI smoke
+- [x] Scalar summary output matches specification (JSON fields `successRate`, `finalMedian`, `targetAssetMaintainRate`, etc. per `docs/guide/cli-usage.md`) — `SCALAR_FIELDS { successRate: 90.12, finalMedian: 477095552, targetAssetMaintainRate: 80.28, hasExecutionTime: false }`
+- [x] Confirm that `output/` output files do **not** appear in `git status` (`output/` is gitignored) — Verified `output/` absent from `git status -sb`
+- [x] `node dist/cli.js run <file> --no-file` outputs summary to stdout without creating any output file — Verified in CLI smoke & `tests/integration/cli.test.ts` PASS
+- [x] `node dist/cli.js run <file> --stdout` outputs full result JSON directly to stdout — `STDOUT_JSON_OK 329662` via CLI smoke
+- [x] `node dist/cli.js run <file> --compact` outputs minified single-line JSON — `COMPACT_OK` via CLI smoke
+- [x] `node dist/cli.js run <file> --out output/custom/output.json` creates the directory automatically and writes the file — `CUSTOM_OUT_OK` via CLI smoke
 
 ## Version Consistency & Exhaustive Search (Prevention of Missed Updates)
 
-- [x] `package.json` version matches the target release version — Verified `3.2.0`
-- [x] `src/i18n.ts` `getAppVersion()` fallback return value matches target release version — Verified `'3.2.0'`
-- [x] `src/cli.ts` `getCliVersion()` fallback return value matches target release version — Verified `'3.2.0'`
-- [x] `index.html` all version occurrences match target release version: — Verified all 5 occurrences set to `3.2.0`
-  - [x] `<meta name="app-version">` — Verified `content="3.2.0"` (`index.html:8`)
-  - [x] `<link rel="stylesheet" href="css/tailwind.css?v=...">` — Verified `css/tailwind.css?v=3.2.0` (`index.html:72`)
-  - [x] `<link rel="stylesheet" href="css/style.css?v=...">` — Verified `css/style.css?v=3.2.0` (`index.html:73`)
-  - [x] Modal / Footer version span `<span>vX.Y.Z</span>` — Verified `v3.2.0` (`tests/unit/version-parity.test.ts` PASS)
-  - [x] Image capture footer element `#capFooterUrl` (`| vX.Y.Z`) — Verified `| v3.2.0` (`tests/unit/version-parity.test.ts` PASS)
-- [x] `{VERSION}` placeholders resolve to the `meta[name="app-version"]` target release version — Verified via `tests/unit/version-parity.test.ts` PASS
-- [x] `docs.html` meta tag matches target release version — Verified `content="3.2.0"` (`docs.html:7`)
-- [x] `docs/internal/style-guide.md` example query strings match target release version — Verified `3.2.0` (`tests/unit/version-parity.test.ts` PASS)
-- [x] Run exhaustive workspace text search (searching for previous version string `vX.Y.Z-1`) to physically prove 0 missed occurrences across all source files — Verified 0 matches for `3.1.1` across `package.json`, `index.html`, `docs.html`, `README*.md`, `docs/internal/style-guide.md`, and `src/`
-- [x] Run semver allowlist scan across executable source files (`src/`, `index.html`, `docs.html`, `dist/cli.js`) to verify zero unapproved semver literals remain — Verified only `3.2.0` and pinned CDN SRI versions (`html2canvas 1.4.1`, `sortablejs 1.15.2`, `chart.js 4.4.1`, `katex 0.16.11`)
+- [x] `package.json` version matches the target release version — `3.2.1` (`tests/unit/version-parity.test.ts` PASS)
+- [x] `src/i18n.ts` `getAppVersion()` fallback return value matches target release version — `3.2.1` (`tests/unit/version-parity.test.ts` PASS)
+- [x] `src/cli.ts` `getPackageVersion()` fallback return value matches target release version — `3.2.1` (`tests/unit/version-parity.test.ts` PASS)
+- [x] `index.html` all version occurrences match target release version: — All 5 occurrences updated to `3.2.1` (`tests/unit/version-parity.test.ts` PASS)
+  - [x] `<meta name="app-version">` — `content="3.2.1"`
+  - [x] `<link rel="stylesheet" href="css/tailwind.css?v=...">` — `css/tailwind.css?v=3.2.1`
+  - [x] `<link rel="stylesheet" href="css/style.css?v=...">` — `css/style.css?v=3.2.1`
+  - [x] Modal / Footer version span `<span>vX.Y.Z</span>` — `<span>v3.2.1</span>`
+  - [x] Image capture footer element `#capFooterUrl` (`| vX.Y.Z`) — `| v3.2.1`
+- [x] `{VERSION}` placeholders resolve to the `meta[name="app-version"]` target release version — `tests/unit/i18n.test.ts` PASS
+- [x] `docs.html` meta tag matches target release version — `content="3.2.1"` (`tests/unit/version-parity.test.ts` PASS)
+- [x] `docs/internal/style-guide.md` example query strings match target release version — `v=3.2.1` (`tests/unit/version-parity.test.ts` PASS)
+- [x] Run exhaustive workspace text search (searching for previous version string `vX.Y.Z-1`) to physically prove 0 missed occurrences across all source files — Workspace scan for `3.2.0` returned 0 hits across active source/docs/HTML/README
+- [x] Run semver allowlist scan across executable source files (`src/`, `index.html`, `docs.html`, `dist/cli.js`) to verify zero unapproved semver literals remain — `tests/unit/version-parity.test.ts` (11 tests) PASS
 
 ## README 3.0 & Documentation Human Inspection Preview
 
-- [x] Generate authentic GitHub-style HTML preview files (`output/github_preview_readme_en.html` / `ja.html`) using official GitHub Markdown API or equivalent parser. — Generated cleanly via local HTML preview generator (`PREVIEW_EXIT=0`)
-- [x] Ensure embedded screenshot images (e.g. `./docs/assets/readme/*.png`) resolve correctly via `<base href="../../">` or automated asset copying, guaranteeing zero 404 broken images when opened in browser. — Verified `<base>` resolution and `docs/assets/readme/fire-simulator-overview.png` presence
-- [x] Provide browser-accessible links to the user for human inspection before PR creation. — Links to `output/github_preview_readme_en.html` and `output/github_preview_readme_ja.html` included in completion report
-- [x] Confirm that markdown elements (horizontal rules `---`, badges, code blocks, tables, images, anchor links) render cleanly without broken layout or raw syntax leaking. — Verified clean HTML preview output with `tests/unit/readme-parity.test.ts` and `tests/unit/doc-links-integrity.test.ts` PASS
+- [x] Generate authentic GitHub-style HTML preview files (`output/github_preview_readme_en.html` / `ja.html`) using official GitHub Markdown API or equivalent parser. — Generated `output/github_preview_readme_en.html` and `output/github_preview_readme_ja.html` cleanly
+- [x] Ensure embedded screenshot images (e.g. `./docs/assets/readme/*.png`) resolve correctly via `<base href="../../">` or automated asset copying, guaranteeing zero 404 broken images when opened in browser. — Verified `<base>` and `docs/assets/readme/fire-simulator-overview.png` resolution
+- [x] Provide browser-accessible links to the user for human inspection before PR creation. — Links to `output/github_preview_readme_en.html` and `output/github_preview_readme_ja.html` included in release preparation report
+- [x] Confirm that markdown elements (horizontal rules `---`, badges, code blocks, tables, images, anchor links) render cleanly without broken layout or raw syntax leaking. — Verified via `tests/unit/readme-parity.test.ts` & generated HTML previews

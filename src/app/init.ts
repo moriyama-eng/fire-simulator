@@ -119,6 +119,7 @@ function setupLangSwitcher(): void {
         btn.addEventListener('click', () => {
             const lang = btn.dataset.lang;
             if (lang === 'ja' || lang === 'en') {
+                if (lang === getLanguage()) return;
                 setLanguage(lang);
             }
         });

@@ -88,6 +88,19 @@ describe('comparison-runner', () => {
             const legacy = convertComparisonParamsToLegacy(inputs as unknown as ComparisonScenarioInputs, 123456, 10000);
             expect(legacy.simDfNum).toBe(4.0);
         });
+
+        it('propagates scheduled withdrawal params and clamps expenseChangeYear to simYears', () => {
+            const inputs = makeMockScenarioInputs({
+                simYears: 15,
+                expenseChangeEnabled: true,
+                expenseChangeYear: 25,
+                postChangeMonthlyExpense: 150_000,
+            });
+            const legacy = convertComparisonParamsToLegacy(inputs, 123456, 10000);
+            expect(legacy.expenseChangeToggle).toBe(true);
+            expect(legacy.expenseChangeYear).toBe(15);
+            expect(legacy.postChangeMonthlyExpense).toBe(150_000);
+        });
     });
 
     describe('runAllScenarios', () => {

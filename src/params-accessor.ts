@@ -27,11 +27,11 @@ function getInputChecked(id: string, fallback: boolean): boolean {
 export function getCurrentSimParams(): SimulationParams {
     return getParamsFromInputs({
         initialRiskAssetNum: getInputValue('initialRiskAssetNum', '1.0'),
-        initialCashBufferNum: getInputValue('initialCashBufferNum', '1000'),
-        monthlyExpenseNum: getInputValue('monthlyExpenseNum', '30'),
+        // Pass empty string fallback so getParamsFromInputs resolves locale-safe internal defaults
+        initialCashBufferNum: getInputValue('initialCashBufferNum', ''),
+        monthlyExpenseNum: getInputValue('monthlyExpenseNum', ''),
         expenseChangeToggle: getInputChecked('expenseChangeToggle', false),
         expenseChangeYearNum: getInputValue('expenseChangeYearNum', '16'),
-        // Pass empty string fallback so getParamsFromInputs resolves locale-safe 200,000 internal default
         postChangeMonthlyExpenseNum: getInputValue('postChangeMonthlyExpenseNum', ''),
         expectedReturnNum: getInputValue('expectedReturnNum', '10.0'),
         volatilityNum: getInputValue('volatilityNum', '18.0'),

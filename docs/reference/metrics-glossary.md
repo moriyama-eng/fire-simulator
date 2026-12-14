@@ -105,7 +105,7 @@ The 10 analysis factors are defined in `src/core/factors.ts`. Each factor has a 
 |---|---|---|---|---|
 | `initial_risk_asset_jpy` | Initial Risk Assets | 0.1 | 億 (×10⁸ JPY) | `initialRiskAsset` |
 | `initial_cash_buffer_jpy` | Initial Cash Buffer | 500 | 万 (×10⁴ JPY) | `initialCashBuffer` |
-| `monthly_expense_jpy` | Monthly Expense | 5 | 万 (×10⁴ JPY) | `monthlyExpense` |
+| `monthly_expense_jpy` | Initial Monthly Withdrawal | 5 | 万 (×10⁴ JPY) | `monthlyExpense` |
 | `expected_return_pct` | Expected Return | 1.0 | % | `expectedReturn` |
 | `volatility_pct` | Volatility | 1.0 | % | `volatility` |
 | `inflation_rate_pct` | Inflation Rate | 0.5 | % | `inflationRate` |

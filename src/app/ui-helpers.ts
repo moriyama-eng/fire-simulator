@@ -4,24 +4,65 @@
 // Dependencies: i18n.ts, core/params.ts only (does not reference state.ts)
 // ====================================================================
 
-import { t, getLanguage } from '../i18n.js';
-import { calcAutoDf, clampRange, safeNumber, DEFAULTS } from '../core/params.js';
+import { t, getLanguage, formatMonthlyWithdrawal } from '../i18n.js';
+import { calcAutoDf, clampRange, safeNumber, DEFAULTS, INPUT_TO_DEFAULT_KEY } from '../core/params.js';
+import type { NumericInputKey } from '../core/params.js';
+
+const CURRENCY_INPUT_IDS = new Set<string>([
+    'initialCashBufferNum',
+    'monthlyExpenseNum',
+    'postChangeMonthlyExpenseNum',
+]);
+
+interface ClampRingTimers {
+    outer?: ReturnType<typeof setTimeout>;
+    inner?: ReturnType<typeof setTimeout>;
+}
+
+const clampRingTimers = new WeakMap<Element, ClampRingTimers>();
+
+function parseAttrBound(el: HTMLInputElement, attr: 'min' | 'max'): number {
+    const raw = el.getAttribute(attr);
+    if (raw === null || raw.trim() === '') return NaN;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+function formatIntegerWithCommas(formatted: string): string {
+    const parts = formatted.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+}
 
 /**
  * Triggers the standard 0.5-second rose clamp ring feedback on a stepper input.
+ * Uses a WeakMap to clear prior timers so rapid consecutive calls never prematurely dismiss the ring.
  */
 export function flashClampRing(input: HTMLInputElement): void {
     const container = input.closest('.stepper-value-container');
+    const target: Element = container ?? input;
+    const prev = clampRingTimers.get(target);
+    if (prev?.outer !== undefined) clearTimeout(prev.outer);
+    if (prev?.inner !== undefined) clearTimeout(prev.inner);
+
+    const timers: ClampRingTimers = {};
     if (container) {
         container.classList.add('ring-2', 'ring-rose-500', 'ring-offset-2', 'ring-offset-slate-900', 'transition-all', 'duration-300');
-        setTimeout(() => {
+        timers.outer = setTimeout(() => {
             container.classList.remove('ring-2', 'ring-rose-500');
-            setTimeout(() => container.classList.remove('ring-offset-2', 'ring-offset-slate-900', 'transition-all', 'duration-300'), 300);
+            timers.inner = setTimeout(() => {
+                container.classList.remove('ring-offset-2', 'ring-offset-slate-900', 'transition-all', 'duration-300');
+                clampRingTimers.delete(target);
+            }, 300);
         }, 500);
     } else {
         input.classList.add('ring-2', 'ring-rose-500');
-        setTimeout(() => input.classList.remove('ring-2', 'ring-rose-500'), 500);
+        timers.outer = setTimeout(() => {
+            input.classList.remove('ring-2', 'ring-rose-500');
+            clampRingTimers.delete(target);
+        }, 500);
     }
+    clampRingTimers.set(target, timers);
 }
 
 // ====================================================================
@@ -63,45 +104,10 @@ export function updateDfPanel(): void {
  * @param targetLang - 'ja' or 'en'
  */
 export function convertCurrencyInputs(targetLang: string): void {
+    if (targetLang !== 'ja' && targetLang !== 'en') return;
     const cashInput = document.getElementById('initialCashBufferNum') as HTMLInputElement | null;
     const expenseInput = document.getElementById('monthlyExpenseNum') as HTMLInputElement | null;
     if (!cashInput || !expenseInput) return;
-
-    // Get the current values (remove commas)
-    let cashVal = parseFloat(cashInput.value.replace(/,/g, ''));
-    let expenseVal = parseFloat(expenseInput.value.replace(/,/g, ''));
-    if (isNaN(cashVal)) cashVal = 0;
-    if (isNaN(expenseVal)) expenseVal = 0;
-
-    // Get step, min, max
-    let cashStep = parseFloat(cashInput.getAttribute('step') || '500');
-    let expenseStep = parseFloat(expenseInput.getAttribute('step') || '5');
-    let cashMin = parseFloat(cashInput.getAttribute('min') || '0');
-    let expenseMin = parseFloat(expenseInput.getAttribute('min') || '0');
-    let cashMax = parseFloat(cashInput.getAttribute('max') || '10000');
-    let expenseMax = parseFloat(expenseInput.getAttribute('max') || '500');
-
-    if (targetLang === 'en') {
-        // Japanese -> English (10,000 yen -> dollar, /10)
-        cashVal = cashVal / 10;
-        expenseVal = expenseVal / 10;
-        cashStep = cashStep / 10;
-        expenseStep = expenseStep / 10;
-        cashMin = cashMin / 10;
-        expenseMin = expenseMin / 10;
-        cashMax = cashMax / 10;
-        expenseMax = expenseMax / 10;
-    } else {
-        // English -> Japanese (dollar -> 10,000 yen, *10)
-        cashVal = cashVal * 10;
-        expenseVal = expenseVal * 10;
-        cashStep = cashStep * 10;
-        expenseStep = expenseStep * 10;
-        cashMin = cashMin * 10;
-        expenseMin = expenseMin * 10;
-        cashMax = cashMax * 10;
-        expenseMax = expenseMax * 10;
-    }
 
     // Display format (no decimal if integer, otherwise display up to 10 digits removing trailing zeros)
     const formatNum = (val: number): string => {
@@ -109,53 +115,57 @@ export function convertCurrencyInputs(targetLang: string): void {
         return val.toFixed(10).replace(/\.?0+$/, '');
     };
 
-    cashInput.value = formatNum(cashVal).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    expenseInput.value = formatNum(expenseVal).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const convertSingleInput = (
+        el: HTMLInputElement,
+        defaults: { step: string; min: string; max: string },
+        useCommas: boolean
+    ): void => {
+        const currentLang = el.dataset.currencyLang || 'ja';
+        if (currentLang === targetLang) return;
 
-    // Update attributes
-    cashInput.setAttribute('step', cashStep.toString());
-    expenseInput.setAttribute('step', expenseStep.toString());
-    cashInput.setAttribute('min', cashMin.toString());
-    expenseInput.setAttribute('min', expenseMin.toString());
-    cashInput.setAttribute('max', cashMax.toString());
-    expenseInput.setAttribute('max', expenseMax.toString());
+        let val = parseFloat(el.value.replace(/,/g, ''));
+        if (isNaN(val)) val = 0;
+        let step = parseFloat(el.getAttribute('step') || defaults.step);
+        let min = parseFloat(el.getAttribute('min') || defaults.min);
+        let max = parseFloat(el.getAttribute('max') || defaults.max);
 
-    // Fire change event (to update dirty state)
-    cashInput.dispatchEvent(new Event('input', { bubbles: true }));
-    expenseInput.dispatchEvent(new Event('input', { bubbles: true }));
+        if (targetLang === 'en') {
+            // Japanese -> English (10,000 yen -> K-dollar, /10)
+            val = val / 10;
+            step = step / 10;
+            min = min / 10;
+            max = max / 10;
+        } else {
+            // English -> Japanese (K-dollar -> 10,000 yen, *10)
+            val = val * 10;
+            step = step * 10;
+            min = min * 10;
+            max = max * 10;
+        }
+
+        const formatted = formatNum(val);
+        el.value = useCommas ? formatIntegerWithCommas(formatted) : formatted;
+        el.setAttribute('step', step.toString());
+        el.setAttribute('min', min.toString());
+        el.setAttribute('max', max.toString());
+        el.dataset.currencyLang = targetLang;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    convertSingleInput(cashInput, { step: '500', min: '0', max: '10000' }, true);
+    convertSingleInput(expenseInput, { step: '5', min: '0', max: '500' }, false);
 
     // Optional post-change monthly withdrawal input (safe when absent in minimal DOM fixtures)
     const postExpenseInput = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement | null;
     if (postExpenseInput) {
-        let postVal = parseFloat(postExpenseInput.value.replace(/,/g, ''));
-        if (isNaN(postVal)) postVal = 0;
-        let postStep = parseFloat(postExpenseInput.getAttribute('step') || '5');
-        let postMin = parseFloat(postExpenseInput.getAttribute('min') || '0');
-        let postMax = parseFloat(postExpenseInput.getAttribute('max') || '500');
-
-        if (targetLang === 'en') {
-            postVal = postVal / 10;
-            postStep = postStep / 10;
-            postMin = postMin / 10;
-            postMax = postMax / 10;
-        } else {
-            postVal = postVal * 10;
-            postStep = postStep * 10;
-            postMin = postMin * 10;
-            postMax = postMax * 10;
-        }
-
-        postExpenseInput.value = formatNum(postVal).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        postExpenseInput.setAttribute('step', postStep.toString());
-        postExpenseInput.setAttribute('min', postMin.toString());
-        postExpenseInput.setAttribute('max', postMax.toString());
-        postExpenseInput.dispatchEvent(new Event('input', { bubbles: true }));
+        convertSingleInput(postExpenseInput, { step: '5', min: '0', max: '500' }, false);
     }
 }
 
 /**
  * Synchronizes expenseChangeYearNum max attribute and clamps its value when simYears changes.
- * Fires the 0.5s rose clamp ring only when showFeedback is true AND the scheduled change panel is visible (ON).
+ * Fires the 0.5s rose clamp ring only when showFeedback is true, the scheduled change panel is visible (ON),
+ * and the value was empty or outside [2, newMax] (in-range decimal rounding is silent).
  */
 export function syncExpenseChangeYearBounds(showFeedback = false): boolean {
     const simYearsInput = document.getElementById('simYearsNum') as HTMLInputElement | null;
@@ -173,15 +183,17 @@ export function syncExpenseChangeYearBounds(showFeedback = false): boolean {
     changeYearInput.setAttribute('min', '2');
     changeYearInput.setAttribute('max', String(newMax));
 
+    const isEmpty = changeYearInput.value.trim() === '';
     const rawYear = safeNumber(changeYearInput.value, DEFAULTS.expenseChangeYear);
+    const outOfRange = rawYear < 2 || rawYear > newMax;
     const roundedYear = Math.round(rawYear);
     const clampedYear = clampRange(roundedYear, 2, newMax);
-    const changed = clampedYear !== rawYear || changeYearInput.value.trim() === '';
+    const changed = clampedYear !== rawYear || isEmpty;
     if (changed) {
         changeYearInput.value = String(clampedYear);
         changeYearInput.dispatchEvent(new Event('input', { bubbles: true }));
         const toggle = document.getElementById('expenseChangeToggle') as HTMLInputElement | null;
-        if (showFeedback && toggle?.checked) {
+        if (showFeedback && toggle?.checked && (isEmpty || outOfRange)) {
             flashClampRing(changeYearInput);
         }
     }
@@ -198,6 +210,7 @@ export function updateExpenseChangePanel(): void {
     if (!toggle || !panel) return;
 
     const isOn = toggle.checked;
+    toggle.setAttribute('aria-expanded', String(isOn));
     panel.classList.toggle('hidden', !isOn);
 
     const lang = getLanguage() || 'ja';
@@ -224,10 +237,8 @@ export function updateExpenseChangePanel(): void {
     const isAr1 = Boolean(infModelEl?.checked);
 
     const fmtDisplayAmount = (val: number): string => {
-        if (isJa) {
-            return val.toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + t('unit.man');
-        }
-        return '$' + val.toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'K';
+        const amountJpy = isJa ? val * 10_000 : val * 100_000;
+        return formatMonthlyWithdrawal(amountJpy);
     };
 
     const badgeEl = document.getElementById('expenseChangeDeltaBadge');
@@ -528,24 +539,39 @@ export function setupHybridInputs(): void {
         });
     });
 
-    // Add validation (clamp to within range) when each input field loses focus
+    // Add validation (restore defaults on empty/invalid, clamp to within range) when each input field loses focus
     document.querySelectorAll<HTMLInputElement>('.stepper-input').forEach(input => {
         input.addEventListener('blur', () => {
-            let val = Number(input.value.replace(/,/g, ''));
+            const cleaned = input.value.replace(/,/g, '').trim();
+            const isEmpty = cleaned === '';
+            let val = isEmpty ? NaN : Number(cleaned);
+            let restored = false;
+            const min = parseAttrBound(input, 'min');
+            const max = parseAttrBound(input, 'max');
+
             if (!Number.isFinite(val)) {
-                val = Number(input.getAttribute('min')) || 0;
+                const defaultKey = (input.id in INPUT_TO_DEFAULT_KEY)
+                    ? INPUT_TO_DEFAULT_KEY[input.id as NumericInputKey]
+                    : undefined;
+                if (defaultKey !== undefined) {
+                    const baseDefault = DEFAULTS[defaultKey];
+                    val = (CURRENCY_INPUT_IDS.has(input.id) && getLanguage() === 'en')
+                        ? baseDefault / 10
+                        : baseDefault;
+                } else {
+                    val = Number.isFinite(min) ? min : 0;
+                }
+                restored = true;
             }
             if (input.dataset.integerOnly === 'true') {
                 val = Math.round(val);
             }
-            const min = Number(input.getAttribute('min'));
-            const max = Number(input.getAttribute('max'));
 
             let clamped = false;
-            if (val < min) { val = min; clamped = true; }
-            if (val > max) { val = max; clamped = true; }
+            if (Number.isFinite(min) && val < min) { val = min; clamped = true; }
+            if (Number.isFinite(max) && val > max) { val = max; clamped = true; }
 
-            if (clamped) {
+            if (clamped || restored) {
                 flashClampRing(input);
             }
 
@@ -558,6 +584,9 @@ export function setupHybridInputs(): void {
                 input.value = parts.join('.');
             } else {
                 input.value = formatted;
+            }
+            if (restored || clamped) {
+                input.dispatchEvent(new Event('input', { bubbles: true }));
             }
             input.dispatchEvent(new Event('change', { bubbles: true }));
         });

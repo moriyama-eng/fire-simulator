@@ -270,4 +270,32 @@ describe('Scheduled single-step monthly withdrawal change (runSinglePath)', () =
         const res = runSinglePath(makeRngs(1), params);
         expect(res.totals[12]).toBeCloseTo(50_000_000 - 12 * 500_000, -1);
     });
+
+    it('guards negative expenses and fractional expenseChangeYear on direct runSinglePath calls', () => {
+        // Negative monthlyExpense & postChangeMonthlyExpense must clamp to 0 (no asset inflation)
+        const negParams = makeBaseParams({
+            initialRiskAsset: 100_000_000,
+            monthlyExpense: -500_000,
+            expenseChangeToggle: true,
+            expenseChangeYear: 2,
+            postChangeMonthlyExpense: -300_000,
+            simYears: 2,
+        });
+        const resNeg = runSinglePath(makeRngs(1), negParams);
+        expect(resNeg.totals[12]).toBe(100_000_000);
+        expect(resNeg.totals[24]).toBe(100_000_000);
+
+        // Fractional expenseChangeYear 2.6 rounds to 3 -> switchMonth = 24 -> switches at month 25
+        const fracParams = makeBaseParams({
+            initialRiskAsset: 100_000_000,
+            monthlyExpense: 500_000,
+            expenseChangeToggle: true,
+            expenseChangeYear: 2.6,
+            postChangeMonthlyExpense: 100_000,
+            simYears: 3,
+        });
+        const resFrac = runSinglePath(makeRngs(1), fracParams);
+        expect(resFrac.totals[23] - resFrac.totals[24]).toBeCloseTo(500_000, -1);
+        expect(resFrac.totals[24] - resFrac.totals[25]).toBeCloseTo(100_000, -1);
+    });
 });

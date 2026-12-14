@@ -284,5 +284,20 @@ describe('summary cards', () => {
         expect(enText).toContain('$3 K → $2.5 K');
         expect(enText).toContain('From Yr 16 (real terms)');
         expect(enText).not.toContain('{0}');
+
+        // Zero post-change expense in EN renders as $0 (never $0 K)
+        updateSummaryCard(
+            makeSummaryResult(),
+            {
+                ...makeSummaryParams(),
+                monthlyExpense: 300_000,
+                expenseChangeToggle: true,
+                expenseChangeYear: 16,
+                postChangeMonthlyExpense: 0,
+            }
+        );
+        const enZeroText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(enZeroText).toContain('$3 K → $0');
+        expect(enZeroText).not.toContain('$0 K');
     });
 });

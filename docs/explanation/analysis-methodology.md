@@ -41,6 +41,8 @@ export function applyFactorChange(ep: BaseEffectiveParams, factor: FactorDefinit
 
 The 10 factors and their steps are listed in [Metrics Glossary](../reference/metrics-glossary.md).
 
+> **Note on Scheduled Monthly Withdrawal Change**: When `expenseChangeToggle` is enabled, the `monthly_expense_jpy` sensitivity factor varies only the **initial monthly withdrawal** (`monthlyExpense`); `postChangeMonthlyExpense` and `expenseChangeYear` remain fixed at their base scenario values.
+
 ## Linear Interpolation for the Target Table
 
 The "Target Table" shows how much each factor must change to move a chosen metric (e.g., success rate) by a target improvement (e.g., +5 percentage points).

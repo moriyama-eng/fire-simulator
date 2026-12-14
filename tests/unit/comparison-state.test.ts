@@ -97,6 +97,17 @@ describe('comparison-state', () => {
             expect(inputs.guardrailRelease).toBe(DEFAULTS.guardrailRelease);
             expect(inputs.guardrailReduction).toBe(DEFAULTS.guardrailReduction);
         });
+
+        it('propagates scheduled withdrawal change params from simParams', () => {
+            const inputs = CS.createInputsFromSimParams({
+                expenseChangeToggle: true,
+                expenseChangeYear: 12,
+                postChangeMonthlyExpense: 180_000,
+            } as unknown as SimulationParams);
+            expect(inputs.expenseChangeEnabled).toBe(true);
+            expect(inputs.expenseChangeYear).toBe(12);
+            expect(inputs.postChangeMonthlyExpense).toBe(180_000);
+        });
     });
 
     describe('scenario management', () => {

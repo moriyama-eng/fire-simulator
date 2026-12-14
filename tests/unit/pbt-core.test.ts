@@ -103,6 +103,9 @@ describe('Property-Based Testing (PBT) Core Suite', () => {
           initialRiskAsset: fc.float({ noNaN: true, noDefaultInfinity: true }),
           initialCashBuffer: fc.float({ noNaN: true, noDefaultInfinity: true }),
           monthlyExpense: fc.float({ noNaN: true, noDefaultInfinity: true }),
+          expenseChangeToggle: fc.oneof(fc.boolean(), fc.string({ maxLength: 5 }), fc.integer({ min: -1, max: 2 })) as unknown as fc.Arbitrary<boolean>,
+          expenseChangeYear: fc.float({ noNaN: true, noDefaultInfinity: true }),
+          postChangeMonthlyExpense: fc.float({ noNaN: true, noDefaultInfinity: true }),
           expectedReturn: fc.float({ noNaN: true, noDefaultInfinity: true }),
           volatility: fc.float({ noNaN: true, noDefaultInfinity: true }),
           inflationRate: fc.float({ noNaN: true, noDefaultInfinity: true }),
@@ -132,6 +135,11 @@ describe('Property-Based Testing (PBT) Core Suite', () => {
           expect(p.initialRiskAsset).toBeGreaterThanOrEqual(0);
           expect(p.initialCashBuffer).toBeGreaterThanOrEqual(0);
           expect(p.monthlyExpense).toBeGreaterThanOrEqual(0);
+          expect(typeof p.expenseChangeToggle).toBe('boolean');
+          expect(Number.isInteger(p.expenseChangeYear)).toBe(true);
+          expect(p.expenseChangeYear).toBeGreaterThanOrEqual(2);
+          expect(p.expenseChangeYear).toBeLessThanOrEqual(Math.max(2, p.simYears));
+          expect(p.postChangeMonthlyExpense).toBeGreaterThanOrEqual(0);
           expect(p.drawdownTrigger).toBeLessThanOrEqual(0);
           expect(p.drawdownReplenish).toBeLessThanOrEqual(0);
           expect(p.guardrailTrigger).toBeLessThanOrEqual(0);
@@ -162,6 +170,9 @@ describe('Property-Based Testing (PBT) Core Suite', () => {
           initialRiskAsset: fc.integer({ min: 0, max: 1_000_000_000 }),
           initialCashBuffer: fc.integer({ min: 0, max: 100_000_000 }),
           monthlyExpense: fc.integer({ min: 0, max: 10_000_000 }),
+          expenseChangeToggle: fc.boolean(),
+          expenseChangeYear: fc.integer({ min: 2, max: 60 }),
+          postChangeMonthlyExpense: fc.integer({ min: 0, max: 5_000_000 }),
           expectedReturn: fc.float({ min: -50, max: 50, noNaN: true }),
           volatility: fc.float({ min: 1, max: 100, noNaN: true }),
           inflationRate: fc.float({ min: -20, max: 50, noNaN: true }),
@@ -197,6 +208,15 @@ describe('Property-Based Testing (PBT) Core Suite', () => {
           expect(parsed.model).toBe(p.useTDistribution ? 'log-t' : 'log-normal');
           expect(parsed.dfAuto).toBe(p.simDfManual ? '0' : '1');
           expect(parsed.infModel).toBe(p.useArInflation ? '1' : '0');
+          if (p.expenseChangeToggle) {
+            expect(parsed.expChg).toBe('1');
+            expect(parsed.expChgYr).toBe(Math.min(Math.max(2, p.simYears), Math.max(2, Math.round(p.expenseChangeYear ?? 16))).toString());
+            expect(parsed.expChgVal).toBe(((p.postChangeMonthlyExpense ?? 200_000) / 10_000).toString());
+          } else {
+            expect(parsed.expChg).toBeUndefined();
+            expect(parsed.expChgYr).toBeUndefined();
+            expect(parsed.expChgVal).toBeUndefined();
+          }
         }
       ),
       { seed: 42, numRuns: 100 }

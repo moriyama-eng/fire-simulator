@@ -78,6 +78,10 @@ describe('comparison-ui helpers', () => {
         it('monthly_expense is converted correctly in English mode', () => {
             expect(getLocalizedInputBounds(mockRowDefs.monthly_expense!, true)).toEqual({ step: 0.5, min: 0, max: 50 });
         });
+        it('post_change_monthly_expense is converted correctly in English mode', () => {
+            expect(getLocalizedInputBounds({ key: 'post_change_monthly_expense', step: 5, min: 0, max: 500 }, true)).toEqual({ step: 0.5, min: 0, max: 50 });
+            expect(getLocalizedInputBounds({ key: 'post_change_monthly_expense', step: 5, min: 0, max: 500 }, false)).toEqual({ step: 5, min: 0, max: 500 });
+        });
         it('Non-currency parameter (target_asset_ratio) is not converted even in English mode', () => {
             expect(getLocalizedInputBounds(mockRowDefs.target_asset_ratio!, true)).toEqual({ step: 1, min: 0, max: 500 });
         });

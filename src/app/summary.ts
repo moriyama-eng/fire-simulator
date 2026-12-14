@@ -4,7 +4,7 @@
 // Dependencies: i18n.ts, app/state.ts, app/ui-helpers.ts
 // ====================================================================
 
-import { t, formatDate, formatYears, formatNumber, getLanguage } from '../i18n.js';
+import { t, formatDate, formatMonthlyWithdrawal, formatYears, formatNumber, getLanguage } from '../i18n.js';
 import { getIsResultDirty } from './state.js';
 import { initTooltips } from './ui-helpers.js';
 import type { SimulationParams } from '../types/params.js';
@@ -313,13 +313,7 @@ export function updateSummaryCard(
                     <div class="space-y-1">
                         <p class="text-xs text-slate-300 font-medium tracking-wide" data-i18n="${params.expenseChangeToggle ? 'summary.expenseScheduled' : 'summary.expense'}">${params.expenseChangeToggle ? t('summary.expenseScheduled') : t('summary.expense')}</p>
                         ${(() => {
-        const lang = getLanguage() || '';
-        const isJa = lang.startsWith('ja');
-        const fmtMonthly = (amount: number): string => {
-            if (isJa) return (amount / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '\u4e07\u5186';
-            const k = amount / 100000;
-            return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' K';
-        };
+        const fmtMonthly = (amount: number): string => formatMonthlyWithdrawal(amount, { spacedEn: true });
         if (params.expenseChangeToggle) {
             const postVal = typeof params.postChangeMonthlyExpense === 'number' ? params.postChangeMonthlyExpense : 200000;
             const changeYr = typeof params.expenseChangeYear === 'number' ? params.expenseChangeYear : 16;

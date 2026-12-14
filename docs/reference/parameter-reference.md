@@ -12,8 +12,8 @@ For CLI usage and subcommand options, see [CLI Usage Guide](../guide/cli-usage.m
 | `initialCashBuffer` | number | 10000000 | Initial cash buffer (base currency unit) |
 | `monthlyExpense` | number | 300000 | Initial monthly withdrawal (base currency unit) |
 | `expenseChangeToggle` | boolean | false | Enable single-step scheduled monthly withdrawal change |
-| `expenseChangeYear` | number | 16 | 1-indexed start year for the new withdrawal (clamped to `2`–`simYears`; applies from month `12 * (N - 1) + 1`, e.g., Year 16 = month 181+) |
-| `postChangeMonthlyExpense` | number | 200000 | Post-change monthly withdrawal in initial purchasing power / real terms (base currency unit, ≥ 0) |
+| `expenseChangeYear` | number | 16 | 1-indexed start year for the new withdrawal (clamped to `[2, Math.max(2, simYears)]`; applies from month `12 * (N - 1) + 1`, e.g., Year 16 = month 181+; when `simYears = 1`, clamped to `2` so no switch occurs within the 1-year horizon) |
+| `postChangeMonthlyExpense` | number | 200000 | Post-change monthly withdrawal in initial purchasing power / real terms (base currency unit, ≥ 0; also scales the cash buffer monthly replenishment cap `currentExpense * replenishPace`, stopping replenishment when set to `0`) |
 | `expectedReturn` | number | 10.0 | Expected return (%) |
 | `volatility` | number | 18.0 | Volatility (%) |
 | `inflationRate` | number | 2.0 | Expected inflation rate (%) |
