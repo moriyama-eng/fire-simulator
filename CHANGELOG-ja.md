@@ -5,6 +5,17 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.1] - 2026-12-15
+
+### 修正
+- **同一言語ボタン再クリックによる通貨入力破壊・`<input type="number">` 不正カンマ挿入の修正**: 現在表示中の言語ボタンを再クリックした際に通貨入力値および `min`/`max`/`step` が 10 倍・0.1 倍へ破壊される不具合に対し、3 層防御（`src/app/init.ts` `setupLangSwitcher()`、`src/i18n.ts` `setLanguage()` の `prevLang` 比較、`src/app/ui-helpers.ts` `convertCurrencyInputs()` の `dataset.currencyLang` 冪等性および言語ガード）を実装しました。あわせて `<input type="number">`（`monthlyExpenseNum`・`postChangeMonthlyExpenseNum`）へのカンマ挿入を廃止し、`initialCashBufferNum` も整数部のみカンマ区切りとすることで小数第 4 位以上の値消失を解消しました。
+- **画面間の月間取崩し額フォーマット統一・入力クランプ是正・防御ガード強化**: `src/i18n.ts` に非有限数ガード付き共通ヘルパー（`formatMonthlyManNumber` / `formatMonthlyUsdK` / `formatMonthlyWithdrawal`）を抽出し、サマリーカード・分析タブ基準カード（`src/analysis-ui.ts`）・3:4 共有 PNG（`saveImage()` ON/OFF）・X 投稿文（`buildXShareText()` ON/OFF）で JA 小数 1 桁保持と EN `$0` 統一（極小値 `$20` の `$0K` 化およびツールチップ `$0 K` の解消）を実現しました。さらに、`setupHybridInputs()` の空文字デフォルト復元＋`cashBufferToggle` 連動と `min`/`max` null 安全パース、`runMain()` の実行前 DOM クランプ対称化（`monthlyExpenseNum` 追加・トグル OFF 時の `postChangeMonthlyExpenseNum` 非改変・範囲内小数丸めのリング非発火）、`WeakMap` による `flashClampRing()` タイマー競合解消、`src/core/params.ts`・`src/params-accessor.ts` の EN 省略時ロケール安全フォールバック統一、`src/core/simulation.ts`・`src/analysis-runner.ts` の非負／整数防御ガード、`saveImage()` の `getIsResultDirty()` ガード、`#expenseChangeToggle` の `aria-controls` / `aria-expanded` 同期、比較タブ EN `expense_change_year` 行の表記改善（`Change from (Year)`＋単位非表示）を実装しました。
+
+### 追加
+- **自動テスト網羅性の拡充（515 テスト）およびドキュメント・チェックリスト整合**: 新設 2 ファイル（`tests/unit/ui-helpers-expense-change.test.ts`・`tests/unit/save-image.test.ts`）および既存 13 ファイルに計 22 件の回帰・プロパティテストを追加し、全 51 ファイル / 515 ケース（カバレッジ Stmts 99.35% / Lines 99.87%）へ拡充しました。`docs/reference/metrics-glossary.md`・`docs/explanation/decision-timing.md`・`docs/reference/parameter-reference.md`・`docs/explanation/analysis-methodology.md`・`docs/guide/getting-started.md`・`docs/internal/testing-guide.md`・`docs/internal/release-checklist.template.md`（`getPackageVersion()` 修正）を完全同期しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.0 とビット単位で完全に一致します。**
+
 ## [v3.2.0] - 2026-12-13
 
 ### 追加

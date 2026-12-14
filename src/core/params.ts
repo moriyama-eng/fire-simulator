@@ -118,16 +118,15 @@ export function getParamsFromInputs(inputs: RawInputs): SimulationParams {
     const lang = getLanguage();
     const isEn = lang === 'en';
 
-    let cashBufferVal = raw('initialCashBufferNum');
-    let monthlyExpenseVal = raw('monthlyExpenseNum');
-    const rawPostExpenseInput = inputs['postChangeMonthlyExpenseNum'];
-    const hasPostExpenseInput =
-        rawPostExpenseInput !== undefined &&
-        rawPostExpenseInput !== null &&
-        !(typeof rawPostExpenseInput === 'string' && rawPostExpenseInput.trim() === '');
-    let postChangeMonthlyExpenseVal = hasPostExpenseInput
-        ? safeNumber(rawPostExpenseInput, isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense)
-        : (isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense);
+    const rawCurrency = (key: 'initialCashBufferNum' | 'monthlyExpenseNum' | 'postChangeMonthlyExpenseNum'): number => {
+        const def = getDefaultValue(key);
+        const fallback = isEn ? def / 10 : def;
+        return safeNumber(inputs[key], fallback);
+    };
+
+    let cashBufferVal = rawCurrency('initialCashBufferNum');
+    let monthlyExpenseVal = rawCurrency('monthlyExpenseNum');
+    let postChangeMonthlyExpenseVal = rawCurrency('postChangeMonthlyExpenseNum');
 
     // In English mode, input values are in K-dollar units ($1K = 100,000 JPY display convention),
     // so multiply by 10 here before the subsequent * 10_000 (giving an exact * 100,000 conversion).

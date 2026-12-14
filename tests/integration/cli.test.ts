@@ -354,4 +354,49 @@ describe('T9: round-trip reproducibility', () => {
       rmSync(secondParamsFile, { force: true });
     } catch (_) {}
   });
+
+  it('re-running with scheduled withdrawal change (expenseChangeToggle: true) produces identical results', () => {
+    const firstParams = {
+      ...SAMPLE_PARAMS,
+      expenseChangeToggle: true,
+      expenseChangeYear: 5,
+      postChangeMonthlyExpense: 150000,
+      percentiles: [10, 50, 90],
+    };
+    const firstParamsFile = join(TMP_DIR, `round-trip-expchg-first-${Date.now()}.json`);
+    mkdirSync(TMP_DIR, { recursive: true });
+    writeFileSync(firstParamsFile, JSON.stringify(firstParams), 'utf-8');
+
+    const firstResult = JSON.parse(runCli(['run', firstParamsFile, '--stdout'])) as {
+      usedSeed: number;
+      successRate: number;
+      finalMedian: number;
+      worst10MaxDd: number;
+      params: Record<string, unknown>;
+      percentiles: number[];
+    };
+
+    expect(firstResult.params.expenseChangeToggle).toBe(true);
+    expect(firstResult.params.expenseChangeYear).toBe(5);
+    expect(firstResult.params.postChangeMonthlyExpense).toBe(150000);
+
+    const secondParamsFile = join(TMP_DIR, `round-trip-expchg-second-${Date.now()}.json`);
+    writeFileSync(
+      secondParamsFile,
+      JSON.stringify({ ...firstResult.params, percentiles: firstResult.percentiles }),
+      'utf-8'
+    );
+    const secondResult = JSON.parse(runCli(['run', secondParamsFile, '--stdout'])) as typeof firstResult;
+
+    expect(secondResult.usedSeed).toBe(firstResult.usedSeed);
+    expect(secondResult.successRate).toBe(firstResult.successRate);
+    expect(secondResult.finalMedian).toBe(firstResult.finalMedian);
+    expect(secondResult.worst10MaxDd).toBe(firstResult.worst10MaxDd);
+    expect(secondResult.params.expenseChangeToggle).toBe(true);
+    expect(secondResult.params.expenseChangeYear).toBe(5);
+    expect(secondResult.params.postChangeMonthlyExpense).toBe(150000);
+
+    try { rmSync(firstParamsFile, { force: true }); } catch (_) {}
+    try { rmSync(secondParamsFile, { force: true }); } catch (_) {}
+  });
 });

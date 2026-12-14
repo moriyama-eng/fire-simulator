@@ -2,7 +2,7 @@
 // Analysis tab UI control
 
 import * as AS from './analysis-state.js';
-import { t, formatCurrency, formatYears, formatNumber, getLanguage } from './i18n.js';
+import { t, formatCurrency, formatMonthlyWithdrawal, formatYears, formatNumber, getLanguage } from './i18n.js';
 import type { FactorDefinition } from './types/params.js';
 import type { BaseMetrics } from './analysis-state.js';
 
@@ -78,8 +78,8 @@ function renderBaseCard(): void {
             <p>${t('summary.riskAsset')}: ${formatCurrency(bp.initialRiskAsset, '\u5104\u5186')}</p>
             <p>${t('summary.cashBuffer')}: ${bp.cashBufferToggle ? formatCurrency(bp.initialCashBuffer, '\u4e07\u5186') : t('summary.off')}</p>
             <p>${bp.expenseChangeToggle
-                ? `${t('summary.expenseScheduled')}: ${formatCurrency(bp.monthlyExpense, '\u4e07\u5186')} \u2192 ${formatCurrency(bp.postChangeMonthlyExpense ?? 200_000, '\u4e07\u5186')} (${t('summary.expenseScheduled.sub', [bp.expenseChangeYear ?? 16])})`
-                : `${t('summary.expense')}: ${formatCurrency(bp.monthlyExpense, '\u4e07\u5186')}`}</p>
+                ? `${t('summary.expenseScheduled')}: ${formatMonthlyWithdrawal(bp.monthlyExpense)} \u2192 ${formatMonthlyWithdrawal(bp.postChangeMonthlyExpense ?? 200_000)} (${t('summary.expenseScheduled.sub', [bp.expenseChangeYear ?? 16])})`
+                : `${t('summary.expense')}: ${formatMonthlyWithdrawal(bp.monthlyExpense)}`}</p>
             <p>${t('summary.returnVol')}: ${bp.expectedReturn.toFixed(1)}% / ${bp.volatility.toFixed(1)}%</p>
             <p>${t('summary.inflation')}: ${bp.inflationRate.toFixed(1)}%</p>
             <p>${t('summary.simSettings')}: ${formatYears(bp.simYears)} / ${formatNumber(bp.simPaths)} ${t('unit.paths')}</p>

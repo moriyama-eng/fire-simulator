@@ -5,6 +5,17 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.1] - 2026-12-15
+
+### Fixed
+- **Language Switch Idempotency & Currency Input Formatting**: Added a 3-layer guard against repeated clicks on the active language button (`setupLangSwitcher()` in `src/app/init.ts`, `prevLang` check in `setLanguage()` in `src/i18n.ts`, and per-input `dataset.currencyLang` idempotency plus language validation in `convertCurrencyInputs()` in `src/app/ui-helpers.ts`), eliminating 10x / 0.1x currency input corruption. Fixed `<input type="number">` value erasure in `convertCurrencyInputs()` by omitting commas on `monthlyExpenseNum` / `postChangeMonthlyExpenseNum` and restricting comma formatting to integer digits only on `initialCashBufferNum`.
+- **Cross-Surface Withdrawal Formatting, Input Clamping & Defensive Guards**: Extracted shared non-finite-guarded withdrawal formatters (`formatMonthlyManNumber`, `formatMonthlyUsdK`, `formatMonthlyWithdrawal`) in `src/i18n.ts` to preserve 1-decimal JA display across the summary card, Analysis base card (`src/analysis-ui.ts`), 3:4 share PNG (`saveImage()` ON/OFF), and X share text (`buildXShareText()` ON/OFF), while unifying zero and tiny rounded values (`$20`) to `$0` (eliminating `$0K` / `$0 K` across UI and EN tooltip). Unified empty-input default restoration with `cashBufferToggle` `input`-event sync and null-safe `min`/`max` attribute parsing in `setupHybridInputs()`, aligned pre-execution DOM clamping in `runMain()` (adding `monthlyExpenseNum`, scoping `postChangeMonthlyExpenseNum` to toggle-ON only, and silencing clamp rings on in-range decimal rounding), resolved `flashClampRing()` timer races with a `WeakMap`, unified locale-safe EN currency fallbacks in `src/core/params.ts` and `src/params-accessor.ts`, added non-negative/integer defensive guards in `src/core/simulation.ts` and `src/analysis-runner.ts`, added `getIsResultDirty()` guard to `saveImage()`, added `aria-controls` / `aria-expanded` synchronization on `#expenseChangeToggle`, and refined the Comparison tab EN `expense_change_year` row (`Change from (Year)` without trailing unit).
+
+### Added
+- **Expanded Regression & Property-Based Test Suite (515 Tests) & Documentation Parity**: Added 22 unit and integration tests across 2 new files (`tests/unit/ui-helpers-expense-change.test.ts`, `tests/unit/save-image.test.ts`) and 13 existing suites (51 files / 515 cases, 99.35% statements / 99.87% lines), covering PBT 3/4 scheduled withdrawal invariants, high-precision currency round-trips, repeated language-button clicks, `WeakMap` clamp-ring concurrency, `saveImage()` ON/OFF restoration, Analysis/Comparison scheduled withdrawal paths, direct `runSinglePath` defensive guards, and CLI T9 scheduled withdrawal round-trip reproducibility. Synced `docs/reference/metrics-glossary.md`, `docs/explanation/decision-timing.md`, `docs/reference/parameter-reference.md`, `docs/explanation/analysis-methodology.md`, `docs/guide/getting-started.md`, `docs/internal/testing-guide.md`, and `docs/internal/release-checklist.template.md` (`getPackageVersion()`).
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.0 against historical golden fixtures.**
+
 ## [v3.2.0] - 2026-12-13
 
 ### Added

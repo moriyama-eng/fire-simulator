@@ -31,10 +31,12 @@ describe('getCurrentSimParams', () => {
         expect(params.expectedReturn).toBe(7.0);
     });
 
-    it('falls back to 200,000 internal postChangeMonthlyExpense even in EN mode when DOM element is absent', () => {
+    it('falls back to locale-safe internal currency defaults in EN mode when DOM elements are absent', () => {
         setLanguage('en');
         document.body.innerHTML = '';
         const params = getCurrentSimParams();
+        expect(params.initialCashBuffer).toBe(10_000_000);
+        expect(params.monthlyExpense).toBe(300_000);
         expect(params.expenseChangeToggle).toBe(false);
         expect(params.expenseChangeYear).toBe(16);
         expect(params.postChangeMonthlyExpense).toBe(200_000);

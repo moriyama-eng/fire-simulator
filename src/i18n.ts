@@ -314,6 +314,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "comparison.autoIndicator": "(自動)",
     "comparison.dfLabel": "t分布自由度モデル",
     "comparison.dfValue": "t分布自由度設定値",
+    "comparison.expenseChangeYear": "変更開始",
     "comparison.addSuccess": "シナリオを追加しました。",
     "comparison.duplicateSuccess": "シナリオを複製しました。",
     "comparison.moveHintText": "<svg style=\"display:inline-block;vertical-align:middle;margin-right:3px\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z\"/></svg>ドラッグまたは各列 ⋮ メニューボタンから並び替え"
@@ -373,7 +374,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "asset.expenseChange.year": "Change from",
     "asset.expenseChange.year.tooltip": "The 1-indexed year from which the new monthly withdrawal amount applies (Year 2 to simulation years).<br>Example: From Year 16, Years 1–15 (months 1–180) use the initial amount and Year 16 onward (month 181+) uses the new amount.",
     "asset.expenseChange.postExpense": "New monthly withdrawal",
-    "asset.expenseChange.postExpense.tooltip": "Monthly withdrawal amount applied from the change start year onward.<br>*Enter in initial purchasing power (real terms).<br>Setting $0 K stops withdrawals from assets from that year onward.",
+    "asset.expenseChange.postExpense.tooltip": "Monthly withdrawal amount applied from the change start year onward.<br>*Enter in initial purchasing power (real terms).<br>Setting $0 stops withdrawals from assets from that year onward.",
     "asset.expenseChange.realTermsNote": "*Enter in initial purchasing power (real terms)",
     "asset.expenseChange.scheduleTitle": "Withdrawal Schedule",
     "asset.expenseChange.periodRange": "Yr {0}–{1}",
@@ -633,6 +634,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "comparison.autoIndicator": "(Auto)",
     "comparison.dfLabel": "t-distribution df model",
     "comparison.dfValue": "t-distribution df value",
+    "comparison.expenseChangeYear": "Change from (Year)",
     "comparison.addSuccess": "Scenario added.",
     "comparison.duplicateSuccess": "Scenario duplicated.",
     "comparison.moveHintText": "<svg style=\"display:inline-block;vertical-align:middle;margin-right:3px\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z\"/></svg>Drag or use each column's \u22ee menu to reorder"
@@ -650,7 +652,7 @@ function getAppVersion(): string {
       }
     }
   } catch (_e) { /* In test environments, document may be special */ }
-  return '3.2.0'; // Fallback (sync with the actual latest version)
+  return '3.2.1'; // Fallback (sync with the actual latest version)
 }
 const APP_VERSION: string = getAppVersion();
 
@@ -692,6 +694,7 @@ export function t(key: string, placeholders: (string | number)[] | Record<string
 
 export function setLanguage(lang: string): void {
   if (lang !== 'ja' && lang !== 'en') return;
+  const prevLang = getCurrentLang();
   if (typeof globalThis !== 'undefined') {
     globalThis.__currentLang = lang;
   }
@@ -699,7 +702,7 @@ export function setLanguage(lang: string): void {
     document.documentElement.lang = lang;
   }
   try { localStorage.setItem('lang', lang); } catch (_e) { }
-  if (typeof document !== 'undefined') {
+  if (lang !== prevLang && typeof document !== 'undefined') {
     document.dispatchEvent(new CustomEvent('languageChanged'));
   }
 }
@@ -747,6 +750,29 @@ export function formatCurrency(valueInJPY: number, displayUnit?: string): string
     if (rounded >= 1_000) return '$1K';
     return '$' + rounded.toString();
   }
+}
+
+export function formatMonthlyManNumber(amountJpy: number): string {
+  if (!Number.isFinite(amountJpy)) return '－';
+  const man = amountJpy / 10_000;
+  const rounded = Number(man.toFixed(1));
+  const safeVal = Object.is(rounded, -0) ? 0 : rounded;
+  return safeVal.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+}
+
+export function formatMonthlyUsdK(amountJpy: number, spaced = false): string {
+  if (!Number.isFinite(amountJpy)) return 'N/A';
+  const rounded = Number((amountJpy / 100_000).toFixed(1));
+  if (rounded === 0) return '$0';
+  return '$' + rounded.toLocaleString('en-US', { maximumFractionDigits: 1 }) + (spaced ? ' K' : 'K');
+}
+
+export function formatMonthlyWithdrawal(amountJpy: number, options?: { spacedEn?: boolean }): string {
+  if (!Number.isFinite(amountJpy)) return getCurrentLang() === 'ja' ? '－' : 'N/A';
+  if (getCurrentLang() === 'ja') {
+    return `${formatMonthlyManNumber(amountJpy)}万円`;
+  }
+  return formatMonthlyUsdK(amountJpy, Boolean(options?.spacedEn));
 }
 
 export function formatPercent(value: number): string {

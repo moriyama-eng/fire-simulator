@@ -254,4 +254,49 @@ describe('X share text formatting and weighted character limits', () => {
         ]);
         expect(countXWeightedLength(enSynthScheduled)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
     });
+
+    it('preserves JA 1-decimal and formats EN $0 / tiny amounts without $0K in both OFF and ON modes within 260 weights', () => {
+        const result = {
+            successRate: 95.2,
+            worst10MaxDd: -0.425,
+            medianMaxUw: 50.4,
+            worst10ConsecutiveSell: 30.0,
+        };
+        const base = {
+            initialRiskAsset: 1_000_000_000,
+            initialCashBuffer: 100_000_000,
+            cashBufferToggle: true,
+            monthlyExpense: 4_995_000, // 499.5万円 / $49.95K -> $50K
+            expectedReturn: 50.0,
+            volatility: 80.0,
+            inflationRate: 15.0,
+            simYears: 60,
+        };
+
+        // OFF mode JA decimal max-digit
+        setLanguage('ja');
+        const jaOffDecimal = buildXShareText(base, result, SAMPLE_SHARE_URL);
+        expect(jaOffDecimal).toContain('月499.5万円');
+        expect(countXWeightedLength(jaOffDecimal)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        // OFF mode EN decimal & tiny value ($20 = 2000 JPY -> $0, never $0K)
+        setLanguage('en');
+        const enOffDecimal = buildXShareText({ ...base, monthlyExpense: 4_950_000 }, result, SAMPLE_SHARE_URL);
+        expect(enOffDecimal).toContain('$49.5K/mo');
+        expect(countXWeightedLength(enOffDecimal)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+
+        const enOffTiny = buildXShareText({ ...base, monthlyExpense: 2_000 }, result, SAMPLE_SHARE_URL);
+        expect(enOffTiny).toContain('$0/mo');
+        expect(enOffTiny).not.toContain('$0K');
+
+        // ON mode EN tiny value ($20 -> $0, never $0K)
+        const enOnTiny = buildXShareText(
+            { ...base, monthlyExpense: 300_000, expenseChangeToggle: true, expenseChangeYear: 16, postChangeMonthlyExpense: 2_000 },
+            result,
+            SAMPLE_SHARE_URL
+        );
+        expect(enOnTiny).toContain('$3K→$0/mo(Yr16+)');
+        expect(enOnTiny).not.toContain('$0K');
+        expect(countXWeightedLength(enOnTiny)).toBeLessThanOrEqual(X_TARGET_MAX_WEIGHT);
+    });
 });

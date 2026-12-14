@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { TRANSLATIONS, t, formatCurrency, formatPercent, formatYears, setLanguage } from '../../src/i18n.js';
+import {
+  TRANSLATIONS, t, formatCurrency, formatMonthlyManNumber,
+  formatMonthlyUsdK, formatMonthlyWithdrawal, formatPercent, formatYears, setLanguage,
+} from '../../src/i18n.js';
 
 beforeAll(() => {
   setLanguage('ja');
@@ -46,6 +49,48 @@ describe('i18n module', () => {
 
   it('should format years correctly', () => {
     expect(formatYears(30)).toBe('30年');
+  });
+
+  it('formats monthly withdrawal consistently across JA/EN, handles $0/tiny values, and guards non-finite inputs', () => {
+    setLanguage('ja');
+    expect(formatMonthlyManNumber(300_000)).toBe('30');
+    expect(formatMonthlyManNumber(255_000)).toBe('25.5');
+    expect(formatMonthlyManNumber(-0)).toBe('0');
+    expect(formatMonthlyManNumber(NaN)).toBe('－');
+    expect(formatMonthlyWithdrawal(255_000)).toBe('25.5万円');
+    expect(formatMonthlyWithdrawal(Infinity)).toBe('－');
+
+    setLanguage('en');
+    expect(formatMonthlyUsdK(0)).toBe('$0');
+    expect(formatMonthlyUsdK(2_000)).toBe('$0'); // $20 rounds to 0.0K -> $0 (never $0K)
+    expect(formatMonthlyUsdK(2_000, true)).toBe('$0');
+    expect(formatMonthlyUsdK(250_000)).toBe('$2.5K');
+    expect(formatMonthlyUsdK(250_000, true)).toBe('$2.5 K');
+    expect(formatMonthlyUsdK(NaN)).toBe('N/A');
+    expect(formatMonthlyWithdrawal(0, { spacedEn: true })).toBe('$0');
+    expect(formatMonthlyWithdrawal(250_000)).toBe('$2.5K');
+    expect(formatMonthlyWithdrawal(250_000, { spacedEn: true })).toBe('$2.5 K');
+    expect(formatMonthlyWithdrawal(NaN)).toBe('N/A');
+  });
+
+  it('dispatches languageChanged only when the language actually changes', () => {
+    const listener = vi.fn();
+    document.addEventListener('languageChanged', listener);
+    try {
+      setLanguage('ja'); // already 'ja'
+      expect(listener).not.toHaveBeenCalled();
+
+      setLanguage('en');
+      expect(listener).toHaveBeenCalledTimes(1);
+
+      setLanguage('en'); // already 'en'
+      expect(listener).toHaveBeenCalledTimes(1);
+
+      setLanguage('ja');
+      expect(listener).toHaveBeenCalledTimes(2);
+    } finally {
+      document.removeEventListener('languageChanged', listener);
+    }
   });
 
   describe('Translation key consistency', () => {

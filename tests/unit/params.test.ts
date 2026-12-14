@@ -280,8 +280,10 @@ describe('T10: Shared clamp helper functions', () => {
         });
         expect(enParams.postChangeMonthlyExpense).toBe(500_000);
 
-        // Omitted postChangeMonthlyExpenseNum in EN must fall back to 200,000 (not 2,000,000)
+        // Omitted currency inputs in EN must fall back to locale-safe JPY defaults (not 10x inflated)
         const enOmitted = getParamsFromInputs({ simYearsNum: '30' });
+        expect(enOmitted.initialCashBuffer).toBe(10_000_000);
+        expect(enOmitted.monthlyExpense).toBe(300_000);
         expect(enOmitted.postChangeMonthlyExpense).toBe(200_000);
     });
 });

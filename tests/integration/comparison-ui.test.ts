@@ -6,6 +6,7 @@ vi.mock('../../src/simulation-engine.js');
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { renderComparisonTab } from '../../src/comparison-ui.js';
 import * as CS from '../../src/comparison-state.js';
+import { setLanguage } from '../../src/i18n.js';
 import { runSimulation } from '../../src/simulation-engine.js';
 import { makeMockScenarioInputs, makeMockSimResult, mockT } from '../helpers/comparison-fixtures.js';
 import { waitFor } from '../helpers/async-utils.js';
@@ -206,5 +207,26 @@ describe('comparison-ui integration', () => {
         const refreshedChangeYear = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="expenseChangeYear"]`)!;
         expect(refreshedChangeYear.disabled).toBe(true);
         expect(refreshedChangeYear.classList.contains('clamp-feedback')).toBe(false);
+    });
+
+    it('renders "Change from (Year)" without trailing unit in EN mode and preserves JA "変更開始 / 年目から"', () => {
+        const scenario = CS.getScenarios()[0]!;
+        CS.updateScenarioInput(scenario.id, 'expenseChangeEnabled', true);
+
+        setLanguage('ja');
+        renderComparisonTab();
+        const jaInput = document.querySelector<HTMLInputElement>(`input[data-field="expenseChangeYear"]`)!;
+        const jaRow = jaInput.closest('tr')!;
+        expect(jaRow.querySelector('td')?.textContent).toContain('変更開始');
+        expect(jaInput.parentElement?.textContent).toContain('年目から');
+
+        setLanguage('en');
+        renderComparisonTab();
+        const enInput = document.querySelector<HTMLInputElement>(`input[data-field="expenseChangeYear"]`)!;
+        const enRow = enInput.closest('tr')!;
+        expect(enRow.querySelector('td')?.textContent).toContain('Change from (Year)');
+        expect(enInput.parentElement?.querySelector('span')).toBeNull();
+
+        setLanguage('ja');
     });
 });

@@ -41,8 +41,13 @@ vi.mock('../../src/app/charts.js', () => ({
 
 const domSnippet = readFileSync('tests/fixtures/dom-snippet.html', 'utf-8');
 document.body.innerHTML = `
+    <div class="lang-switcher">
+        <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+    </div>
     <div id="simulationTab">
         ${domSnippet}
+        <input type="number" id="postChangeMonthlyExpenseNum" min="0" max="500" step="5" value="20">
         <div id="tDistParams"></div>
         <div id="guardrailParams"></div>
         <div id="cashBufferParams"></div>
@@ -95,5 +100,69 @@ describe('init dirty wiring', () => {
         const input = document.getElementById('expectedReturnNum');
         input?.dispatchEvent(new Event('change', { bubbles: true }));
         expect(shareBtn?.disabled).toBe(true);
+    });
+
+    it('prevents 10x / 0.1x currency input corruption on repeated clicks of the active language button', async () => {
+        const jaBtn = document.querySelector<HTMLButtonElement>('.lang-btn[data-lang="ja"]')!;
+        const enBtn = document.querySelector<HTMLButtonElement>('.lang-btn[data-lang="en"]')!;
+        const cash = document.getElementById('initialCashBufferNum') as HTMLInputElement;
+        const expense = document.getElementById('monthlyExpenseNum') as HTMLInputElement;
+        const postExp = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement;
+        cash.setAttribute('min', '0');
+        cash.setAttribute('max', '10000');
+        cash.setAttribute('step', '500');
+        expense.setAttribute('min', '0');
+        expense.setAttribute('max', '500');
+        expense.setAttribute('step', '5');
+
+        const settleAsync = async (): Promise<void> => {
+            await Promise.resolve();
+            await new Promise(r => setTimeout(r, 30));
+        };
+
+        // Ensure JA starting state
+        jaBtn.click();
+        await settleAsync();
+        expect(cash.value.replace(/,/g, '')).toBe('1000');
+        expect(expense.value).toBe('30');
+        expect(postExp.value).toBe('20');
+
+        // Repeated clicks on active JA button must NOT 10x values or bounds
+        jaBtn.click();
+        jaBtn.click();
+        await settleAsync();
+        expect(cash.value.replace(/,/g, '')).toBe('1000');
+        expect(expense.value).toBe('30');
+        expect(postExp.value).toBe('20');
+        expect(expense.getAttribute('max')).toBe('500');
+        expect(expense.getAttribute('step')).toBe('5');
+
+        // Switch to EN once -> divides by 10 (wait deterministically for dynamic import in languageChanged listener)
+        enBtn.click();
+        await vi.waitFor(() => {
+            expect(cash.value.replace(/,/g, '')).toBe('100');
+            expect(expense.value).toBe('3');
+            expect(postExp.value).toBe('2');
+            expect(expense.getAttribute('max')).toBe('50');
+            expect(expense.getAttribute('step')).toBe('0.5');
+        });
+
+        // Repeated clicks on active EN button must NOT 0.1x values or bounds
+        enBtn.click();
+        enBtn.click();
+        await settleAsync();
+        expect(cash.value.replace(/,/g, '')).toBe('100');
+        expect(expense.value).toBe('3');
+        expect(postExp.value).toBe('2');
+        expect(expense.getAttribute('max')).toBe('50');
+        expect(expense.getAttribute('step')).toBe('0.5');
+
+        // Restore JA for subsequent tests
+        jaBtn.click();
+        await vi.waitFor(() => {
+            expect(cash.value.replace(/,/g, '')).toBe('1000');
+            expect(expense.value).toBe('30');
+            expect(postExp.value).toBe('20');
+        });
     });
 });

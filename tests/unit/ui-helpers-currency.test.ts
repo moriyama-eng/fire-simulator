@@ -156,4 +156,93 @@ describe('convertCurrencyInputs', () => {
         incBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         expect(yrInput.value).toBe('30');
     });
+
+    it('preserves high-precision decimals without inserting commas into number inputs or decimal fractions', () => {
+        const cash = cashInput();
+        const expense = expenseInput();
+        const postInput = document.createElement('input');
+        postInput.type = 'number';
+        postInput.id = 'postChangeMonthlyExpenseNum';
+        postInput.setAttribute('step', '5');
+        postInput.setAttribute('min', '0');
+        postInput.setAttribute('max', '500');
+        document.body.appendChild(postInput);
+
+        cash.value = '1,234.567';
+        expense.value = '1.234';
+        postInput.value = '2.345';
+
+        convertCurrencyInputs('en');
+        expect(cash.value).toBe('123.4567');
+        expect(expense.value).toBe('0.1234');
+        expect(postInput.value).toBe('0.2345');
+
+        convertCurrencyInputs('ja');
+        expect(cash.value).toBe('1,234.567');
+        expect(expense.value).toBe('1.234');
+        expect(postInput.value).toBe('2.345');
+    });
+
+    it('is idempotent when called repeatedly with the same target language or invalid language', () => {
+        convertCurrencyInputs('ja'); // already JA -> no-op
+        expect(cashInput().value.replace(/,/g, '')).toBe('1000');
+        expect(expenseInput().value).toBe('30');
+
+        convertCurrencyInputs('en');
+        convertCurrencyInputs('en'); // second call -> no-op
+        expect(cashInput().value.replace(/,/g, '')).toBe('100');
+        expect(expenseInput().value).toBe('3');
+        expect(cashInput().getAttribute('max')).toBe('1000');
+        expect(expenseInput().getAttribute('max')).toBe('50');
+
+        convertCurrencyInputs('fr'); // unsupported -> no-op
+        expect(cashInput().value.replace(/,/g, '')).toBe('100');
+    });
+
+    it('restores locale-safe defaults on empty blur, clamps to dynamic max, and dispatches input event for cashBufferToggle sync', () => {
+        document.body.innerHTML = `
+            <input type="checkbox" id="cashBufferToggle" />
+            <div class="stepper-value-container">
+                <input type="text" id="initialCashBufferNum" min="0" max="10000" step="500" value="" class="stepper-input formatted-number" />
+            </div>
+            <div class="stepper-value-container">
+                <input type="number" id="expenseChangeYearNum" min="2" max="10" step="1" value="" data-integer-only="true" class="stepper-input" />
+            </div>
+            <div class="stepper-value-container">
+                <input type="number" id="unboundedCustomInput" value="42" class="stepper-input" />
+            </div>
+        `;
+        const cbToggle = document.getElementById('cashBufferToggle') as HTMLInputElement;
+        const cbInput = document.getElementById('initialCashBufferNum') as HTMLInputElement;
+        const yrInput = document.getElementById('expenseChangeYearNum') as HTMLInputElement;
+        const customInput = document.getElementById('unboundedCustomInput') as HTMLInputElement;
+
+        let inputFiredCount = 0;
+        cbInput.addEventListener('input', () => {
+            inputFiredCount++;
+            cbToggle.checked = parseFloat(cbInput.value.replace(/,/g, '')) > 0;
+        });
+
+        setupHybridInputs();
+
+        // Empty cash buffer restores to 1,000 in JA and triggers input event to sync toggle ON
+        cbInput.dispatchEvent(new Event('blur'));
+        expect(cbInput.value).toBe('1,000');
+        expect(inputFiredCount).toBe(1);
+        expect(cbToggle.checked).toBe(true);
+
+        // Empty expenseChangeYear restores to DEFAULTS (16) then clamps to dynamic max (10)
+        yrInput.dispatchEvent(new Event('blur'));
+        expect(yrInput.value).toBe('10');
+
+        // Input without min/max attributes is NOT erroneously clamped to 0 (Number(null) === 0 guard)
+        customInput.dispatchEvent(new Event('blur'));
+        expect(customInput.value).toBe('42');
+
+        // EN mode empty cash buffer restores to 100
+        setLanguage('en');
+        cbInput.value = '';
+        cbInput.dispatchEvent(new Event('blur'));
+        expect(cbInput.value).toBe('100');
+    });
 });

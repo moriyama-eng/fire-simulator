@@ -10,13 +10,13 @@
 
 ## 1. Test Overview
 
-This project uses two layers of automated testing with Vitest + jsdom across 49 TypeScript test files.
+This project uses two layers of automated testing with Vitest + jsdom across 51 TypeScript test files.
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 42 files (429 test cases) |
-| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (64 test cases) |
-| **Total** | `tests/` | Vitest | Full test suite coverage | **49 files (493 test cases)** |
+| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 44 files (447 test cases) |
+| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (68 test cases) |
+| **Total** | `tests/` | Vitest | Full test suite coverage | **51 files (515 test cases)** |
 
 ### 1.1 Test Target Module Map
 
@@ -35,9 +35,9 @@ src/core/
 
 src/app/
 ├── charts.ts            → tests/unit/chart-helpers.test.ts, tests/integration/belowinit-charts.test.ts
-├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/simulation-expense-change.test.ts
+├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/save-image.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── actions-url-options.ts → tests/unit/actions-url-options.test.ts
-├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts, tests/unit/ui-helpers-tooltip.test.ts
+├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts, tests/unit/ui-helpers-expense-change.test.ts, tests/unit/ui-helpers-tooltip.test.ts
 ├── summary.ts           → tests/unit/summary.test.ts
 └── init.ts              → tests/integration/init-dirty.test.ts
 

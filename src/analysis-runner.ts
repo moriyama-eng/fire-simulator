@@ -2,6 +2,7 @@
 // Analysis tab scenario generation and execution
 
 import * as AS from './analysis-state.js';
+import { clampExpenseChangeYear } from './core/params.js';
 import { runSimulation } from './simulation-engine.js';
 import type { SimulationParams } from './types/params.js';
 import type { AggregatedMetrics } from './types/simulation.js';
@@ -16,12 +17,12 @@ export type { AnalysisResult, BaseMetrics, ScenarioPoint };
  */
 export function convertToLegacyParams(ep: BaseEffectiveParams): SimulationParams {
     return {
-        initialRiskAsset: ep.initialRiskAsset,
-        initialCashBuffer: ep.cashBufferToggle ? (ep.initialCashBuffer ?? 0) : 0,
-        monthlyExpense: ep.monthlyExpense,
+        initialRiskAsset: Math.max(0, ep.initialRiskAsset),
+        initialCashBuffer: ep.cashBufferToggle ? Math.max(0, ep.initialCashBuffer ?? 0) : 0,
+        monthlyExpense: Math.max(0, ep.monthlyExpense),
         expenseChangeToggle: ep.expenseChangeToggle ?? false,
-        expenseChangeYear: ep.expenseChangeYear ?? 16,
-        postChangeMonthlyExpense: ep.postChangeMonthlyExpense ?? 200_000,
+        expenseChangeYear: clampExpenseChangeYear(ep.expenseChangeYear, ep.simYears),
+        postChangeMonthlyExpense: Math.max(0, ep.postChangeMonthlyExpense ?? 200_000),
         expectedReturn: ep.expectedReturn,
         volatility: ep.volatility,
         inflationRate: ep.inflationRate,

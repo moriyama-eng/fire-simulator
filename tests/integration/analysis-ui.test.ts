@@ -106,6 +106,32 @@ describe('Base scenario card', () => {
     expect(summary).toContain('93.2');
     expect(summary).toContain('5.4');
   });
+
+  it('renders scheduled monthly withdrawal preserving JA 1-decimal and EN compact/$0 format in base scenario card', () => {
+    AS.setBaseContext({}, makeBaseEffectiveParams({
+      monthlyExpense: 255_000,
+      expenseChangeToggle: true,
+      expenseChangeYear: 16,
+      postChangeMonthlyExpense: 0,
+    }));
+    renderAnalysisTab();
+    const jaDetail = document.getElementById('card1Detail')?.textContent ?? '';
+    expect(jaDetail).toContain('25.5万円 → 0万円');
+    expect(jaDetail).toContain('16年目〜');
+
+    setLanguage('en');
+    AS.setBaseContext({}, makeBaseEffectiveParams({
+      monthlyExpense: 250_000,
+      expenseChangeToggle: true,
+      expenseChangeYear: 16,
+      postChangeMonthlyExpense: 0,
+    }));
+    renderAnalysisTab();
+    const enDetail = document.getElementById('card1Detail')?.textContent ?? '';
+    expect(enDetail).toContain('$2.5K → $0');
+    expect(enDetail).not.toContain('$0K');
+    setLanguage('ja');
+  });
 });
 
 describe('Factor selection UI', () => {

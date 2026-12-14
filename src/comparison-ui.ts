@@ -53,7 +53,7 @@ const PARAM_ROWS: ParamRowDef[] = [
     { key: 'initial_cash_buffer', labelKey: 'summary.cashBuffer', inputType: 'number', unitKey: 'unit.man', tooltipKey: 'asset.cashBuffer.tooltip', field: 'initialCashBuffer', step: 500, min: 0, max: 10000, scale: 1e4, displayCondition: (inputs) => inputs.cashBufferEnabled },
     { key: 'monthly_expense', labelKey: 'summary.expense', inputType: 'number', unitKey: 'unit.man', tooltipKey: 'asset.expense.tooltip', field: 'monthlyExpense', step: 5, min: 0, max: 500, scale: 1e4, displayCondition: null },
     { key: 'expense_change_enabled', labelKey: 'asset.expenseChange.toggle', inputType: 'checkbox', tooltipKey: 'asset.expenseChange.tooltip', field: 'expenseChangeEnabled', displayCondition: null },
-    { key: 'expense_change_year', labelKey: 'asset.expenseChange.year', inputType: 'number', unitKey: 'unit.yearFrom', tooltipKey: 'asset.expenseChange.year.tooltip', field: 'expenseChangeYear', step: 1, min: 2, max: 30, scale: 1, displayCondition: (inputs) => inputs.expenseChangeEnabled },
+    { key: 'expense_change_year', labelKey: 'comparison.expenseChangeYear', inputType: 'number', unitKey: 'unit.yearFrom', tooltipKey: 'asset.expenseChange.year.tooltip', field: 'expenseChangeYear', step: 1, min: 2, max: 30, scale: 1, displayCondition: (inputs) => inputs.expenseChangeEnabled },
     { key: 'post_change_monthly_expense', labelKey: 'asset.expenseChange.postExpense', inputType: 'number', unitKey: 'unit.man', tooltipKey: 'asset.expenseChange.postExpense.tooltip', field: 'postChangeMonthlyExpense', step: 5, min: 0, max: 500, scale: 1e4, displayCondition: (inputs) => inputs.expenseChangeEnabled },
     { key: 'target_asset_ratio', labelKey: 'asset.targetAsset', inputType: 'number', unitKey: 'unit.percent', tooltipKey: 'asset.targetAsset.tooltip', field: 'targetAssetRatio', step: 1, min: 0, max: 500, scale: 1, displayCondition: null },
     { key: 'expected_return', labelKey: 'market.expectedReturn', inputType: 'number', unitKey: 'unit.percent', tooltipKey: 'market.expectedReturn.tooltip', field: 'expectedReturn', step: 1.0, min: 0, max: 50, scale: 1, displayCondition: null },
@@ -474,7 +474,7 @@ export function renderComparisonTab(): void {
             }
 
             let unitLabel = '';
-            if (rowDef.unitKey) {
+            if (rowDef.unitKey && !(isEnglish && rowDef.key === 'expense_change_year')) {
                 unitLabel = t(rowDef.unitKey);
             }
             if (rowDef.inputType === 'number') {
