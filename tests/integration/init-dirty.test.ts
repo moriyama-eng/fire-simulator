@@ -235,6 +235,7 @@ describe('init dirty wiring', () => {
         runSimulationMock.mockImplementationOnce(() => new Promise(r => { resolveSim = r; }));
 
         const origRaf = window.requestAnimationFrame;
+        vi.useFakeTimers();
         window.requestAnimationFrame = (cb: FrameRequestCallback) => {
             cb(0);
             return 0;
@@ -253,7 +254,10 @@ describe('init dirty wiring', () => {
             });
             await runPromise;
             expect(langBtns.every(b => !b.disabled)).toBe(true);
+            // Drain the 100ms post-run auto-scroll timer deterministically inside the test
+            vi.advanceTimersByTime(150);
         } finally {
+            vi.useRealTimers();
             window.requestAnimationFrame = origRaf;
         }
     });

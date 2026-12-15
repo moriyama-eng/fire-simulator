@@ -600,7 +600,7 @@ async function executeAnalysis(): Promise<void> {
         // Auto-scroll after analysis execution
         setTimeout(() => {
             const target = document.getElementById('cardTarget');
-            if (target) {
+            if (target && typeof target.scrollIntoView === 'function') {
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }, 100);

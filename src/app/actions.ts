@@ -216,7 +216,7 @@ export async function runMain(): Promise<void> {
         syncBaseToAnalysisIfOpen();
         setTimeout(() => {
             const target = document.getElementById('summaryCardContainer');
-            if (target) {
+            if (target && typeof target.scrollIntoView === 'function') {
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }, 100);
