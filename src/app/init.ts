@@ -9,6 +9,8 @@ import { applyQueryParams } from '../core/url.js';
 import { setProgressCallback } from '../simulation-engine.js';
 import { t, setLanguage, getLanguage } from '../i18n.js';
 import { DEFAULTS } from '../core/params.js';
+import * as CS from '../comparison-state.js';
+import * as AS from '../analysis-state.js';
 import {
     getLastSimResult, getLastExecutedParams, getIsRunning,
     getAssetChart, getCashChart, getDdHistChart, getUwHistChart, getBelowInitChart, getSellChart,
@@ -111,12 +113,20 @@ function updateActiveLangButton(): void {
 }
 
 // ====================================================================
+// Synchronous running state check across all simulation tabs
+// ====================================================================
+function isAnySimulationRunning(): boolean {
+    return getIsRunning() || CS.getIsRunning() || AS.getState().isRunning;
+}
+
+// ====================================================================
 // Set up language switch buttons
 // ====================================================================
 function setupLangSwitcher(): void {
     document.querySelectorAll('.lang-btn').forEach(node => {
         const btn = node as HTMLElement;
         btn.addEventListener('click', () => {
+            if (isAnySimulationRunning()) return;
             const lang = btn.dataset.lang;
             if (lang === 'ja' || lang === 'en') {
                 if (lang === getLanguage()) return;
@@ -152,56 +162,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. Language change event listener
     document.addEventListener('languageChanged', () => {
-        // Skip language switching while simulation is running (main app, comparison tab, or analysis tab)
-        Promise.all([
-            import('../comparison-state.js'),
-            import('../analysis-state.js'),
-        ]).then(([CS, AS]) => {
-            if (getIsRunning() || CS.getIsRunning() || AS.getState().isRunning) return;
-            applyTranslations();
-            updateDfPanel();
-            // Convert currency inputs on language switch
-            convertCurrencyInputs(getLanguage());
-            updateExpenseChangePanel();
-            const lastSimResult = getLastSimResult();
-            const lastExecutedParams = getLastExecutedParams();
-            if (lastSimResult && lastExecutedParams) {
-                updateSummaryCard(lastSimResult, lastExecutedParams);
-            } else {
-                const cbToggle = document.getElementById('cashBufferToggle') as HTMLInputElement | null;
-                renderEmptySummaryCard(cbToggle ? cbToggle.checked : false);
-            }
-            if (getAssetChart() && lastSimResult) {
-                const logToggle = document.getElementById('logScaleToggle') as HTMLInputElement | null;
-                const isLog = logToggle ? logToggle.checked : false;
-                renderAssetChart(lastSimResult, isLog);
-                const dfAsset = document.getElementById('downsideFocusAsset') as HTMLInputElement | null;
-                applyDownsideFocus(getAssetChart(), dfAsset ? dfAsset.checked : false);
-            }
-            if (getCashChart() && lastSimResult) {
-                renderCashChart(lastSimResult);
-                const dfCash = document.getElementById('downsideFocusCash') as HTMLInputElement | null;
-                applyDownsideFocus(getCashChart(), dfCash ? dfCash.checked : false);
-            }
-            if (getDdHistChart() && lastSimResult) renderDdCdfChart(lastSimResult);
-            if (getUwHistChart() && lastSimResult) renderUwCdfChart(lastSimResult);
-            // Redraw additional indicator charts on language switch
-            if (getBelowInitChart() && lastSimResult) renderBelowInitCdfChart(lastSimResult);
-            if (getSellChart() && lastSimResult) renderConsecutiveSellCdfChart(lastSimResult);
-            import('../analysis-ui.js').then(AUI => {
-                if (typeof document !== 'undefined') AUI.renderAnalysisTab();
-            }).catch(() => {});
-            // Redraw if comparison tab is open
-            import('../comparison-ui.js').then(CUI => {
-                if (typeof document !== 'undefined') {
-                    const compTab = document.getElementById('comparisonTab');
-                    if (compTab && !compTab.classList.contains('hidden')) {
-                        CUI.renderComparisonTab();
-                    }
+        // Defense-in-depth: skip DOM/currency updates if any simulation is running
+        if (isAnySimulationRunning()) return;
+        applyTranslations();
+        updateDfPanel();
+        // Convert currency inputs on language switch
+        convertCurrencyInputs(getLanguage());
+        updateExpenseChangePanel();
+        const lastSimResult = getLastSimResult();
+        const lastExecutedParams = getLastExecutedParams();
+        if (lastSimResult && lastExecutedParams) {
+            updateSummaryCard(lastSimResult, lastExecutedParams);
+        } else {
+            const cbToggle = document.getElementById('cashBufferToggle') as HTMLInputElement | null;
+            renderEmptySummaryCard(cbToggle ? cbToggle.checked : false);
+        }
+        if (getAssetChart() && lastSimResult) {
+            const logToggle = document.getElementById('logScaleToggle') as HTMLInputElement | null;
+            const isLog = logToggle ? logToggle.checked : false;
+            renderAssetChart(lastSimResult, isLog);
+            const dfAsset = document.getElementById('downsideFocusAsset') as HTMLInputElement | null;
+            applyDownsideFocus(getAssetChart(), dfAsset ? dfAsset.checked : false);
+        }
+        if (getCashChart() && lastSimResult) {
+            renderCashChart(lastSimResult);
+            const dfCash = document.getElementById('downsideFocusCash') as HTMLInputElement | null;
+            applyDownsideFocus(getCashChart(), dfCash ? dfCash.checked : false);
+        }
+        if (getDdHistChart() && lastSimResult) renderDdCdfChart(lastSimResult);
+        if (getUwHistChart() && lastSimResult) renderUwCdfChart(lastSimResult);
+        // Redraw additional indicator charts on language switch
+        if (getBelowInitChart() && lastSimResult) renderBelowInitCdfChart(lastSimResult);
+        if (getSellChart() && lastSimResult) renderConsecutiveSellCdfChart(lastSimResult);
+        import('../analysis-ui.js').then(AUI => {
+            if (typeof document !== 'undefined') AUI.renderAnalysisTab();
+        }).catch(() => {});
+        // Redraw if comparison tab is open
+        import('../comparison-ui.js').then(CUI => {
+            if (typeof document !== 'undefined') {
+                const compTab = document.getElementById('comparisonTab');
+                if (compTab && !compTab.classList.contains('hidden')) {
+                    CUI.renderComparisonTab();
                 }
-            }).catch(() => {});
-            updateActiveLangButton();
-        });
+            }
+        }).catch(() => {});
+        updateActiveLangButton();
     });
 
     // 7. Run button

@@ -29,7 +29,7 @@ import {
     renderBelowInitCdfChart, renderConsecutiveSellCdfChart,
 } from './charts.js';
 import { updateSummaryCard, getPsychMetricColorClass, formatMonthsAsYears } from './summary.js';
-import { flashClampRing, syncExpenseChangeYearBounds, updateExpenseChangePanel } from './ui-helpers.js';
+import { flashClampRing, setLangButtonsDisabled, syncExpenseChangeYearBounds, updateExpenseChangePanel } from './ui-helpers.js';
 import type { SimulationParams } from '../types/params.js';
 import type { AggregatedMetrics } from '../types/simulation.js';
 import type { BaseEffectiveParams } from '../analysis-state.js';
@@ -98,80 +98,81 @@ function getParamsFromDom(): SimulationParams {
 export async function runMain(): Promise<void> {
     if (getIsRunning()) return;
     setIsRunning(true);
+    setLangButtonsDisabled(true);
 
     const runBtn = document.getElementById('runBtn') as HTMLButtonElement | null;
     if (runBtn) runBtn.disabled = true;
 
-    const simSeedInput = document.getElementById('seedNum') as HTMLInputElement | null;
-    const seedToggle = document.getElementById('seedToggle') as HTMLInputElement | null;
-    if (seedToggle?.checked || !simSeedInput?.value) {
-        if (simSeedInput) simSeedInput.value = (((Date.now() >>> 0) % 99999999) + 1).toString();
-    }
-
-    // UI-layer clamp & DOM sync BEFORE getParamsFromDom() so DOM and executed params stay strictly aligned
-    let expenseDomClamped = false;
-    const isEn = getLanguage() === 'en';
-    const simYearsInput = document.getElementById('simYearsNum') as HTMLInputElement | null;
-    if (simYearsInput) {
-        const simMin = safeNumber(simYearsInput.getAttribute('min'), 5);
-        const simMax = safeNumber(simYearsInput.getAttribute('max'), 60);
-        const isEmpty = simYearsInput.value.trim() === '';
-        const rawSimYears = safeNumber(simYearsInput.value, DEFAULTS.simYears);
-        const outOfRange = rawSimYears < simMin || rawSimYears > simMax;
-        const clampedSimYears = Math.round(clampRange(rawSimYears, simMin, simMax));
-        if (clampedSimYears !== rawSimYears || isEmpty) {
-            simYearsInput.value = String(clampedSimYears);
-            if (isEmpty || outOfRange) {
-                flashClampRing(simYearsInput);
-            }
-            expenseDomClamped = true;
-        }
-    }
-    const monthlyExpInput = document.getElementById('monthlyExpenseNum') as HTMLInputElement | null;
-    if (monthlyExpInput) {
-        const minAttr = safeNumber(monthlyExpInput.getAttribute('min'), 0);
-        const maxAttr = safeNumber(monthlyExpInput.getAttribute('max'), isEn ? 50 : 500);
-        const defaultMonthly = isEn ? DEFAULTS.monthlyExpense / 10 : DEFAULTS.monthlyExpense;
-        const isEmpty = monthlyExpInput.value.trim() === '';
-        const rawVal = safeNumber(monthlyExpInput.value, defaultMonthly);
-        const outOfRange = rawVal < minAttr || rawVal > maxAttr;
-        const clampedVal = clampRange(rawVal, minAttr, maxAttr);
-        if (clampedVal !== rawVal || isEmpty) {
-            monthlyExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
-            if (isEmpty || outOfRange) {
-                flashClampRing(monthlyExpInput);
-            }
-            expenseDomClamped = true;
-        }
-    }
-    expenseDomClamped = syncExpenseChangeYearBounds(true) || expenseDomClamped;
-    const postExpInput = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement | null;
-    const expChgToggle = document.getElementById('expenseChangeToggle') as HTMLInputElement | null;
-    if (postExpInput && expChgToggle?.checked) {
-        const minAttr = safeNumber(postExpInput.getAttribute('min'), 0);
-        const maxAttr = safeNumber(postExpInput.getAttribute('max'), isEn ? 50 : 500);
-        const defaultPost = isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense;
-        const isEmpty = postExpInput.value.trim() === '';
-        const rawVal = safeNumber(postExpInput.value, defaultPost);
-        const outOfRange = rawVal < minAttr || rawVal > maxAttr;
-        const clampedVal = clampRange(rawVal, minAttr, maxAttr);
-        if (clampedVal !== rawVal || isEmpty) {
-            postExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
-            if (isEmpty || outOfRange) {
-                flashClampRing(postExpInput);
-            }
-            expenseDomClamped = true;
-        }
-    }
-    if (expenseDomClamped) {
-        updateExpenseChangePanel();
-    }
-
-    const params = getParamsFromDom();
-
-    await new Promise(r => requestAnimationFrame(r));
-
     try {
+        const simSeedInput = document.getElementById('seedNum') as HTMLInputElement | null;
+        const seedToggle = document.getElementById('seedToggle') as HTMLInputElement | null;
+        if (seedToggle?.checked || !simSeedInput?.value) {
+            if (simSeedInput) simSeedInput.value = (((Date.now() >>> 0) % 99999999) + 1).toString();
+        }
+
+        // UI-layer clamp & DOM sync BEFORE getParamsFromDom() so DOM and executed params stay strictly aligned
+        let expenseDomClamped = false;
+        const isEn = getLanguage() === 'en';
+        const simYearsInput = document.getElementById('simYearsNum') as HTMLInputElement | null;
+        if (simYearsInput) {
+            const simMin = safeNumber(simYearsInput.getAttribute('min'), 5);
+            const simMax = safeNumber(simYearsInput.getAttribute('max'), 60);
+            const isEmpty = simYearsInput.value.trim() === '';
+            const rawSimYears = safeNumber(simYearsInput.value, DEFAULTS.simYears);
+            const outOfRange = rawSimYears < simMin || rawSimYears > simMax;
+            const clampedSimYears = Math.round(clampRange(rawSimYears, simMin, simMax));
+            if (clampedSimYears !== rawSimYears || isEmpty) {
+                simYearsInput.value = String(clampedSimYears);
+                if (isEmpty || outOfRange) {
+                    flashClampRing(simYearsInput);
+                }
+                expenseDomClamped = true;
+            }
+        }
+        const monthlyExpInput = document.getElementById('monthlyExpenseNum') as HTMLInputElement | null;
+        if (monthlyExpInput) {
+            const minAttr = safeNumber(monthlyExpInput.getAttribute('min'), 0);
+            const maxAttr = safeNumber(monthlyExpInput.getAttribute('max'), isEn ? 50 : 500);
+            const defaultMonthly = isEn ? DEFAULTS.monthlyExpense / 10 : DEFAULTS.monthlyExpense;
+            const isEmpty = monthlyExpInput.value.trim() === '';
+            const rawVal = safeNumber(monthlyExpInput.value, defaultMonthly);
+            const outOfRange = rawVal < minAttr || rawVal > maxAttr;
+            const clampedVal = clampRange(rawVal, minAttr, maxAttr);
+            if (clampedVal !== rawVal || isEmpty) {
+                monthlyExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
+                if (isEmpty || outOfRange) {
+                    flashClampRing(monthlyExpInput);
+                }
+                expenseDomClamped = true;
+            }
+        }
+        expenseDomClamped = syncExpenseChangeYearBounds(true) || expenseDomClamped;
+        const postExpInput = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement | null;
+        const expChgToggle = document.getElementById('expenseChangeToggle') as HTMLInputElement | null;
+        if (postExpInput && expChgToggle?.checked) {
+            const minAttr = safeNumber(postExpInput.getAttribute('min'), 0);
+            const maxAttr = safeNumber(postExpInput.getAttribute('max'), isEn ? 50 : 500);
+            const defaultPost = isEn ? DEFAULTS.postChangeMonthlyExpense / 10 : DEFAULTS.postChangeMonthlyExpense;
+            const isEmpty = postExpInput.value.trim() === '';
+            const rawVal = safeNumber(postExpInput.value, defaultPost);
+            const outOfRange = rawVal < minAttr || rawVal > maxAttr;
+            const clampedVal = clampRange(rawVal, minAttr, maxAttr);
+            if (clampedVal !== rawVal || isEmpty) {
+                postExpInput.value = Number.isInteger(clampedVal) ? String(clampedVal) : clampedVal.toFixed(10).replace(/\.?0+$/, '');
+                if (isEmpty || outOfRange) {
+                    flashClampRing(postExpInput);
+                }
+                expenseDomClamped = true;
+            }
+        }
+        if (expenseDomClamped) {
+            updateExpenseChangePanel();
+        }
+
+        const params = getParamsFromDom();
+
+        await new Promise(r => requestAnimationFrame(r));
+
         // Validation: sync DOM when guardrail release threshold was clamped up to the trigger threshold
         if (params.guardrailToggle) {
             const releaseInput = document.getElementById('guardrailReleaseNum') as HTMLInputElement | null;
@@ -234,7 +235,73 @@ export async function runMain(): Promise<void> {
             runBtn.style.background = '';
         }
         setIsRunning(false);
+        setLangButtonsDisabled(false);
     }
+}
+
+// ====================================================================
+// Shared feedback timer & state-safe restore helpers for action buttons
+// ====================================================================
+interface ActionButtonFeedbackState {
+    timerId?: ReturnType<typeof setTimeout>;
+    originalHtml: string;
+}
+
+const actionButtonFeedback = new WeakMap<HTMLButtonElement, ActionButtonFeedbackState>();
+
+function captureActionButtonState(btn: HTMLButtonElement): ActionButtonFeedbackState {
+    const existing = actionButtonFeedback.get(btn);
+    if (existing) {
+        if (existing.timerId !== undefined) {
+            clearTimeout(existing.timerId);
+            existing.timerId = undefined;
+        }
+        return existing;
+    }
+    const state: ActionButtonFeedbackState = { originalHtml: btn.innerHTML };
+    actionButtonFeedback.set(btn, state);
+    return state;
+}
+
+function restoreActionButton(btn: HTMLButtonElement): void {
+    const state = actionButtonFeedback.get(btn);
+    if (state) {
+        if (state.timerId !== undefined) clearTimeout(state.timerId);
+        btn.innerHTML = state.originalHtml;
+        actionButtonFeedback.delete(btn);
+    }
+    const ownKey = btn.getAttribute('data-i18n');
+    if (ownKey) {
+        btn.textContent = t(ownKey);
+    } else {
+        btn.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (key) el.textContent = t(key);
+        });
+    }
+    btn.classList.remove('text-emerald-400');
+    const shouldDisable = !getLastSimResult() || getIsRunning() || getIsResultDirty();
+    btn.disabled = shouldDisable;
+    if (!shouldDisable) {
+        btn.title = '';
+    } else if (getIsResultDirty()) {
+        btn.title = t('button.tooltipDirty');
+    } else if (!getLastSimResult()) {
+        btn.title = t('button.tooltipDisabled');
+    } else {
+        btn.title = '';
+    }
+}
+
+function scheduleActionButtonRestore(
+    btn: HTMLButtonElement,
+    state: ActionButtonFeedbackState,
+    delayMs = 2000
+): void {
+    if (state.timerId !== undefined) {
+        clearTimeout(state.timerId);
+    }
+    state.timerId = setTimeout(() => restoreActionButton(btn), delayMs);
 }
 
 // ====================================================================
@@ -246,7 +313,7 @@ export async function saveImage(): Promise<void> {
     if (!lastSimResult || getIsRunning() || getIsResultDirty()) return;
     const btn = document.getElementById('saveImageBtn') as HTMLButtonElement | null;
     if (!btn) return;
-    const originalHtml = btn.innerHTML;
+    const btnState = captureActionButtonState(btn);
 
     try {
         // Put the button into loading state
@@ -501,11 +568,7 @@ export async function saveImage(): Promise<void> {
         btn.innerHTML = `<svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>${t('button.imageSaved')}`;
         btn.classList.add('text-emerald-400');
         showSaveImageToast();
-        setTimeout(() => {
-            btn.innerHTML = originalHtml;
-            btn.classList.remove('text-emerald-400');
-            btn.disabled = false;
-        }, 2000);
+        scheduleActionButtonRestore(btn, btnState);
 
     } catch (err: unknown) {
         console.error("Image save error details:", err);
@@ -514,8 +577,7 @@ export async function saveImage(): Promise<void> {
         const reason = msg.startsWith('error.') ? t(msg) : msg;
         alert(t('error.imageFailed', [reason]));
         // Immediately restore on error
-        btn.innerHTML = originalHtml;
-        btn.disabled = false;
+        restoreActionButton(btn);
     }
 }
 
@@ -657,7 +719,7 @@ export async function copySimUrl(): Promise<void> {
     if (!lastSimResult || getIsResultDirty()) return;
     const btn = document.getElementById('copySimUrlBtn') as HTMLButtonElement | null;
     if (!btn || btn.disabled) return;
-    const originalHtml = btn.innerHTML;
+    const btnState = captureActionButtonState(btn);
     const p = getParamsFromDom();
     const pctInput = document.getElementById('percentileInput') as HTMLInputElement | null;
     const url = buildSimulationUrl(p, getCopyUrlOptions({
@@ -670,7 +732,7 @@ export async function copySimUrl(): Promise<void> {
         btn.disabled = true;
         btn.innerHTML = `<svg viewBox="0 0 24 24" class="h-4 w-4 fill-current"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>${t('button.copied')}`;
         btn.classList.add('text-emerald-400');
-        setTimeout(() => { btn.innerHTML = originalHtml; btn.classList.remove('text-emerald-400'); btn.disabled = false; }, 2000);
+        scheduleActionButtonRestore(btn, btnState);
     } catch {
         const ta = document.createElement('textarea');
         ta.value = url.toString();
@@ -681,7 +743,7 @@ export async function copySimUrl(): Promise<void> {
         btn.disabled = true;
         btn.innerHTML = t('button.copied');
         btn.classList.add('text-emerald-400');
-        setTimeout(() => { btn.innerHTML = originalHtml; btn.classList.remove('text-emerald-400'); btn.disabled = false; }, 2000);
+        scheduleActionButtonRestore(btn, btnState);
     }
 }
 

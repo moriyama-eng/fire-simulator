@@ -8,6 +8,7 @@ import type { ComparisonScenarioInputs } from './comparison-state.js';
 import type { SimulationParams } from './types/params.js';
 import type { AggregatedMetrics } from './types/simulation.js';
 import { t } from './i18n.js';
+import { setLangButtonsDisabled } from './app/ui-helpers.js';
 
 export function convertComparisonParamsToLegacy(
     inputs: ComparisonScenarioInputs,
@@ -66,6 +67,7 @@ export async function runAllScenarios(
     }
 
     setIsRunning(true);
+    setLangButtonsDisabled(true);
     const seed = getCommonSeed();
     const paths = getCommonPaths();
     const percentiles = [10, 30, 50, 70, 90];
@@ -90,6 +92,7 @@ export async function runAllScenarios(
         // Do not call onProgress after the loop ends (prevents double execution)
     } finally {
         setIsRunning(false);
+        setLangButtonsDisabled(false);
         onAllComplete();
     }
 }
