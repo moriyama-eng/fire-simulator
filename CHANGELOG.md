@@ -5,6 +5,21 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.2] - 2026-12-15
+
+### Fixed
+- **Running-Time Language Switch Split-Brain Guard & Button Locking**: Added synchronous cross-tab running-state detection (`isAnySimulationRunning()` in `src/app/init.ts`, importing `src/comparison-state.ts` and `src/analysis-state.ts` statically to eliminate dynamic-import race windows) and blocked `setLanguage()` inside `setupLangSwitcher()` (with defense-in-depth in the `languageChanged` listener) whenever main, Analysis, or Comparison simulations are running. Added `setLangButtonsDisabled()` in `src/app/ui-helpers.ts` (with Node-safe `typeof document === 'undefined'` guard) and disabled `.lang-btn` across `runMain()` (`src/app/actions.ts`), `executeAnalysis()` (`src/analysis-ui.ts`, moving `#runAnalysisBtn` early-return before state mutation and guarding `AS.setRunning(false)` so `errorMessage` is preserved), and `runAllScenarios()` (`src/comparison-runner.ts`), styled via `.lang-btn:disabled` and `.lang-btn:hover:not(:disabled)` in `css/style.css`.
+- **Hybrid Input Decimal Precision Retention, URL Reproducibility & Stepper Bound Symmetry**: Fixed `getPrecision()` in `src/app/ui-helpers.ts` to take `Math.max(stepDecimals, valueDecimals)` capped at `10`, normalizing IEEE-754 trailing noise and scientific notation via `countDecimals()` while preserving explicit `.0` step literals (`step="1.0"` / `step="5.0"`). Prevents truncation of second-decimal EN values (e.g., `2.55`, `1.75`, `1.25`) on `blur`, URL restoration (`applyParsedParams()`), and stepper operations, eliminates zero-padding on out-of-range clamps (e.g., `-0.123` -> `0.0`), and unifies stepper `updateValue()` `min`/`max` parsing with `parseAttrBound()` + `Number.isFinite()`.
+- **Action Button Feedback Timer State & Language Protection**: Replaced unconditional 2-second button resets in `saveImage()` and `copySimUrl()` (`src/app/actions.ts`) with `WeakMap`-backed state tracking (`captureActionButtonState()`, `restoreActionButton()`, `scheduleActionButtonRestore()`). Preserves `originalHtml` across overlapping re-clicks, re-applies `[data-i18n]` labels in the active language, and restores `disabled` and `title` (`tooltipDirty` / `tooltipDisabled`) accurately against live `getLastSimResult()`, `getIsRunning()`, and `getIsResultDirty()` state across both success timers and error/fallback paths.
+
+### Changed
+- **Dependency Update (`@xmldom/xmldom` `0.9.8` -> `0.9.12`)**: Updated pinned `@xmldom/xmldom` in `package.json` and `package-lock.json` from deprecated `0.9.8` to latest stable `0.9.12` (zero `deprecated` flag, zero `npm audit` vulnerabilities, full SVG sanitizer compatibility).
+
+### Added
+- **Expanded Regression Test Suite (523 Tests)**: Added 8 unit and integration regression tests across `tests/integration/init-dirty.test.ts`, `tests/unit/ui-helpers-currency.test.ts`, `tests/integration/query-params.test.ts`, `tests/unit/save-image.test.ts`, and `tests/unit/svg-sanitizer.test.ts` (51 files / 523 cases, 99.35% statements / 99.87% lines), and synced `docs/internal/testing-guide.md`.
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.1 against historical golden fixtures.**
+
 ## [v3.2.1] - 2026-12-15
 
 ### Fixed

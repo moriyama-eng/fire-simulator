@@ -35,6 +35,17 @@ function formatIntegerWithCommas(formatted: string): string {
 }
 
 /**
+ * Enables or disables all language switcher buttons.
+ * Safe in non-DOM (Node) environments.
+ */
+export function setLangButtonsDisabled(disabled: boolean): void {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach(btn => {
+        btn.disabled = disabled;
+    });
+}
+
+/**
  * Triggers the standard 0.5-second rose clamp ring feedback on a stepper input.
  * Uses a WeakMap to clear prior timers so rapid consecutive calls never prematurely dismiss the ring.
  */
@@ -427,22 +438,34 @@ export function initTooltips(): void {
 export function setupHybridInputs(): void {
     const buttons = document.querySelectorAll('.stepper-btn');
 
-    // Determine the number of decimal places to display based on the attributes of each input field
-    function getPrecision(input: HTMLInputElement): number {
+    const MAX_PRECISION = 10;
+
+    // Normalize IEEE-754 floating-point noise and scientific notation before counting decimal places
+    function countDecimals(val: number): number {
+        if (!Number.isFinite(val) || Number.isInteger(val) || Math.abs(val) >= 1e21) {
+            return 0;
+        }
+        const normalized = val.toFixed(MAX_PRECISION).replace(/\.?0+$/, '');
+        const dotIdx = normalized.indexOf('.');
+        return dotIdx === -1 ? 0 : normalized.length - dotIdx - 1;
+    }
+
+    // Determine the number of decimal places to display based on the step attribute and target value
+    function getPrecision(input: HTMLInputElement, targetVal: number): number {
         if (input.dataset.integerOnly === 'true') {
             return 0;
         }
-        const stepAttr = input.getAttribute('step') || "1";
-        // Use the real-time display value (remove commas)
-        const currentValue = (input.value || "0").replace(/,/g, '');
-
-        if (stepAttr.includes('.')) {
-            return stepAttr.split('.')[1].length;
+        const stepAttr = (input.getAttribute('step') || '1').trim();
+        const stepNum = Number(stepAttr);
+        let stepDecimals = 0;
+        if (Number.isFinite(stepNum)) {
+            const literalMatch = /^[+-]?\d+\.(\d+)$/.exec(stepAttr);
+            stepDecimals = literalMatch
+                ? Math.min(MAX_PRECISION, literalMatch[1].length)
+                : countDecimals(stepNum);
         }
-        if (currentValue.includes('.')) {
-            return currentValue.split('.')[1].length;
-        }
-        return 0;
+        const valueDecimals = countDecimals(targetVal);
+        return Math.min(MAX_PRECISION, Math.max(stepDecimals, valueDecimals));
     }
 
     buttons.forEach(btn => {
@@ -470,8 +493,8 @@ export function setupHybridInputs(): void {
 
             let val = Number(input.value.replace(/,/g, ''));
             const step = Number(input.getAttribute('step')) || 1;
-            const min = Number(input.getAttribute('min'));
-            const max = Number(input.getAttribute('max'));
+            const min = parseAttrBound(input, 'min');
+            const max = parseAttrBound(input, 'max');
             const isIncrement = btn.classList.contains('increment');
 
             if (isIncrement) {
@@ -486,15 +509,15 @@ export function setupHybridInputs(): void {
 
             // Clamp with min, max
             let clamped = false;
-            if (val < min) { val = min; clamped = true; }
-            if (val > max) { val = max; clamped = true; }
+            if (Number.isFinite(min) && val < min) { val = min; clamped = true; }
+            if (Number.isFinite(max) && val > max) { val = max; clamped = true; }
 
             if (clamped) {
                 flashClampRing(input);
             }
 
-            // Prevent floating point rounding errors while maintaining the number of decimal places based on HTML attributes
-            const precision = getPrecision(input);
+            // Prevent floating point rounding errors while preserving precision of both step and value
+            const precision = getPrecision(input, val);
             const formatted = val.toFixed(precision);
 
             if (input.classList.contains('formatted-number')) {
@@ -575,7 +598,7 @@ export function setupHybridInputs(): void {
                 flashClampRing(input);
             }
 
-            const precision = getPrecision(input);
+            const precision = getPrecision(input, val);
             const formatted = val.toFixed(precision);
 
             if (input.classList.contains('formatted-number')) {

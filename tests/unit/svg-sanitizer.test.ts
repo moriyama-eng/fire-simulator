@@ -84,4 +84,9 @@ describe('sanitizeSvgContent', () => {
     expect(sanitized).toContain('xmlns:xlink="http://www.w3.org/1999/xlink"');
     expect(sanitized).not.toContain('http://evil.com/ns');
   });
+
+  it('rejects malformed XML and non-svg root elements cleanly', () => {
+    expect(() => sanitizeSvgContent('<svg xmlns="http://www.w3.org/2000/svg"><rect></svg>')).toThrow(/Opening and ending tag mismatch|XML parse error/i);
+    expect(() => sanitizeSvgContent('<html><body>not svg</body></html>')).toThrow(/XML parse error/i);
+  });
 });

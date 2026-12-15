@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { applyParsedParams, applyQueryParams, parseQueryParams, buildSimulationUrl } from '../../src/core/url.js';
 import { getParamsFromInputs } from '../../src/core/params.js';
+import { convertCurrencyInputs, setupHybridInputs } from '../../src/app/ui-helpers.js';
 import { setLanguage } from '../../src/i18n.js';
 
 const dom = readFileSync('tests/fixtures/dom-snippet.html', 'utf-8');
@@ -286,5 +287,124 @@ describe('query-params lang/auto parse and html lang sync', () => {
         const parsed = parseQueryParams(url.search);
         expect(parsed.auto).toBe('0');
         expect(parsed.lang).toBe('ja');
+    });
+
+    it('preserves 2nd-decimal EN currency & risk asset values across JA -> EN -> URL -> applyParsedParams (with blur) -> getParamsFromInputs', () => {
+        setLanguage('ja');
+        document.body.innerHTML = `
+            ${dom}
+            <input type="checkbox" id="expenseChangeToggle" checked />
+            <input type="number" id="expenseChangeYearNum" min="2" max="60" step="1" value="16" data-integer-only="true" class="stepper-input" />
+            <input type="number" id="postChangeMonthlyExpenseNum" min="0" max="500" step="5" value="17.5" class="stepper-input" />
+        `;
+        const risk = document.getElementById('initialRiskAssetNum') as HTMLInputElement;
+        const cash = document.getElementById('initialCashBufferNum') as HTMLInputElement;
+        const exp = document.getElementById('monthlyExpenseNum') as HTMLInputElement;
+        const postExp = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement;
+
+        risk.classList.add('stepper-input');
+        risk.setAttribute('step', '0.1');
+        risk.setAttribute('min', '0');
+        risk.setAttribute('max', '100');
+        risk.value = '1.25';
+
+        cash.classList.add('stepper-input', 'formatted-number');
+        cash.setAttribute('step', '500');
+        cash.setAttribute('min', '0');
+        cash.setAttribute('max', '10000');
+        cash.value = '1000';
+
+        exp.classList.add('stepper-input');
+        exp.setAttribute('step', '5');
+        exp.setAttribute('min', '0');
+        exp.setAttribute('max', '500');
+        exp.value = '25.5';
+
+        setupHybridInputs();
+
+        // Convert JA -> EN: 25.5 -> 2.55, 17.5 -> 1.75 (step becomes 0.5)
+        convertCurrencyInputs('en');
+        setLanguage('en');
+        expect(exp.value).toBe('2.55');
+        expect(postExp.value).toBe('1.75');
+
+        const enParamsBeforeUrl = getParamsFromInputs({
+            initialRiskAssetNum: risk.value,
+            initialCashBufferNum: cash.value,
+            monthlyExpenseNum: exp.value,
+            expenseChangeToggle: true,
+            expenseChangeYearNum: '16',
+            postChangeMonthlyExpenseNum: postExp.value,
+            expectedReturnNum: '10.0',
+            volatilityNum: '18.0',
+            inflationRateNum: '2.0',
+            simYearsNum: '30',
+            simPathsNum: '10000',
+            cashBufferToggle: true,
+            drawdownTriggerNum: '-20.0',
+            drawdownReplenishNum: '-5.0',
+            replenishPaceNum: '5.0',
+            guardrailToggle: false,
+            guardrailTriggerNum: '-20.0',
+            guardrailReleaseNum: '-15.0',
+            guardrailReductionNum: '-20.0',
+            inflationModelToggle: false,
+            infVolNum: '2.0',
+            infArNum: '0.5',
+            returnModelSelect: 'log-t',
+            simDfToggle: true,
+            simDfNum: '4.0',
+            seedToggle: false,
+            seedNum: '123456',
+            targetAssetRatioNum: '100',
+        });
+
+        const url = buildSimulationUrl(enParamsBeforeUrl, { autoRun: true, baseUrl: 'https://example.com/', lang: 'en' });
+        const parsed = parseQueryParams(url.search);
+        expect(parsed.expense).toBe('2.55');
+        expect(parsed.expChgVal).toBe('1.75');
+        expect(parsed.asset).toBe('1.25');
+
+        // Re-apply parsed params (triggers blur handlers via setupHybridInputs)
+        applyParsedParams(parsed);
+        expect(exp.value).toBe('2.55');
+        expect(postExp.value).toBe('1.75');
+        expect(risk.value).toBe('1.25');
+
+        const reloaded = getParamsFromInputs({
+            initialRiskAssetNum: risk.value,
+            initialCashBufferNum: cash.value,
+            monthlyExpenseNum: exp.value,
+            expenseChangeToggle: true,
+            expenseChangeYearNum: '16',
+            postChangeMonthlyExpenseNum: postExp.value,
+            expectedReturnNum: '10.0',
+            volatilityNum: '18.0',
+            inflationRateNum: '2.0',
+            simYearsNum: '30',
+            simPathsNum: '10000',
+            cashBufferToggle: true,
+            drawdownTriggerNum: '-20.0',
+            drawdownReplenishNum: '-5.0',
+            replenishPaceNum: '5.0',
+            guardrailToggle: false,
+            guardrailTriggerNum: '-20.0',
+            guardrailReleaseNum: '-15.0',
+            guardrailReductionNum: '-20.0',
+            inflationModelToggle: false,
+            infVolNum: '2.0',
+            infArNum: '0.5',
+            returnModelSelect: 'log-t',
+            simDfToggle: true,
+            simDfNum: '4.0',
+            seedToggle: false,
+            seedNum: '123456',
+            targetAssetRatioNum: '100',
+        });
+
+        expect(reloaded.monthlyExpense).toBe(255_000);
+        expect(reloaded.postChangeMonthlyExpense).toBe(175_000);
+        expect(reloaded.initialRiskAsset).toBe(125_000_000);
+        setLanguage('ja');
     });
 });

@@ -5,6 +5,21 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.2] - 2026-12-15
+
+### 修正
+- **シミュレーション実行中の言語切替によるスプリットブレイン防止とボタン無効化**: `src/app/init.ts` にて `src/comparison-state.ts`・`src/analysis-state.ts` を静的 import して同期的な実行中判定 `isAnySimulationRunning()` を導入し、メイン・分析・比較のいずれかが実行中の場合は `setupLangSwitcher()` 冒頭で `setLanguage()` 呼び出し自体をブロック（`languageChanged` リスナー側にも多層防御ガードを維持し、動的 import の競合を解消）しました。あわせて `src/app/ui-helpers.ts` に Node 環境安全な `setLangButtonsDisabled()` を追加し、`runMain()`（`src/app/actions.ts`）・`executeAnalysis()`（`src/analysis-ui.ts`、`#runAnalysisBtn` 不在時の早期 return 順序是正および `errorMessage` を消去しない `AS.setRunning(false)` ガード付き）・`runAllScenarios()`（`src/comparison-runner.ts`）の実行中 `.lang-btn` を `disabled` 化、`css/style.css` に `.lang-btn:disabled` および `.lang-btn:hover:not(:disabled)` を追加しました。
+- **ハイブリッド入力の小数第 2 位以降保持・URL 再現性およびステッパー境界対称性の修正**: `src/app/ui-helpers.ts` の `getPrecision()` を `Math.max(stepDecimals, valueDecimals)`（上限 `10`）へ改訂し、`countDecimals()` による IEEE-754 浮動小数点ノイズ・指数表記の正規化と `step="1.0"` / `step="5.0"` の明示 `.0` 保持を両立しました。EN モードの小数第 2 位入力（例: `2.55`, `1.75`, `1.25`）が `blur`・URL 復元（`applyParsedParams()`）・ステッパー操作で切り捨てられる不具合および範囲外クランプ時の不要なゼロ埋め（例: `-0.123` → `0.0`）を解消し、ステッパー `updateValue()` の `min`/`max` パースも `parseAttrBound()` ＋ `Number.isFinite()` に統一しました。
+- **`saveImage()` / `copySimUrl()` の 2 秒タイマーによる dirty 状態・言語上書き防止**: `src/app/actions.ts` に `WeakMap` ベースの状態管理ヘルパー（`captureActionButtonState()`, `restoreActionButton()`, `scheduleActionButtonRestore()`）を導入し、成功後 2 秒タイマー・エラー `catch` 経路・`execCommand` フォールバック経路のすべてで初回 `originalHtml` の保護、`[data-i18n]` への現在言語再適用、および `getLastSimResult()` / `getIsRunning()` / `getIsResultDirty()` に応じた `disabled` / `title` 復元を行うよう修正しました。
+
+### 変更
+- **開発依存パッケージ更新（`@xmldom/xmldom` `0.9.8` → `0.9.12`）**: `package.json` および `package-lock.json` の `@xmldom/xmldom` を非推奨の `0.9.8` から最新安定版 `0.9.12` へ更新しました（`deprecated` 解消、`npm audit` 脆弱性 0 件、SVG サニタイザ完全互換確認済み）。
+
+### 追加
+- **回帰テストスイート拡充（523 テスト）**: `tests/integration/init-dirty.test.ts`・`tests/unit/ui-helpers-currency.test.ts`・`tests/integration/query-params.test.ts`・`tests/unit/save-image.test.ts`・`tests/unit/svg-sanitizer.test.ts` に計 8 件の回帰テストを追加し（全 51 ファイル / 523 ケース、カバレッジ Stmts 99.35% / Lines 99.87%）、`docs/internal/testing-guide.md` を同期しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.1 とビット単位で完全に一致します。**
+
 ## [v3.2.1] - 2026-12-15
 
 ### 修正

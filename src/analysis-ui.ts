@@ -3,6 +3,7 @@
 
 import * as AS from './analysis-state.js';
 import { t, formatCurrency, formatMonthlyWithdrawal, formatYears, formatNumber, getLanguage } from './i18n.js';
+import { setLangButtonsDisabled } from './app/ui-helpers.js';
 import type { FactorDefinition } from './types/params.js';
 import type { BaseMetrics } from './analysis-state.js';
 
@@ -568,13 +569,14 @@ export function _resetDelegationForTest(): void {
 
 async function executeAnalysis(): Promise<void> {
     if (AS.getState().isRunning) return;
-    AS.setRunning(true);
     const btn = document.getElementById('runAnalysisBtn') as HTMLButtonElement | null;
     if (!btn) return;
-    btn.disabled = true;
-    btn.textContent = t('analysis.running', ['0']);
+    AS.setRunning(true);
+    setLangButtonsDisabled(true);
 
     try {
+        btn.disabled = true;
+        btn.textContent = t('analysis.running', ['0']);
         const { runAnalysis } = await import('./analysis-runner.js');
         const result = await runAnalysis(progress => {
             const pct = Math.round((progress.done / progress.total) * 100);
@@ -587,6 +589,10 @@ async function executeAnalysis(): Promise<void> {
         const msg = errMessage.startsWith('error.') ? t(errMessage) : errMessage;
         AS.setErrorMessage(msg);
     } finally {
+        if (AS.getState().isRunning) {
+            AS.setRunning(false);
+        }
+        setLangButtonsDisabled(false);
         btn.disabled = AS.getSelectedFactors().length === 0;
         btn.textContent = t('analysis.run');
         btn.style.background = '';

@@ -2,7 +2,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { runSimulation } from '../../src/simulation-engine.js';
-import { setLastSimResult } from '../../src/app/state.js';
+import { setLastSimResult, setIsRunning } from '../../src/app/state.js';
+import { runMain } from '../../src/app/actions.js';
+import { getLanguage, setLanguage } from '../../src/i18n.js';
+import * as AS from '../../src/analysis-state.js';
+import * as CS from '../../src/comparison-state.js';
 import { markResultClean } from '../../src/core/state.js';
 import type { AggregatedMetrics } from '../../src/types/simulation.js';
 
@@ -164,5 +168,93 @@ describe('init dirty wiring', () => {
             expect(expense.value).toBe('30');
             expect(postExp.value).toBe('20');
         });
+    });
+
+    it('blocks language switching while main, analysis, or comparison simulation is running and recovers cleanly afterwards', async () => {
+        const jaBtn = document.querySelector<HTMLButtonElement>('.lang-btn[data-lang="ja"]')!;
+        const enBtn = document.querySelector<HTMLButtonElement>('.lang-btn[data-lang="en"]')!;
+        const cash = document.getElementById('initialCashBufferNum') as HTMLInputElement;
+        const expense = document.getElementById('monthlyExpenseNum') as HTMLInputElement;
+        const postExp = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement;
+
+        // Reset to clean JA baseline
+        setIsRunning(false);
+        AS.setRunning(false);
+        CS.setIsRunning(false);
+        setLanguage('ja');
+        cash.value = '1000';
+        cash.dataset.currencyLang = 'ja';
+        expense.value = '30';
+        expense.dataset.currencyLang = 'ja';
+        postExp.value = '20';
+        postExp.dataset.currencyLang = 'ja';
+
+        // 1. Main simulation running -> click EN must be completely ignored (no split-brain)
+        setIsRunning(true);
+        enBtn.click();
+        expect(getLanguage()).toBe('ja');
+        expect(document.documentElement.lang).toBe('ja');
+        expect(localStorage.getItem('lang')).toBe('ja');
+        expect(cash.value.replace(/,/g, '')).toBe('1000');
+        expect(cash.dataset.currencyLang).toBe('ja');
+        expect(expense.value).toBe('30');
+        setIsRunning(false);
+
+        // 2. Analysis running -> click EN blocked
+        AS.setRunning(true);
+        enBtn.click();
+        expect(getLanguage()).toBe('ja');
+        expect(cash.dataset.currencyLang).toBe('ja');
+        AS.setRunning(false);
+
+        // 3. Comparison running -> click EN blocked
+        CS.setIsRunning(true);
+        enBtn.click();
+        expect(getLanguage()).toBe('ja');
+        expect(cash.dataset.currencyLang).toBe('ja');
+        CS.setIsRunning(false);
+
+        // 4. After all simulations finish, clicking EN switches cleanly and converts currency
+        enBtn.click();
+        expect(getLanguage()).toBe('en');
+        expect(document.documentElement.lang).toBe('en');
+        expect(cash.value.replace(/,/g, '')).toBe('100');
+        expect(cash.dataset.currencyLang).toBe('en');
+        expect(expense.value).toBe('3');
+        expect(postExp.value).toBe('2');
+
+        // 5. Restore JA cleanly
+        jaBtn.click();
+        expect(getLanguage()).toBe('ja');
+        expect(cash.value.replace(/,/g, '')).toBe('1000');
+    });
+
+    it('disables .lang-btn while runMain is executing and re-enables in finally', async () => {
+        const langBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.lang-btn'));
+        let resolveSim!: (val: unknown) => void;
+        runSimulationMock.mockImplementationOnce(() => new Promise(r => { resolveSim = r; }));
+
+        const origRaf = window.requestAnimationFrame;
+        window.requestAnimationFrame = (cb: FrameRequestCallback) => {
+            cb(0);
+            return 0;
+        };
+        try {
+            const runPromise = runMain();
+            expect(langBtns.every(b => b.disabled)).toBe(true);
+            await Promise.resolve();
+            resolveSim({
+                successRate: 90,
+                finalMedian: 100_000_000,
+                targetAssetMaintainRate: 80,
+                modelType: 'log-normal',
+                usedDf: 4,
+                usedSeed: 1,
+            });
+            await runPromise;
+            expect(langBtns.every(b => !b.disabled)).toBe(true);
+        } finally {
+            window.requestAnimationFrame = origRaf;
+        }
     });
 });

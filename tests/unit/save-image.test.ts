@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { saveImage } from '../../src/app/actions.js';
+import { saveImage, copySimUrl } from '../../src/app/actions.js';
 import { setLastSimResult, setIsRunning, setIsResultDirty, setAssetChart } from '../../src/app/state.js';
-import { setLanguage } from '../../src/i18n.js';
+import { t, setLanguage } from '../../src/i18n.js';
 import type { AggregatedMetrics } from '../../src/types/simulation.js';
 
 function setupCaptureDom(): void {
@@ -148,5 +148,88 @@ describe('saveImage()', () => {
         expect(capExpense.classList.contains('text-[26px]')).toBe(true);
         expect(capExpense.classList.contains('text-[22px]')).toBe(false);
         expect(capExpense.textContent).toBe('25.5万円');
+    });
+
+    it('preserves dirty disabled state and updates button label to new language when saveImage 2s timer fires', async () => {
+        const btn = document.getElementById('saveImageBtn') as HTMLButtonElement;
+        btn.innerHTML = `<svg></svg><span data-i18n="button.saveImage">${t('button.saveImage')}</span>`;
+
+        const p = saveImage();
+        // Flush internal capture delays (300ms) without advancing the 2000ms restore timer
+        await vi.advanceTimersByTimeAsync(400);
+        await p;
+
+        // Within 2s: mark dirty AND switch language from ja -> en
+        setIsResultDirty(true);
+        setLanguage('en');
+
+        await vi.advanceTimersByTimeAsync(2000);
+
+        expect(btn.disabled).toBe(true);
+        expect(btn.title).toBe(t('button.tooltipDirty'));
+        expect(btn.querySelector('[data-i18n="button.saveImage"]')?.textContent).toBe(t('button.saveImage'));
+    });
+
+    it('restores state-aware disabled/title and current language on saveImage error catch path', async () => {
+        const btn = document.getElementById('saveImageBtn') as HTMLButtonElement;
+        btn.innerHTML = `<svg></svg><span data-i18n="button.saveImage">${t('button.saveImage')}</span>`;
+        const consoleErrSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        html2canvasMock.mockImplementationOnce(async () => {
+            setIsResultDirty(true);
+            setLanguage('en');
+            throw new Error('canvas failed');
+        });
+
+        const p = saveImage();
+        await vi.advanceTimersByTimeAsync(400);
+        await p;
+
+        expect(btn.disabled).toBe(true);
+        expect(btn.title).toBe(t('button.tooltipDirty'));
+        expect(btn.querySelector('[data-i18n="button.saveImage"]')?.textContent).toBe(t('button.saveImage'));
+        consoleErrSpy.mockRestore();
+    });
+
+    it('preserves originalHtml across re-click within 2s and protects copySimUrl clipboard & fallback paths against dirty/lang overwrite', async () => {
+        const copyBtn = document.createElement('button');
+        copyBtn.id = 'copySimUrlBtn';
+        copyBtn.innerHTML = `<svg></svg><span data-i18n="button.copyUrl">${t('button.copyUrl')}</span>`;
+        document.body.appendChild(copyBtn);
+
+        const writeTextMock = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: writeTextMock },
+            configurable: true,
+        });
+
+        // 1. Clipboard success path: re-enable (simulating markResultClean) & re-click within 2s, then dirty + EN switch
+        await copySimUrl();
+        expect(copyBtn.disabled).toBe(true);
+        copyBtn.disabled = false; // Simulate runMain() -> markResultClean() before 2s timer expires
+        await copySimUrl();
+        setIsResultDirty(true);
+        setLanguage('en');
+
+        await vi.advanceTimersByTimeAsync(2100);
+        expect(copyBtn.disabled).toBe(true);
+        expect(copyBtn.title).toBe(t('button.tooltipDirty'));
+        expect(copyBtn.querySelector('[data-i18n="button.copyUrl"]')?.textContent).toBe(t('button.copyUrl'));
+
+        // 2. Fallback execCommand path: clean -> click -> dirty + JA switch -> timer restores JA & stays disabled
+        setIsResultDirty(false);
+        copyBtn.disabled = false;
+        writeTextMock.mockRejectedValueOnce(new Error('clipboard denied'));
+        const execCmdMock = vi.fn(() => true);
+        (document as unknown as { execCommand?: (cmd: string) => boolean }).execCommand = execCmdMock;
+
+        await copySimUrl();
+        expect(execCmdMock).toHaveBeenCalledWith('copy');
+        setIsResultDirty(true);
+        setLanguage('ja');
+
+        await vi.advanceTimersByTimeAsync(2100);
+        expect(copyBtn.disabled).toBe(true);
+        expect(copyBtn.title).toBe(t('button.tooltipDirty'));
+        expect(copyBtn.querySelector('[data-i18n="button.copyUrl"]')?.textContent).toBe(t('button.copyUrl'));
     });
 });

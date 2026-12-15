@@ -245,4 +245,87 @@ describe('convertCurrencyInputs', () => {
         cbInput.dispatchEvent(new Event('blur'));
         expect(cbInput.value).toBe('100');
     });
+
+    it('preserves 2+ decimal places on blur and stepper operations, keeps .0 for step=1.0/5.0, suppresses float noise, and avoids zero-padding on clamp', () => {
+        setLanguage('en');
+        document.body.innerHTML = `
+            <div class="stepper-value-container">
+                <button type="button" class="stepper-btn decrement" data-target="monthlyExpenseNum">-</button>
+                <input type="number" id="monthlyExpenseNum" min="0" max="50" step="0.5" value="2.55" class="stepper-input" />
+                <button type="button" class="stepper-btn increment" data-target="monthlyExpenseNum">+</button>
+            </div>
+            <div class="stepper-value-container">
+                <input type="number" id="postChangeMonthlyExpenseNum" min="0" max="50" step="0.5" value="1.75" class="stepper-input" />
+            </div>
+            <div class="stepper-value-container">
+                <button type="button" class="stepper-btn increment" data-target="initialRiskAssetNum">+</button>
+                <input type="number" id="initialRiskAssetNum" min="0" max="100" step="0.1" value="1.25" class="stepper-input" />
+            </div>
+            <div class="stepper-value-container">
+                <button type="button" class="stepper-btn increment" data-target="expectedReturnNum">+</button>
+                <input type="number" id="expectedReturnNum" min="-20" max="30" step="1.0" value="10" class="stepper-input" />
+            </div>
+            <div class="stepper-value-container">
+                <input type="number" id="drawdownTriggerNum" min="-90" max="0" step="5.0" value="-20" class="stepper-input" />
+            </div>
+            <div class="stepper-value-container">
+                <button type="button" class="stepper-btn increment" data-target="unboundedStepper">+</button>
+                <input type="number" id="unboundedStepper" step="any" value="10" class="stepper-input" />
+            </div>
+        `;
+
+        setupHybridInputs();
+
+        const exp = document.getElementById('monthlyExpenseNum') as HTMLInputElement;
+        const postExp = document.getElementById('postChangeMonthlyExpenseNum') as HTMLInputElement;
+        const risk = document.getElementById('initialRiskAssetNum') as HTMLInputElement;
+        const ret = document.getElementById('expectedReturnNum') as HTMLInputElement;
+        const dd = document.getElementById('drawdownTriggerNum') as HTMLInputElement;
+        const unbounded = document.getElementById('unboundedStepper') as HTMLInputElement;
+
+        // 1. Blur preserves 2nd decimal place on step="0.5" and step="0.1"
+        exp.dispatchEvent(new Event('blur'));
+        postExp.dispatchEvent(new Event('blur'));
+        risk.dispatchEvent(new Event('blur'));
+        expect(exp.value).toBe('2.55');
+        expect(postExp.value).toBe('1.75');
+        expect(risk.value).toBe('1.25');
+
+        // 2. step="1.0" and step="5.0" retain .0 display on blur and stepper
+        ret.dispatchEvent(new Event('blur'));
+        dd.dispatchEvent(new Event('blur'));
+        expect(ret.value).toBe('10.0');
+        expect(dd.value).toBe('-20.0');
+        const retInc = document.querySelector<HTMLButtonElement>('[data-target="expectedReturnNum"].increment')!;
+        retInc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(ret.value).toBe('11.0');
+
+        // 3. Stepper +/- preserves 2nd decimal place (2.25 -> 2.75 -> 2.25)
+        exp.value = '2.25';
+        const expInc = document.querySelector<HTMLButtonElement>('[data-target="monthlyExpenseNum"].increment')!;
+        const expDec = document.querySelector<HTMLButtonElement>('[data-target="monthlyExpenseNum"].decrement')!;
+        expInc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(exp.value).toBe('2.75');
+        expDec.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(exp.value).toBe('2.25');
+
+        // 4. IEEE-754 floating-point noise suppressed (0.2 + 0.1 -> "0.3", 0.14 + 0.1 -> "0.24")
+        const riskInc = document.querySelector<HTMLButtonElement>('[data-target="initialRiskAssetNum"].increment')!;
+        risk.value = '0.2';
+        riskInc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(risk.value).toBe('0.3');
+        risk.value = '0.14';
+        riskInc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(risk.value).toBe('0.24');
+
+        // 5. Out-of-range decimal (-0.123) clamped to min=0 does NOT zero-pad to "0.000"
+        exp.value = '-0.123';
+        exp.dispatchEvent(new Event('blur'));
+        expect(exp.value).toBe('0.0');
+
+        // 6. Stepper without min/max attributes is NOT erroneously clamped to 0
+        const unboundedInc = document.querySelector<HTMLButtonElement>('[data-target="unboundedStepper"].increment')!;
+        unboundedInc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(unbounded.value).toBe('11');
+    });
 });
