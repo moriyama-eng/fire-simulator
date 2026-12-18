@@ -177,5 +177,19 @@ describe('i18n module', () => {
       expect(footerUrl).toContain('v9.9.9-test');
       expect(footerUrl).not.toContain('{VERSION}');
     });
+
+    it('excludes removed unused i18n keys from both JA and EN dictionaries', () => {
+      const removedKeys = [
+        'analysis.scenarioCount',
+        'analysis.estTime',
+        'chart.tooltip.dead',
+        'chart.tooltip.ddWorse',
+        'chart.tooltip.uwLonger',
+      ];
+      for (const key of removedKeys) {
+        expect(TRANSLATIONS.ja).not.toHaveProperty(key);
+        expect(TRANSLATIONS.en).not.toHaveProperty(key);
+      }
+    });
   });
 });

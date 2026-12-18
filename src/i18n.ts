@@ -178,9 +178,6 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "chart.tooltip.year": "経過 {0}年",
     "chart.tooltip.yearMonth": "経過 {0}年{1}ヶ月",
     "chart.tooltip.uwPeriod": "{0}年{1}ヶ月",
-    "chart.tooltip.dead": "総資産が枯渇する確率: {0}%",
-    "chart.tooltip.ddWorse": "最大ドローダウンが {0}% より悪化する確率: {1}%",
-    "chart.tooltip.uwLonger": "最長停滞期間が {0} 以上続く確率: {1}%",
     "chart.tooltip.deadLabel": "総資産の枯渇",
     "chart.tooltip.ddWorseLabel": "最大ドローダウンが {0}% より悪化",
     "chart.tooltip.uwLongerLabel": "最長停滞期間が {0} 以上",
@@ -189,9 +186,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "analysis.editBase": "シミュレーションタブで条件を編集",
     "analysis.factorsTitle": "分析対象因子",
     "analysis.factorsHelp": "因子をクリックすると分析対象に追加されます。<br>各因子は基準値から段階的に値を変えた5水準でシミュレーションを実行します。",
-    "analysis.scenarioCount": "シナリオ総数: {0}",
     "analysis.scenarioCountPrefix": "シナリオ総数:",
-    "analysis.estTime": "目安: {0}秒",
     "analysis.estTimePrefix": "目安:",
     "analysis.run": "分析を実行",
     "analysis.running": "分析を実行中... {0}%",
@@ -511,9 +506,6 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "chart.tooltip.year": "Year {0}",
     "chart.tooltip.yearMonth": "Year {0}, Month {1}",
     "chart.tooltip.uwPeriod": "{0}y {1}m",
-    "chart.tooltip.dead": "Probability of depletion: {0}%",
-    "chart.tooltip.ddWorse": "Probability of drawdown worse than {0}%: {1}%",
-    "chart.tooltip.uwLonger": "Probability of underwater period longer than {0}: {1}%",
     "chart.tooltip.deadLabel": "Total assets depletion",
     "chart.tooltip.ddWorseLabel": "Drawdown worse than {0}%",
     "chart.tooltip.uwLongerLabel": "Underwater period longer than {0}",
@@ -522,9 +514,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "analysis.editBase": "Edit conditions in Simulation tab",
     "analysis.factorsTitle": "Analysis Factors",
     "analysis.factorsHelp": "Click a factor to add it to the analysis. Each factor is varied over 5 levels around its base value.",
-    "analysis.scenarioCount": "Total scenarios: {0}",
     "analysis.scenarioCountPrefix": "Total scenarios:",
-    "analysis.estTime": "Est: {0} min",
     "analysis.estTimePrefix": "Est:",
     "analysis.run": "Run Analysis",
     "analysis.running": "Running analysis... {0}%",
@@ -652,7 +642,7 @@ function getAppVersion(): string {
       }
     }
   } catch (_e) { /* In test environments, document may be special */ }
-  return '3.2.2'; // Fallback (sync with the actual latest version)
+  return '3.2.3'; // Fallback (sync with the actual latest version)
 }
 const APP_VERSION: string = getAppVersion();
 

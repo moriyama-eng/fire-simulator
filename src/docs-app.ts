@@ -332,6 +332,29 @@ export function setActiveNavLink(docPath: string): void {
   }
 }
 
+/**
+ * Resolves a URL hash (including digit-prefixed heading IDs and URI-encoded IDs)
+ * via document.getElementById and scrolls to the target element if found.
+ * Safe in non-DOM (Node) environments and resilient to malformed percent-encoding.
+ */
+export function scrollToHashTarget(hash: string): boolean {
+  if (typeof document === 'undefined' || !hash.startsWith('#') || hash.length <= 1) {
+    return false;
+  }
+  try {
+    const id = decodeURIComponent(hash.slice(1));
+    if (!id) return false;
+    const el = document.getElementById(id);
+    if (!el) return false;
+    if (typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function renderMath(container: HTMLElement): void {
   const win = typeof window !== 'undefined' ? (window as unknown as { renderMathInElement?: (el: HTMLElement, opts: unknown) => void }) : undefined;
   if (!win || typeof win.renderMathInElement !== 'function') return;
@@ -480,12 +503,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const hash = window.location.hash;
     if (hash) {
       setTimeout(() => {
-        try {
-          const el = document.querySelector(hash);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } catch {
-          // invalid selector: ignore
-        }
+        scrollToHashTarget(hash);
       }, 80);
     } else {
       window.scrollTo({ top: 0 });

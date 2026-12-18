@@ -3,6 +3,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   FACTORS,
+  FACTOR_BOUNDS,
+  clampFactorValue,
   getAvailableFactors,
   getState,
   setBaseContext,
@@ -204,6 +206,52 @@ describe('getGeneratedValues', () => {
     } finally {
       FACTORS.find = origFind;
     }
+  });
+
+  it('clamps generated OAT levels at factor boundaries (including duplicate boundary levels)', () => {
+    // drawdown_trigger_pct: [-100, 0], step 5.0
+    setBaseContext({}, makeBaseEffectiveParams({ cashBufferToggle: true, drawdownTrigger: -5.0 }));
+    expect(getGeneratedValues('drawdown_trigger_pct')).toEqual([-15.0, -10.0, -5.0, 0, 0]);
+
+    setBaseContext({}, makeBaseEffectiveParams({ cashBufferToggle: true, drawdownTrigger: -95.0 }));
+    expect(getGeneratedValues('drawdown_trigger_pct')).toEqual([-100, -100, -95.0, -90.0, -85.0]);
+
+    // volatility_pct: [0, +inf), step 1.0
+    setBaseContext({}, makeBaseEffectiveParams({ volatility: 1.0 }));
+    expect(getGeneratedValues('volatility_pct')).toEqual([0, 0, 1.0, 2.0, 3.0]);
+
+    // guardrail_reduction_pct: [-100, 0], step 5.0
+    setBaseContext({}, makeBaseEffectiveParams({ guardrailToggle: true, guardrailReduction: -5.0 }));
+    expect(getGeneratedValues('guardrail_reduction_pct')).toEqual([-15.0, -10.0, -5.0, 0, 0]);
+  });
+});
+
+describe('FACTOR_BOUNDS and clampFactorValue', () => {
+  it('defines bounds for all 10 factors without mutating FACTORS schema', () => {
+    for (const f of FACTORS) {
+      expect(FACTOR_BOUNDS).toHaveProperty(f.key);
+      expect(f).not.toHaveProperty('min');
+      expect(f).not.toHaveProperty('max');
+    }
+  });
+
+  it('clamps values within min/max bounds and passes through unknown keys unchanged', () => {
+    expect(clampFactorValue('initial_risk_asset_jpy', -0.5)).toBe(0);
+    expect(clampFactorValue('initial_cash_buffer_jpy', -500)).toBe(0);
+    expect(clampFactorValue('monthly_expense_jpy', -10)).toBe(0);
+    expect(clampFactorValue('expected_return_pct', -120)).toBe(-99.99);
+    expect(clampFactorValue('volatility_pct', -3)).toBe(0);
+    expect(clampFactorValue('inflation_rate_pct', -150)).toBe(-99.99);
+    expect(clampFactorValue('drawdown_trigger_pct', 10)).toBe(0);
+    expect(clampFactorValue('drawdown_trigger_pct', -110)).toBe(-100);
+    expect(clampFactorValue('replenish_pace_x_expense', -1)).toBe(0);
+    expect(clampFactorValue('guardrail_trigger_pct', 5)).toBe(0);
+    expect(clampFactorValue('guardrail_trigger_pct', -120)).toBe(-100);
+    expect(clampFactorValue('guardrail_reduction_pct', 5)).toBe(0);
+    expect(clampFactorValue('guardrail_reduction_pct', -120)).toBe(-100);
+    // Unknown factor key passes through unchanged (!bounds branch)
+    expect(clampFactorValue('unknown_factor_key', -999)).toBe(-999);
+    expect(clampFactorValue('unknown_factor_key', 999)).toBe(999);
   });
 });
 

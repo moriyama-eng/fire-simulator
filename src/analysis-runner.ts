@@ -2,7 +2,14 @@
 // Analysis tab scenario generation and execution
 
 import * as AS from './analysis-state.js';
-import { clampExpenseChangeYear } from './core/params.js';
+import {
+    clampExpenseChangeYear,
+    clampMinDf,
+    clampNonNegative,
+    clampNonPositive,
+    clampRange,
+    resolveGuardrailRelease,
+} from './core/params.js';
 import { runSimulation } from './simulation-engine.js';
 import type { SimulationParams } from './types/params.js';
 import type { AggregatedMetrics } from './types/simulation.js';
@@ -16,35 +23,41 @@ export type { AnalysisResult, BaseMetrics, ScenarioPoint };
  * This is the inverse conversion relationship to convertToEffectiveParams in app/actions.ts.
  */
 export function convertToLegacyParams(ep: BaseEffectiveParams): SimulationParams {
+    const guardrailToggle = ep.guardrailToggle ?? false;
+    const guardrailTrigger = clampNonPositive(ep.guardrailTrigger ?? 0);
     return {
-        initialRiskAsset: Math.max(0, ep.initialRiskAsset),
-        initialCashBuffer: ep.cashBufferToggle ? Math.max(0, ep.initialCashBuffer ?? 0) : 0,
-        monthlyExpense: Math.max(0, ep.monthlyExpense),
+        initialRiskAsset: clampNonNegative(ep.initialRiskAsset),
+        initialCashBuffer: ep.cashBufferToggle ? clampNonNegative(ep.initialCashBuffer ?? 0) : 0,
+        monthlyExpense: clampNonNegative(ep.monthlyExpense),
         expenseChangeToggle: ep.expenseChangeToggle ?? false,
         expenseChangeYear: clampExpenseChangeYear(ep.expenseChangeYear, ep.simYears),
-        postChangeMonthlyExpense: Math.max(0, ep.postChangeMonthlyExpense ?? 200_000),
-        expectedReturn: ep.expectedReturn,
-        volatility: ep.volatility,
-        inflationRate: ep.inflationRate,
+        postChangeMonthlyExpense: clampNonNegative(ep.postChangeMonthlyExpense ?? 200_000),
+        expectedReturn: Math.max(-99.99, ep.expectedReturn),
+        volatility: clampNonNegative(ep.volatility),
+        inflationRate: Math.max(-99.99, ep.inflationRate),
         simYears: ep.simYears,
         simPaths: Math.max(5000, Math.min(50000, ep.simPaths)),
         cashBufferToggle: ep.cashBufferToggle ?? false,
-        drawdownTrigger: ep.drawdownTrigger ?? 0,
-        drawdownReplenish: ep.drawdownReplenish ?? 0,
-        replenishPace: ep.replenishPace ?? 0,
-        guardrailToggle: ep.guardrailToggle ?? false,
-        guardrailTrigger: ep.guardrailTrigger ?? 0,
-        guardrailReduction: ep.guardrailReduction ?? 0,
-        guardrailRelease: ep.guardrailRelease ?? 0,
+        drawdownTrigger: clampNonPositive(ep.drawdownTrigger ?? 0),
+        drawdownReplenish: clampNonPositive(ep.drawdownReplenish ?? 0),
+        replenishPace: clampNonNegative(ep.replenishPace ?? 0),
+        guardrailToggle,
+        guardrailTrigger,
+        guardrailReduction: clampRange(ep.guardrailReduction ?? 0, -100, 0),
+        guardrailRelease: resolveGuardrailRelease(
+            guardrailToggle,
+            guardrailTrigger,
+            clampNonPositive(ep.guardrailRelease ?? 0)
+        ),
         useArInflation: ep.useArInflation ?? false,
-        infVol: ep.infVol ?? 2.0,
-        infAr: ep.infAr ?? 0.5,
+        infVol: clampNonNegative(ep.infVol ?? 2.0),
+        infAr: clampRange(ep.infAr ?? 0.5, 0, 1.0),
         useTDistribution: ep.modelType === 'log-t',
         simDfManual: ep.simDfManual ?? false,
-        simDfNum: ep.simDfNum ?? 4.0,
+        simDfNum: clampMinDf(ep.simDfNum ?? 4.0),
         useFixedSeed: true,
         seedNum: ep.seed,
-        targetAssetRatio: ep.targetAssetRatio,
+        targetAssetRatio: clampRange(ep.targetAssetRatio, 0, 500),
     };
 }
 
@@ -78,8 +91,9 @@ export async function runAnalysis(onProgress?: (progress: AnalysisProgress) => v
         for (const level of [-2, -1, 0, 1, 2]) {
             if (level === 0) continue; // Skip the baseline level (level=0) as it has already been executed
             const modifiedEp: BaseEffectiveParams = { ...baseEp };
-            // Pass the value in UI units. applyFactorChange internally multiplies by scale to convert to the raw value.
-            applyFactorChange(modifiedEp, factor, baseValue + factor.step * level);
+            // Pass the clamped value in UI units. applyFactorChange internally multiplies by scale to convert to the raw value.
+            const clampedUiValue = AS.clampFactorValue(factor.key, baseValue + factor.step * level);
+            applyFactorChange(modifiedEp, factor, clampedUiValue);
             const leg = convertToLegacyParams(modifiedEp);
             const res = await runSimulation(leg, pcts, null);
             // Calculate the display value after change (divide by scale to convert back to UI units)

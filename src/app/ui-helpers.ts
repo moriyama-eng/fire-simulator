@@ -34,6 +34,8 @@ function formatIntegerWithCommas(formatted: string): string {
     return parts.join('.');
 }
 
+let langSwitchLockCount = 0;
+
 /**
  * Enables or disables all language switcher buttons.
  * Safe in non-DOM (Node) environments.
@@ -43,6 +45,33 @@ export function setLangButtonsDisabled(disabled: boolean): void {
     document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach(btn => {
         btn.disabled = disabled;
     });
+}
+
+/**
+ * Acquires a reference-counted lock that disables all language switcher buttons
+ * until every concurrent holder invokes its returned idempotent release closure.
+ * Safe in non-DOM (Node) environments and free of state.ts dependencies.
+ */
+export function acquireLangSwitchLock(): () => void {
+    langSwitchLockCount += 1;
+    setLangButtonsDisabled(true);
+    let released = false;
+    return () => {
+        if (released) return;
+        released = true;
+        langSwitchLockCount = Math.max(0, langSwitchLockCount - 1);
+        if (langSwitchLockCount === 0) {
+            setLangButtonsDisabled(false);
+        }
+    };
+}
+
+/**
+ * Test-only helper: resets the language switcher lock counter and re-enables buttons.
+ */
+export function _resetLangSwitchLockForTest(): void {
+    langSwitchLockCount = 0;
+    setLangButtonsDisabled(false);
 }
 
 /**

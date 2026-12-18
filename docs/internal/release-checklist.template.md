@@ -140,7 +140,7 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] The column order can be changed with the left/right move buttons — <result or reason>
 - [ ] A hint is always displayed as text at the top of the screen indicating that reordering is possible by dragging or using the menu button — <result or reason>
 - [ ] The common seed and common path count can be changed — <result or reason>
-- [ ] A red border animation is displayed when an input value is clamped out of range — <result or reason>
+- [ ] An amber border pulse animation (`.clamp-feedback`) is displayed when an input value is clamped out of range — <result or reason>
 - [ ] After entering a numeric value, pressing Tab moves focus to the next field — <result or reason>
 - [ ] "Run All" executes all scenarios sequentially — <result or reason>
 - [ ] All operation buttons are disabled during execution — <result or reason>

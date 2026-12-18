@@ -105,7 +105,7 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     p.simDfManual      = p.simDfManual === true;
 
     p.expectedReturn = Math.max(-99.99, safeFloat('expectedReturn'));
-    p.volatility     = safeFloat('volatility');
+    p.volatility     = clampNonNegative(safeFloat('volatility'));
     p.inflationRate  = Math.max(-99.99, safeFloat('inflationRate'));
 
     // ----- Clamps (sources: getParamsFromInputs / comparison-runner / new guards) -----

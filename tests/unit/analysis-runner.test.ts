@@ -258,4 +258,69 @@ describe('runAnalysis guard errors and level params', () => {
     expect(result.expenseChangeYear).toBe(10);
     expect(result.postChangeMonthlyExpense).toBe(0);
   });
+
+  it('clamps out-of-bounds factor levels in runAnalysis and syncs guardrailRelease via resolveGuardrailRelease', async () => {
+    asMock.getState.mockReturnValue({
+      baseEffectiveParams: makeBaseEffectiveParams({
+        cashBufferToggle: true,
+        drawdownTrigger: -5.0,
+        guardrailToggle: true,
+        guardrailTrigger: -20.0,
+        guardrailRelease: -15.0,
+      }),
+      selectedFactors: ['drawdown_trigger_pct', 'guardrail_trigger_pct'],
+      isRunning: false,
+    });
+    asMock.getSelectedFactors.mockReturnValue(['drawdown_trigger_pct', 'guardrail_trigger_pct']);
+    asMock.getFactorBaseValue.mockImplementation((key: string) =>
+      key === 'drawdown_trigger_pct' ? -5.0 : key === 'guardrail_trigger_pct' ? -20.0 : null
+    );
+
+    const result = await runAnalysis();
+    const ddPoints = result.perFactorResults['drawdown_trigger_pct']!;
+    expect(ddPoints.map(p => p.modifiedValue)).toEqual([-15, -10, 0, 0]);
+    // Calls 1..4 are drawdown_trigger_pct levels -2, -1, +1, +2
+    const ddExecuted = runSimulationMock.mock.calls.slice(1, 5).map(c => c[0].drawdownTrigger);
+    ddExecuted.forEach((v, idx) => expect(v).toBeCloseTo([-15, -10, 0, 0][idx]!, 6));
+
+    // Calls 5..8 are guardrail_trigger_pct levels -2 (-30), -1 (-25), +1 (-15), +2 (-10)
+    // At +2 (trigger=-10 > release=-15), resolveGuardrailRelease lifts release to -10
+    const grPlus2Call = runSimulationMock.mock.calls[8]![0];
+    expect(grPlus2Call.guardrailTrigger).toBe(-10);
+    expect(grPlus2Call.guardrailRelease).toBe(-10);
+  });
+
+  it('applies unified defensive clamps in convertToLegacyParams', () => {
+    const ep = makeBaseEffectiveParams({
+      expectedReturn: -150,
+      volatility: -10,
+      inflationRate: -150,
+      cashBufferToggle: true,
+      drawdownTrigger: 15,
+      drawdownReplenish: 10,
+      replenishPace: -3,
+      guardrailToggle: true,
+      guardrailTrigger: -10,
+      guardrailRelease: -20,
+      guardrailReduction: -150,
+      infVol: -2,
+      infAr: 1.5,
+      simDfNum: 1.0,
+      targetAssetRatio: 600,
+    });
+    const result = convertToLegacyParams(ep);
+    expect(result.expectedReturn).toBe(-99.99);
+    expect(result.volatility).toBe(0);
+    expect(result.inflationRate).toBe(-99.99);
+    expect(result.drawdownTrigger).toBe(0);
+    expect(result.drawdownReplenish).toBe(0);
+    expect(result.replenishPace).toBe(0);
+    expect(result.guardrailTrigger).toBe(-10);
+    expect(result.guardrailRelease).toBe(-10);
+    expect(result.guardrailReduction).toBe(-100);
+    expect(result.infVol).toBe(0);
+    expect(result.infAr).toBe(1.0);
+    expect(result.simDfNum).toBe(2.5);
+    expect(result.targetAssetRatio).toBe(500);
+  });
 });

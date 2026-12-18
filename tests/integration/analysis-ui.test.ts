@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest';
 import { readFileSync } from 'fs';
 import { renderAnalysisTab, setupAnalysisEventDelegation, _resetDelegationForTest } from '../../src/analysis-ui.js';
+import { acquireLangSwitchLock, _resetLangSwitchLockForTest } from '../../src/app/ui-helpers.js';
 import * as AS from '../../src/analysis-state.js';
 import { setLanguage, t } from '../../src/i18n.js';
 import { runSimulation } from '../../src/simulation-engine.js';
@@ -274,5 +275,84 @@ describe('Target table high success rate and out of range', () => {
     renderAnalysisTab();
     const html = document.getElementById('compareCardsContainer')?.innerHTML || '';
     expect(html).not.toContain('NaN');
+  });
+
+  it('treats exact boundary metric match (targetValue === maxMetric) as in-range and picks minimal delta on flat/duplicate segments', () => {
+    _resetLangSwitchLockForTest();
+    // Base success rate 80% -> delta +5.0% -> targetValue = 85.0%
+    // Levels +1 and +2 both clamped to 0.0% (base=-5.0%, step=5.0%) with flat metric 85.0%
+    AS.setBaseContext({}, makeBaseEffectiveParams({ cashBufferToggle: true, drawdownTrigger: -5.0 }));
+    AS.setSelectedFactors(['drawdown_trigger_pct']);
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ success_rate_pct: 80.0 }) },
+      perFactorResults: {
+        drawdown_trigger_pct: [
+          { level: -2, metrics: makeBaseMetrics({ success_rate_pct: 70.0 }), modifiedValue: -15.0 },
+          { level: -1, metrics: makeBaseMetrics({ success_rate_pct: 75.0 }), modifiedValue: -10.0 },
+          { level: 1, metrics: makeBaseMetrics({ success_rate_pct: 85.0 }), modifiedValue: 0.0 },
+          { level: 2, metrics: makeBaseMetrics({ success_rate_pct: 85.0 }), modifiedValue: 0.0 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    const tableText = document.getElementById('targetTableWrapper')?.textContent || '';
+    expect(tableText).not.toContain(t('analysis.outOfRange'));
+    expect(tableText).toContain('+5.0');
+    expect(tableText).toContain('0.0');
+  });
+
+  it('prefers the factor level closest to baseVal on flat metric segments (denom === 0)', () => {
+    // Base expectedReturn=8.0, success=80.0 -> target=85.0. Both level +1 (9.0) and +2 (10.0) hit 85.0.
+    AS.setBaseContext({}, makeBaseEffectiveParams({ expectedReturn: 8.0 }));
+    AS.setSelectedFactors(['expected_return_pct']);
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ success_rate_pct: 80.0 }) },
+      perFactorResults: {
+        expected_return_pct: [
+          { level: -2, metrics: makeBaseMetrics({ success_rate_pct: 70.0 }), modifiedValue: 6.0 },
+          { level: -1, metrics: makeBaseMetrics({ success_rate_pct: 75.0 }), modifiedValue: 7.0 },
+          { level: 1, metrics: makeBaseMetrics({ success_rate_pct: 85.0 }), modifiedValue: 9.0 },
+          { level: 2, metrics: makeBaseMetrics({ success_rate_pct: 85.0 }), modifiedValue: 10.0 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    const rowText = document.getElementById('targetTableBody')?.textContent || '';
+    expect(rowText).toContain('+1.0');
+    expect(rowText).toContain('9.0');
+  });
+
+  it('keeps .lang-btn disabled after executeAnalysis completes while another tab holds the lock', async () => {
+    _resetLangSwitchLockForTest();
+    const langBtn = document.createElement('button');
+    langBtn.className = 'lang-btn';
+    document.body.appendChild(langBtn);
+
+    const releaseOtherTab = acquireLangSwitchLock();
+    expect(langBtn.disabled).toBe(true);
+
+    AS.setBaseContext({}, makeBaseEffectiveParams());
+    AS.setSelectedFactors(['expected_return_pct']);
+    renderAnalysisTab();
+    setupAnalysisEventDelegation();
+
+    const runBtn = document.getElementById('runAnalysisBtn') as HTMLButtonElement;
+    runBtn.click();
+
+    await waitFor(() => {
+      expect(AS.getAnalysisResult()).not.toBeNull();
+    });
+
+    // Other tab is still running -> .lang-btn must remain disabled
+    expect(langBtn.disabled).toBe(true);
+
+    // Other tab finishes -> .lang-btn re-enables
+    releaseOtherTab();
+    expect(langBtn.disabled).toBe(false);
+    _resetLangSwitchLockForTest();
+  });
+
+  afterEach(() => {
+    _resetLangSwitchLockForTest();
   });
 });

@@ -5,6 +5,22 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.3] - 2026-12-18
+
+### 修正
+- **複数タブ並行実行時の言語切替ボタン参照カウント型排他ロック**: `src/app/ui-helpers.ts` の `state.ts` 非依存・Node 環境安全ポリシーを維持しつつ、冪等な解放クロージャを返す `acquireLangSwitchLock()` およびテスト用 `_resetLangSwitchLockForTest()` を導入しました。`runMain()`（`src/app/actions.ts`）・`executeAnalysis()`（`src/analysis-ui.ts`）・`runAllScenarios()`（`src/comparison-runner.ts`）の 3 経路を参照カウント方式へ統一し、並行実行中の片方が先に終了しても全実行が完了するまで `.lang-btn` の `disabled` を維持するよう修正しました。
+- **分析タブ（OAT 感度分析）の因子クランプ統一と目標テーブル境界等号修正**: `FACTORS` 配列および CLI `list-factors` の JSON 出力スキーマを不変に保ったまま、`src/core/factors.ts` に別定数 `FACTOR_BOUNDS` および `clampFactorValue()` を追加し全 10 因子の境界（`drawdown_trigger_pct` / `guardrail_trigger_pct` / `guardrail_reduction_pct` の `[-100, 0]`、非負因子の `>= 0`、`expected_return_pct` / `inflation_rate_pct` の `>= -99.99`）を定義しました。`getGeneratedValues()`（`src/analysis-state.ts`）・`runAnalysis()`（`src/analysis-runner.ts`）・`updateTargetTableContent()` / `renderCompareCards()`（`src/analysis-ui.ts`）でクランプ済み実効値を統一使用し、目標テーブルの範囲外判定を `<=` / `>=` から `<` / `>` へ改訂（端一致を範囲内化）、重複境界や平坦区間（`denom === 0`）で基準値に最も近い最小変化量を安定選択するタイブレークを追加しました。
+- **`volatility` 非負クランプ追加と比較・分析変換層の防御ガード統一**: `getParamsFromInputs()`（`src/core/params.ts`）・`normalizeHeadlessParams()`（`src/core/headless-params.ts`）・`convertComparisonParamsToLegacy()`（`src/comparison-runner.ts`）・`convertToLegacyParams()`（`src/analysis-runner.ts`）の全 4 経路で `volatility` へ `clampNonNegative` を対称適用しました。あわせて比較・分析の変換関数を `src/core/params.ts` の正典ヘルパー（`clampNonNegative`, `clampNonPositive`, `clampRange`, `clampMinDf`, `resolveGuardrailRelease`）へ統一しました。
+- **Docs 数字始まり見出し ID のハッシュ自動スクロール修正および比較タブ `(自動)` 自由度表示同期**: `src/docs-app.ts` に `scrollToHashTarget()`（`document.getElementById(decodeURIComponent(hash.slice(1)))`＋不正エンコード・非 DOM ガード）を導入し、`#1-asset-update-log-normal-model` 等の数字始まり見出し ID での `SyntaxError` を解消しました。また `src/comparison-ui.ts`（`processInputValue()`）にて、`log-t` かつ `auto` モードで `volatility` を変更した際に表全体を再描画せず `t_df_manual` セルの `calcAutoDf(volatility)` 表示を即時同期するよう修正しました。
+
+### 変更
+- **未使用 i18n キー 5 件の削除と内部ドキュメント同期**: `src/i18n.ts` の JA/EN 双方から参照 0 件の 5 キー（`analysis.scenarioCount`, `analysis.estTime`, `chart.tooltip.dead`, `chart.tooltip.ddWorse`, `chart.tooltip.uwLonger`）を削除しました。あわせて `docs/internal/testing-guide.md`（スモーク検証ポイント数 `48` および最新テスト数・マップ）と `docs/internal/release-checklist.template.md`（amber border pulse 表記）を実態へ同期しました。
+
+### 追加
+- **回帰・プロパティテストスイート拡充（543 テスト）**: 新設 `tests/unit/ui-helpers-lang-lock.test.ts` および既存 10 スイート（`params.test.ts`, `headless.test.ts`, `pbt-core.test.ts`, `analysis-state.test.ts`, `analysis-runner.test.ts`, `analysis-ui.test.ts`, `comparison-runner.test.ts`, `comparison-ui.test.ts`, `docs-render.test.ts`, `i18n.test.ts`）に計 20 件のテストを追加し、全 52 ファイル / 543 ケース（カバレッジ Stmts 99.36% / Branch 96.36% / Funcs 100% / Lines 99.87%、`src/core/factors.ts` 100%）へ拡充しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.2 とビット単位で完全に一致します。**
+
 ## [v3.2.2] - 2026-12-15
 
 ### 修正

@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { convertComparisonParamsToLegacy, runAllScenarios } from '../../src/comparison-runner.js';
 import * as CS from '../../src/comparison-state.js';
+import { _resetLangSwitchLockForTest } from '../../src/app/ui-helpers.js';
 import { runSimulation } from '../../src/simulation-engine.js';
 import { makeMockScenarioInputs, makeMockSimResult, mockT } from '../helpers/comparison-fixtures.js';
 import type { ComparisonScenarioInputs } from '../../src/comparison-state.js';
@@ -13,7 +14,12 @@ describe('comparison-runner', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         CS._resetComparisonStateForTest();
+        _resetLangSwitchLockForTest();
         runSimulationMock.mockResolvedValue(makeMockSimResult());
+    });
+
+    afterEach(() => {
+        _resetLangSwitchLockForTest();
     });
 
     describe('convertComparisonParamsToLegacy', () => {
@@ -100,6 +106,32 @@ describe('comparison-runner', () => {
             expect(legacy.expenseChangeToggle).toBe(true);
             expect(legacy.expenseChangeYear).toBe(15);
             expect(legacy.postChangeMonthlyExpense).toBe(150_000);
+        });
+
+        it('applies unified defensive clamps for monetary fields, volatility, rates, and guardrailRelease', () => {
+            const inputs = makeMockScenarioInputs({
+                initialRiskAsset: -100_000_000,
+                cashBufferEnabled: true,
+                initialCashBuffer: -5_000_000,
+                monthlyExpense: -300_000,
+                expectedReturn: -150,
+                volatility: -15,
+                inflationRate: -150,
+                guardrailEnabled: true,
+                guardrailTrigger: -10,
+                guardrailRelease: -25,
+                guardrailReduction: -150,
+            });
+            const legacy = convertComparisonParamsToLegacy(inputs, 123456, 10000);
+            expect(legacy.initialRiskAsset).toBe(0);
+            expect(legacy.initialCashBuffer).toBe(0);
+            expect(legacy.monthlyExpense).toBe(0);
+            expect(legacy.expectedReturn).toBe(-99.99);
+            expect(legacy.volatility).toBe(0);
+            expect(legacy.inflationRate).toBe(-99.99);
+            expect(legacy.guardrailTrigger).toBe(-10);
+            expect(legacy.guardrailRelease).toBe(-10);
+            expect(legacy.guardrailReduction).toBe(-100);
         });
     });
 
