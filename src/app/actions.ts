@@ -29,7 +29,7 @@ import {
     renderBelowInitCdfChart, renderConsecutiveSellCdfChart,
 } from './charts.js';
 import { updateSummaryCard, getPsychMetricColorClass, formatMonthsAsYears } from './summary.js';
-import { flashClampRing, setLangButtonsDisabled, syncExpenseChangeYearBounds, updateExpenseChangePanel } from './ui-helpers.js';
+import { acquireLangSwitchLock, flashClampRing, syncExpenseChangeYearBounds, updateExpenseChangePanel } from './ui-helpers.js';
 import type { SimulationParams } from '../types/params.js';
 import type { AggregatedMetrics } from '../types/simulation.js';
 import type { BaseEffectiveParams } from '../analysis-state.js';
@@ -98,7 +98,7 @@ function getParamsFromDom(): SimulationParams {
 export async function runMain(): Promise<void> {
     if (getIsRunning()) return;
     setIsRunning(true);
-    setLangButtonsDisabled(true);
+    const releaseLangLock = acquireLangSwitchLock();
 
     const runBtn = document.getElementById('runBtn') as HTMLButtonElement | null;
     if (runBtn) runBtn.disabled = true;
@@ -235,7 +235,7 @@ export async function runMain(): Promise<void> {
             runBtn.style.background = '';
         }
         setIsRunning(false);
-        setLangButtonsDisabled(false);
+        releaseLangLock();
     }
 }
 

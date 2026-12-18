@@ -140,6 +140,7 @@ describe('Property-Based Testing (PBT) Core Suite', () => {
           expect(p.expenseChangeYear).toBeGreaterThanOrEqual(2);
           expect(p.expenseChangeYear).toBeLessThanOrEqual(Math.max(2, p.simYears));
           expect(p.postChangeMonthlyExpense).toBeGreaterThanOrEqual(0);
+          expect(p.volatility).toBeGreaterThanOrEqual(0);
           expect(p.drawdownTrigger).toBeLessThanOrEqual(0);
           expect(p.drawdownReplenish).toBeLessThanOrEqual(0);
           expect(p.guardrailTrigger).toBeLessThanOrEqual(0);

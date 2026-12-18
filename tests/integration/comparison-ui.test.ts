@@ -5,6 +5,8 @@ vi.mock('../../src/simulation-engine.js');
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { renderComparisonTab } from '../../src/comparison-ui.js';
+import { _resetLangSwitchLockForTest } from '../../src/app/ui-helpers.js';
+import { calcAutoDf } from '../../src/core/params.js';
 import * as CS from '../../src/comparison-state.js';
 import { setLanguage } from '../../src/i18n.js';
 import { runSimulation } from '../../src/simulation-engine.js';
@@ -21,12 +23,14 @@ describe('comparison-ui integration', () => {
         window.confirm = vi.fn().mockReturnValue(true);
         runSimulationMock.mockResolvedValue(makeMockSimResult());
         CS._resetComparisonStateForTest();
+        _resetLangSwitchLockForTest();
         document.body.innerHTML = '<div id="comparisonTableContainer"></div>';
         CS.initScenarios(makeMockScenarioInputs(), mockT);
         renderComparisonTab();
     });
     afterEach(() => {
         window.confirm = originalConfirm;
+        _resetLangSwitchLockForTest();
         vi.restoreAllMocks();
     });
 
@@ -228,5 +232,37 @@ describe('comparison-ui integration', () => {
         expect(enInput.parentElement?.querySelector('span')).toBeNull();
 
         setLanguage('ja');
+    });
+
+    it('updates auto t_df_manual display cell immediately when volatility changes in log-t + auto mode', () => {
+        const scenario = CS.getScenarios()[0]!;
+        CS.updateScenarioInput(scenario.id, 'returnModel', 'log-t');
+        CS.updateScenarioInput(scenario.id, 'tDfMode', 'auto');
+        CS.updateScenarioInput(scenario.id, 'volatility', 18.0);
+        renderComparisonTab();
+
+        const container = document.getElementById('comparisonTableContainer')!;
+        const volInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="volatility"]`)!;
+        const dfInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="tDfManual"]`)!;
+        expect(dfInput.value).toBe(calcAutoDf(18.0).toFixed(1));
+
+        volInput.value = '25';
+        volInput.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(dfInput.value).toBe(calcAutoDf(25).toFixed(1));
+    });
+
+    it('does not overwrite t_df_manual when volatility changes in manual mode or log-normal mode', () => {
+        const scenario = CS.getScenarios()[0]!;
+        CS.updateScenarioInput(scenario.id, 'returnModel', 'log-t');
+        CS.updateScenarioInput(scenario.id, 'tDfMode', 'manual');
+        CS.updateScenarioInput(scenario.id, 'tDfManual', 6.5);
+        renderComparisonTab();
+
+        const container = document.getElementById('comparisonTableContainer')!;
+        const volInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="volatility"]`)!;
+        const dfInput = container.querySelector<HTMLInputElement>(`input[data-id="${scenario.id}"][data-field="tDfManual"]`)!;
+        volInput.value = '25';
+        volInput.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(dfInput.value).toBe('6.5');
     });
 });

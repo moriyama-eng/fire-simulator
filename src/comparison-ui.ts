@@ -188,6 +188,19 @@ function processInputValue(input: HTMLInputElement, scenarioId: string, field: s
         }
     }
 
+    if (field === 'volatility') {
+        const scenario = CS.getScenarios().find(s => s.id === scenarioId);
+        if (scenario && scenario.inputs.returnModel === 'log-t' && scenario.inputs.tDfMode === 'auto') {
+            const container = document.getElementById('comparisonTableContainer');
+            const dfEl = container?.querySelector<HTMLInputElement>(
+                `input[data-id="${scenarioId}"][data-field="tDfManual"]`
+            );
+            if (dfEl) {
+                dfEl.value = calcAutoDf(internalValue).toFixed(1);
+            }
+        }
+    }
+
     if (clamped) {
         input.classList.add('clamp-feedback');
         setTimeout(() => input.classList.remove('clamp-feedback'), 300);

@@ -155,7 +155,7 @@ export function getParamsFromInputs(inputs: RawInputs): SimulationParams {
         expenseChangeYear,
         postChangeMonthlyExpense: Math.max(0, postChangeMonthlyExpenseVal * 10_000),
         expectedReturn: Math.max(-99.99, raw('expectedReturnNum')),
-        volatility: raw('volatilityNum'),
+        volatility: clampNonNegative(raw('volatilityNum')),
         inflationRate: Math.max(-99.99, raw('inflationRateNum')),
         simYears,
         simPaths: clampSimPaths(raw('simPathsNum')),

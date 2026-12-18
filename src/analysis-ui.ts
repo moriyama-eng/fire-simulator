@@ -3,7 +3,7 @@
 
 import * as AS from './analysis-state.js';
 import { t, formatCurrency, formatMonthlyWithdrawal, formatYears, formatNumber, getLanguage } from './i18n.js';
-import { setLangButtonsDisabled } from './app/ui-helpers.js';
+import { acquireLangSwitchLock } from './app/ui-helpers.js';
 import type { FactorDefinition } from './types/params.js';
 import type { BaseMetrics } from './analysis-state.js';
 
@@ -333,19 +333,22 @@ function updateTargetTableContent(
             metricValue: baseMetrics[metric]
         };
 
-        // Generate 5 data points including the base value
+        // Generate 5 data points including the base value (using clamped UI-unit factor values)
         const points = [
             basePoint,
             ...results.map(r => ({
-                factorValue: baseVal + factor.step * r.level,
+                factorValue: r.modifiedValue ?? AS.clampFactorValue(factor.key, baseVal + factor.step * r.level),
                 metricValue: r.metrics[metric]
             }))
         ];
-        points.sort((a, b) => a.metricValue - b.metricValue);
+        points.sort((a, b) =>
+            (a.metricValue - b.metricValue) ||
+            (Math.abs(a.factorValue - baseVal) - Math.abs(b.factorValue - baseVal))
+        );
 
         const minMetric = points[0].metricValue;
         const maxMetric = points[points.length - 1].metricValue;
-        if (targetValue <= minMetric || targetValue >= maxMetric) {
+        if (targetValue < minMetric || targetValue > maxMetric) {
             // Out of range
             const isCurrencyFactor = factor.unitKey === 'unit.oku' || factor.unitKey === 'unit.man';
             const isEnglish = getLanguage() === 'en';
@@ -434,8 +437,10 @@ function renderCompareCards(): void {
         if (!factor) continue;
         const res = result.perFactorResults[key];
         if (!res) continue;
-        // Add the base level (level:0) manually
-        const augmentedRes: AS.ScenarioPoint[] = [...res, { level: 0, metrics: baseMetrics }];
+        const baseVal = AS.getFactorBaseValue(key);
+        if (baseVal === null) continue;
+        // Add the base level (level:0) manually with explicit modifiedValue so baseVal is preserved as-is
+        const augmentedRes: AS.ScenarioPoint[] = [...res, { level: 0, metrics: baseMetrics, modifiedValue: baseVal }];
         // Get H2 / L2 level metrics (for trend determination)
         const rPlus2 = augmentedRes.find(r => r.level === 2)?.metrics;
         const rMinus2 = augmentedRes.find(r => r.level === -2)?.metrics;
@@ -463,13 +468,13 @@ function renderCompareCards(): void {
             <div class="text-center">${t('analysis.compare.headers.worst10MaxDd')}</div>
         </div>`;
 
-        const baseVal = AS.getFactorBaseValue(key);
-        if (baseVal === null) continue;
         const levels = [2, 1, 0, -1, -2];
         for (const level of levels) {
             const r = augmentedRes.find(r => r.level === level);
             if (!r) continue;
-            const val = baseVal + factor.step * level;
+            const val = level === 0
+                ? baseVal
+                : (r.modifiedValue ?? AS.clampFactorValue(factor.key, baseVal + factor.step * level));
             const m = r.metrics;
             const isBase = level === 0;
 
@@ -572,7 +577,7 @@ async function executeAnalysis(): Promise<void> {
     const btn = document.getElementById('runAnalysisBtn') as HTMLButtonElement | null;
     if (!btn) return;
     AS.setRunning(true);
-    setLangButtonsDisabled(true);
+    const releaseLangLock = acquireLangSwitchLock();
 
     try {
         btn.disabled = true;
@@ -592,7 +597,7 @@ async function executeAnalysis(): Promise<void> {
         if (AS.getState().isRunning) {
             AS.setRunning(false);
         }
-        setLangButtonsDisabled(false);
+        releaseLangLock();
         btn.disabled = AS.getSelectedFactors().length === 0;
         btn.textContent = t('analysis.run');
         btn.style.background = '';

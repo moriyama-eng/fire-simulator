@@ -115,6 +115,11 @@ describe('T7: normalizeHeadlessParams', () => {
         expect(clamped.expenseChangeYear).toBe(10);
         expect(clamped.postChangeMonthlyExpense).toBe(0);
     });
+
+    it('clamps negative volatility to 0', () => {
+        const clamped = normalizeHeadlessParams({ volatility: -12.5 });
+        expect(clamped.volatility).toBe(0);
+    });
 });
 
 // ===== normalizeHeadlessPercentiles =====

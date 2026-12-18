@@ -5,6 +5,22 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.3] - 2026-12-18
+
+### Fixed
+- **Reference-Counted Language Switcher Lock Across Concurrent Tabs**: Added `acquireLangSwitchLock()` (returning an idempotent one-shot release closure) and `_resetLangSwitchLockForTest()` in `src/app/ui-helpers.ts` while preserving zero `state.ts` dependency and Node safety. Migrated `runMain()` (`src/app/actions.ts`), `executeAnalysis()` (`src/analysis-ui.ts`), and `runAllScenarios()` (`src/comparison-runner.ts`) to reference-counted locking so `.lang-btn` remains disabled until all concurrent simulations complete.
+- **Analysis Tab OAT Factor Clamping Unification & Target Table Boundary Equality**: Added a separate `FACTOR_BOUNDS` map and `clampFactorValue()` helper in `src/core/factors.ts` (preserving `FACTORS` and CLI `list-factors` JSON schema invariance) covering all 10 factors (including `[-100, 0]` for `drawdown_trigger_pct`, `guardrail_trigger_pct`, and `guardrail_reduction_pct`, `>= 0` for non-negative factors, and `>= -99.99` for `expected_return_pct` / `inflation_rate_pct`). Unified clamping across `getGeneratedValues()` (`src/analysis-state.ts`), `runAnalysis()` (`src/analysis-runner.ts`), and `updateTargetTableContent()` / `renderCompareCards()` (`src/analysis-ui.ts`), updated out-of-range detection from `<=` / `>=` to `<` / `>` so exact boundary matches are treated as in-range, and added base-proximity tie-breaking for duplicate boundary levels and flat segments (`denom === 0`).
+- **Volatility Non-Negative Clamp & Cross-Path Defensive Guard Parity**: Applied `clampNonNegative` to `volatility` symmetrically in `getParamsFromInputs()` (`src/core/params.ts`), `normalizeHeadlessParams()` (`src/core/headless-params.ts`), `convertComparisonParamsToLegacy()` (`src/comparison-runner.ts`), and `convertToLegacyParams()` (`src/analysis-runner.ts`). Unified `convertComparisonParamsToLegacy()` and `convertToLegacyParams()` onto canonical `src/core/params.ts` helpers (`clampNonNegative`, `clampNonPositive`, `clampRange`, `clampMinDf`, `resolveGuardrailRelease`).
+- **Docs Hash Auto-Scroll & Comparison Tab Auto-DF Sync**: Added `scrollToHashTarget()` in `src/docs-app.ts` using `document.getElementById(decodeURIComponent(hash.slice(1)))` with malformed-encoding and non-DOM guards to fix `SyntaxError` on digit-prefixed heading IDs (e.g., `#1-asset-update-log-normal-model`). Updated `processInputValue()` in `src/comparison-ui.ts` to immediately sync the `t_df_manual` `(Auto)` display cell via `calcAutoDf(volatility)` when `volatility` changes under `log-t` + `auto` mode without full table re-render.
+
+### Changed
+- **Unused i18n Key Cleanup & Internal Documentation Synchronization**: Removed 5 unreferenced i18n keys (`analysis.scenarioCount`, `analysis.estTime`, `chart.tooltip.dead`, `chart.tooltip.ddWorse`, `chart.tooltip.uwLonger`) from both JA and EN dictionaries in `src/i18n.ts`. Synced `docs/internal/testing-guide.md` (`48 verification points` and live test counts/map) and `docs/internal/release-checklist.template.md` (`amber border pulse animation (.clamp-feedback)`).
+
+### Added
+- **Expanded Regression & Property-Based Test Suite (543 Tests)**: Added 20 unit and integration tests across new `tests/unit/ui-helpers-lang-lock.test.ts` and 10 existing suites (`params.test.ts`, `headless.test.ts`, `pbt-core.test.ts`, `analysis-state.test.ts`, `analysis-runner.test.ts`, `analysis-ui.test.ts`, `comparison-runner.test.ts`, `comparison-ui.test.ts`, `docs-render.test.ts`, `i18n.test.ts`), bringing total coverage to 52 files / 543 cases (99.36% statements / 96.36% branches / 100% functions / 99.87% lines; 100% on `src/core/factors.ts`).
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.2 against historical golden fixtures.**
+
 ## [v3.2.2] - 2026-12-15
 
 ### Fixed

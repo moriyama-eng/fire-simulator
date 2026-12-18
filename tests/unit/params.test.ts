@@ -219,6 +219,7 @@ describe('T10: Shared clamp helper functions', () => {
             initialCashBufferNum: '-100',
             monthlyExpenseNum: '-10',
             expectedReturnNum: '-150',
+            volatilityNum: '-12.5',
             inflationRateNum: '-150',
             simYearsNum: '0',
             guardrailToggle: true,
@@ -234,6 +235,7 @@ describe('T10: Shared clamp helper functions', () => {
         expect(clamped.initialCashBuffer).toBe(0);
         expect(clamped.monthlyExpense).toBe(0);
         expect(clamped.expectedReturn).toBe(-99.99);
+        expect(clamped.volatility).toBe(0);
         expect(clamped.inflationRate).toBe(-99.99);
         expect(clamped.simYears).toBe(1);
         expect(clamped.guardrailReduction).toBe(-100);

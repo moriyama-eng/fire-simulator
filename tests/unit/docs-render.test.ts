@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { marked } from 'marked';
-import { renderDocTokens, setActiveNavLink, makeSlug, renderMath } from '../../src/docs-app.js';
+import { renderDocTokens, setActiveNavLink, makeSlug, renderMath, scrollToHashTarget } from '../../src/docs-app.js';
 
 describe('docs-render DOM tree builder', () => {
   it('drops raw html tokens, script tags, and iframes completely', () => {
@@ -181,6 +181,49 @@ describe('docs-render DOM tree builder', () => {
       const src = readFileSync(resolve(process.cwd(), 'src/docs-app.ts'), 'utf-8');
       expect(src).toContain('activeFetchController.abort()');
       expect(src).toContain('if (reqId !== loadRequestId) return;');
+    });
+  });
+
+  describe('scrollToHashTarget', () => {
+    beforeEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('scrolls to digit-prefixed heading IDs without throwing SyntaxError', () => {
+      const h2 = document.createElement('h2');
+      h2.id = '1-asset-update-log-normal-model';
+      const scrollSpy = vi.fn();
+      h2.scrollIntoView = scrollSpy;
+      document.body.appendChild(h2);
+
+      expect(scrollToHashTarget('#1-asset-update-log-normal-model')).toBe(true);
+      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    });
+
+    it('resolves URI-encoded non-ASCII heading IDs', () => {
+      const h2 = document.createElement('h2');
+      h2.id = '1-資産推移モデル';
+      const scrollSpy = vi.fn();
+      h2.scrollIntoView = scrollSpy;
+      document.body.appendChild(h2);
+
+      const encodedHash = `#${encodeURIComponent('1-資産推移モデル')}`;
+      expect(scrollToHashTarget(encodedHash)).toBe(true);
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns false safely for malformed percent-encoding, empty hash, missing target, or non-DOM env', () => {
+      expect(scrollToHashTarget('#%E0%A4%A')).toBe(false);
+      expect(scrollToHashTarget('#')).toBe(false);
+      expect(scrollToHashTarget('')).toBe(false);
+      expect(scrollToHashTarget('#nonexistent-id')).toBe(false);
+
+      vi.stubGlobal('document', undefined);
+      try {
+        expect(scrollToHashTarget('#1-asset-update-log-normal-model')).toBe(false);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });

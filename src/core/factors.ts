@@ -16,3 +16,38 @@ export const FACTORS: readonly FactorDefinition[] = [
     { key: 'guardrail_trigger_pct', labelKey: 'analysis.factors.guardrail_trigger_pct', categoryKey: 'analysis.category.guardrail', catClass: 'cat-guardrail', unitKey: 'unit.percent', step: 5.0, decimals: 1, scale: 1, paramKey: 'guardrailTrigger', requiresFeature: 'guardrail' },
     { key: 'guardrail_reduction_pct', labelKey: 'analysis.factors.guardrail_reduction_pct', categoryKey: 'analysis.category.guardrail', catClass: 'cat-guardrail', unitKey: 'unit.percent', step: 5.0, decimals: 1, scale: 1, paramKey: 'guardrailReduction', requiresFeature: 'guardrail' },
 ];
+
+export interface FactorBounds {
+    readonly min?: number;
+    readonly max?: number;
+}
+
+/**
+ * UI-unit clamping bounds per factor key.
+ * Kept separate from FACTORS so CLI `list-factors` JSON schema remains invariant.
+ */
+export const FACTOR_BOUNDS: Readonly<Record<string, FactorBounds>> = Object.freeze({
+    initial_risk_asset_jpy: Object.freeze({ min: 0 }),
+    initial_cash_buffer_jpy: Object.freeze({ min: 0 }),
+    monthly_expense_jpy: Object.freeze({ min: 0 }),
+    expected_return_pct: Object.freeze({ min: -99.99 }),
+    volatility_pct: Object.freeze({ min: 0 }),
+    inflation_rate_pct: Object.freeze({ min: -99.99 }),
+    drawdown_trigger_pct: Object.freeze({ min: -100, max: 0 }),
+    replenish_pace_x_expense: Object.freeze({ min: 0 }),
+    guardrail_trigger_pct: Object.freeze({ min: -100, max: 0 }),
+    guardrail_reduction_pct: Object.freeze({ min: -100, max: 0 }),
+});
+
+/**
+ * Clamps a factor's UI-unit value according to FACTOR_BOUNDS.
+ * Unknown factor keys pass through unchanged.
+ */
+export function clampFactorValue(factorKey: string, uiValue: number): number {
+    const bounds = FACTOR_BOUNDS[factorKey];
+    if (!bounds) return uiValue;
+    let clamped = uiValue;
+    if (bounds.min !== undefined && clamped < bounds.min) clamped = bounds.min;
+    if (bounds.max !== undefined && clamped > bounds.max) clamped = bounds.max;
+    return clamped;
+}

@@ -1,9 +1,11 @@
 // src/analysis-state.ts
 // Analysis tab state management
 
-import { FACTORS } from './core/factors.js';
+import { FACTORS, FACTOR_BOUNDS, clampFactorValue } from './core/factors.js';
+import type { FactorBounds } from './core/factors.js';
 import type { FactorDefinition } from './types/params.js';
-export { FACTORS };
+export { FACTORS, FACTOR_BOUNDS, clampFactorValue };
+export type { FactorBounds };
 
 export interface BaseEffectiveParams {
     initialRiskAsset: number;
@@ -165,7 +167,7 @@ export function getGeneratedValues(factorKey: string): number[] | null {
     const factor = FACTORS.find(f => f.key === factorKey);
     if (!factor) return null;
     const step = factor.step;
-    return [-2, -1, 0, 1, 2].map(s => base + s * step);
+    return [-2, -1, 0, 1, 2].map(s => clampFactorValue(factorKey, base + s * step));
 }
 
 export function getScenarioCount(): number {
