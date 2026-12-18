@@ -10,6 +10,7 @@ import {
     clampRange,
     DEFAULTS,
     resolveGuardrailRelease,
+    safeNumber,
 } from './core/params.js';
 import { setScenarioResult, setScenarioError, setIsRunning, getIsRunning, getScenarios, getCommonSeed, getCommonPaths } from './comparison-state.js';
 import type { ComparisonScenarioInputs } from './comparison-state.js';
@@ -23,6 +24,7 @@ export function convertComparisonParamsToLegacy(
     commonSeed: number,
     commonPaths: number
 ): SimulationParams {
+    const simYears = Math.max(1, Math.round(safeNumber(inputs.simYears, DEFAULTS.simYears)));
     const simPaths = Math.max(5000, Math.min(50000, commonPaths));
     // Guard for tDfManual (against undefined): default value is the same as DEFAULTS.simDfNum (4.0)
     const tDfManualValue = (inputs.tDfManual !== undefined && inputs.tDfManual !== null) ? inputs.tDfManual : 4.0;
@@ -33,12 +35,12 @@ export function convertComparisonParamsToLegacy(
         initialCashBuffer: inputs.cashBufferEnabled ? clampNonNegative(inputs.initialCashBuffer) : 0,
         monthlyExpense: clampNonNegative(inputs.monthlyExpense),
         expenseChangeToggle: Boolean(inputs.expenseChangeEnabled),
-        expenseChangeYear: clampExpenseChangeYear(inputs.expenseChangeYear ?? DEFAULTS.expenseChangeYear, inputs.simYears),
+        expenseChangeYear: clampExpenseChangeYear(inputs.expenseChangeYear ?? DEFAULTS.expenseChangeYear, simYears),
         postChangeMonthlyExpense: clampNonNegative(inputs.postChangeMonthlyExpense ?? 200_000),
         expectedReturn: Math.max(-99.99, inputs.expectedReturn),
         volatility: clampNonNegative(inputs.volatility),
         inflationRate: Math.max(-99.99, inputs.inflationRate),
-        simYears: inputs.simYears,
+        simYears,
         simPaths: simPaths,
         cashBufferToggle: inputs.cashBufferEnabled,
         drawdownTrigger: clampNonPositive(inputs.drawdownTrigger),

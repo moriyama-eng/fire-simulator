@@ -322,6 +322,119 @@ describe('Target table high success rate and out of range', () => {
     expect(rowText).toContain('9.0');
   });
 
+  it('avoids sign inversion on lower-flat final_p10_jpy = 0 plateau and interpolates positive delta', () => {
+    setLanguage('ja');
+    // base=1.0 oku (p10=0), -2=0.6 (0), -1=0.8 (0), +1=1.2 (40M), +2=1.4 (80M), target=+20M -> 1.1 oku (+0.1)
+    AS.setBaseContext({}, makeBaseEffectiveParams({ initialRiskAsset: 100_000_000 }));
+    AS.setSelectedFactors(['initial_risk_asset_jpy']);
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ success_rate_pct: 70, final_p10_jpy: 0 }) },
+      perFactorResults: {
+        initial_risk_asset_jpy: [
+          { level: -2, metrics: makeBaseMetrics({ final_p10_jpy: 0 }), modifiedValue: 0.6 },
+          { level: -1, metrics: makeBaseMetrics({ final_p10_jpy: 0 }), modifiedValue: 0.8 },
+          { level: 1, metrics: makeBaseMetrics({ final_p10_jpy: 40_000_000 }), modifiedValue: 1.2 },
+          { level: 2, metrics: makeBaseMetrics({ final_p10_jpy: 80_000_000 }), modifiedValue: 1.4 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    const select = document.getElementById('targetMetric') as HTMLSelectElement;
+    select.value = 'final_p10_jpy';
+    select.dispatchEvent(new Event('change'));
+    renderAnalysisTab();
+    const cells = Array.from(document.querySelectorAll('#targetTableBody tr td')).map(td => td.textContent?.trim() || '');
+    expect(cells[2]).toContain('+0.1');
+    expect(cells[3]).toContain('1.1');
+  });
+
+  it('avoids sign inversion on lower-flat worst10_max_dd = -1.0 plateau', () => {
+    setLanguage('ja');
+    // base=1.0 (-1.0), -2=0.6 (-1.0), -1=0.8 (-1.0), +1=1.2 (-0.90), +2=1.4 (-0.80), target=-0.95 -> 1.1 (+0.1)
+    AS.setBaseContext({}, makeBaseEffectiveParams({ initialRiskAsset: 100_000_000 }));
+    AS.setSelectedFactors(['initial_risk_asset_jpy']);
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ worst10_max_dd: -1.0 }) },
+      perFactorResults: {
+        initial_risk_asset_jpy: [
+          { level: -2, metrics: makeBaseMetrics({ worst10_max_dd: -1.0 }), modifiedValue: 0.6 },
+          { level: -1, metrics: makeBaseMetrics({ worst10_max_dd: -1.0 }), modifiedValue: 0.8 },
+          { level: 1, metrics: makeBaseMetrics({ worst10_max_dd: -0.90 }), modifiedValue: 1.2 },
+          { level: 2, metrics: makeBaseMetrics({ worst10_max_dd: -0.80 }), modifiedValue: 1.4 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    const select = document.getElementById('targetMetric') as HTMLSelectElement;
+    select.value = 'worst10_max_dd';
+    select.dispatchEvent(new Event('change'));
+    renderAnalysisTab();
+    const cells = Array.from(document.querySelectorAll('#targetTableBody tr td')).map(td => td.textContent?.trim() || '');
+    expect(cells[2]).toContain('+0.1');
+    expect(cells[3]).toContain('1.1');
+  });
+
+  it('interpolates correctly when clamped side forms a flat plateau (drawdown_trigger_pct)', () => {
+    // base=-5% (80%), +1/+2 clamped to 0% (80%), -1=-10% (90%), -2=-15% (95%), target=85% -> -7.5% (delta=-2.5%)
+    AS.setBaseContext({}, makeBaseEffectiveParams({ cashBufferToggle: true, drawdownTrigger: -5.0 }));
+    AS.setSelectedFactors(['drawdown_trigger_pct']);
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ success_rate_pct: 80.0 }) },
+      perFactorResults: {
+        drawdown_trigger_pct: [
+          { level: -2, metrics: makeBaseMetrics({ success_rate_pct: 95.0 }), modifiedValue: -15.0 },
+          { level: -1, metrics: makeBaseMetrics({ success_rate_pct: 90.0 }), modifiedValue: -10.0 },
+          { level: 1, metrics: makeBaseMetrics({ success_rate_pct: 80.0 }), modifiedValue: 0.0 },
+          { level: 2, metrics: makeBaseMetrics({ success_rate_pct: 80.0 }), modifiedValue: 0.0 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    const cells = Array.from(document.querySelectorAll('#targetTableBody tr td')).map(td => td.textContent?.trim() || '');
+    expect(cells[2]).toContain('-2.5');
+    expect(cells[3]).toContain('-7.5');
+  });
+
+  it('selects minimum change on asymmetric non-monotonic two-solution curves and deterministic ascending-first on equidistant ties', () => {
+    // Asymmetric: base=20 (80%), target=85%
+    // [-1: 15 (82%), -2: 10 (90%)] -> 13.125 (dist=6.875)
+    // [0: 20 (80%), +1: 25 (86%)] -> 24.167 (dist=4.167) -> picks +4.2 / 24.2
+    AS.setBaseContext({}, makeBaseEffectiveParams({ volatility: 20.0 }));
+    AS.setSelectedFactors(['volatility_pct']);
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ success_rate_pct: 80.0 }) },
+      perFactorResults: {
+        volatility_pct: [
+          { level: -2, metrics: makeBaseMetrics({ success_rate_pct: 90.0 }), modifiedValue: 10.0 },
+          { level: -1, metrics: makeBaseMetrics({ success_rate_pct: 82.0 }), modifiedValue: 15.0 },
+          { level: 1, metrics: makeBaseMetrics({ success_rate_pct: 86.0 }), modifiedValue: 25.0 },
+          { level: 2, metrics: makeBaseMetrics({ success_rate_pct: 92.0 }), modifiedValue: 30.0 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    let cells = Array.from(document.querySelectorAll('#targetTableBody tr td')).map(td => td.textContent?.trim() || '');
+    expect(cells[2]).toContain('+4.2');
+    expect(cells[3]).toContain('24.2');
+
+    // Equidistant tie: base=20 (80%), -1=15 (85%), +1=25 (85%), target=85% -> deterministic ascending-first (15.0 / -5.0)
+    AS.setAnalysisResult({
+      baseScenario: { metrics: makeBaseMetrics({ success_rate_pct: 80.0 }) },
+      perFactorResults: {
+        volatility_pct: [
+          { level: -2, metrics: makeBaseMetrics({ success_rate_pct: 90.0 }), modifiedValue: 10.0 },
+          { level: -1, metrics: makeBaseMetrics({ success_rate_pct: 85.0 }), modifiedValue: 15.0 },
+          { level: 1, metrics: makeBaseMetrics({ success_rate_pct: 85.0 }), modifiedValue: 25.0 },
+          { level: 2, metrics: makeBaseMetrics({ success_rate_pct: 90.0 }), modifiedValue: 30.0 },
+        ],
+      },
+    } as unknown as AnalysisResult);
+    renderAnalysisTab();
+    cells = Array.from(document.querySelectorAll('#targetTableBody tr td')).map(td => td.textContent?.trim() || '');
+    expect(cells[2]).toContain('-5.0');
+    expect(cells[3]).toContain('15.0');
+  });
+
   it('keeps .lang-btn disabled after executeAnalysis completes while another tab holds the lock', async () => {
     _resetLangSwitchLockForTest();
     const langBtn = document.createElement('button');

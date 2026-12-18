@@ -220,7 +220,7 @@ Note: `.github/` contains no release workflow; release preparation is operated m
 
 ## README 3.0 & Documentation Human Inspection Preview
 
-- [ ] Generate authentic GitHub-style HTML preview files (`output/github_preview_readme_en.html` / `ja.html`) using official GitHub Markdown API or equivalent parser. — <result or reason>
+- [ ] Generate authentic GitHub-style HTML preview files (EN / JA) using official GitHub Markdown API or equivalent parser. — <result or reason>
 - [ ] Ensure embedded screenshot images (e.g. `./docs/assets/readme/*.png`) resolve correctly via `<base href="../../">` or automated asset copying, guaranteeing zero 404 broken images when opened in browser. — <result or reason>
 - [ ] Provide browser-accessible links to the user for human inspection before PR creation. — <result or reason>
 - [ ] Confirm that markdown elements (horizontal rules `---`, badges, code blocks, tables, images, anchor links) render cleanly without broken layout or raw syntax leaking. — <result or reason>

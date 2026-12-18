@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-version" content="3.2.3">
+    <meta name="app-version" content="3.2.4">
     <title>Documentation — FIRE Monte Carlo Simulator</title>
     <meta name="description" content="Documentation for the FIRE Monte Carlo Simulator: guides, reference, and technical explanations.">
     <link rel="icon" href="data:,">
@@ -20,6 +20,39 @@
         /* ============================================================
            docs.html – scoped styles
         ============================================================ */
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url('css/fonts/Inter-400.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 600;
+            font-display: swap;
+            src: url('css/fonts/Inter-600.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: url('css/fonts/Inter-700.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 800;
+            font-display: swap;
+            src: url('css/fonts/Inter-800.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+
         *, *::before, *::after { box-sizing: border-box; }
 
         body {
@@ -48,6 +81,9 @@
             font-weight: 800;
             text-decoration: none;
             white-space: nowrap;
+        }
+        .app-title {
+            color: #a5b4fc;
         }
         #docs-topbar .back-link {
             font-size: 0.8rem;
@@ -156,6 +192,7 @@
         }
 
         /* Prose styles */
+        #docs-content h1, #docs-content h2, #docs-content h3, #docs-content h4 { scroll-margin-top: 72px; }
         #docs-content h1 { font-size: 1.75rem; font-weight: 800; color: #e2e8f0; margin: 0 0 1.25rem; line-height: 1.2; }
         #docs-content h2 { font-size: 1.2rem; font-weight: 700; color: #c7d2fe; margin: 2rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid rgba(99,102,241,0.2); }
         #docs-content h3 { font-size: 1rem; font-weight: 600; color: #a5b4fc; margin: 1.5rem 0 0.5rem; }

@@ -5,6 +5,22 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.4] - 2026-12-19
+
+### 修正
+- **分析タブ目標テーブルの下側フラット区間タイブレーク破綻・符号反転バグ修正**: `src/analysis-ui.ts`（`updateTargetTableContent()`）のソートを `factorValue` 昇順（同値タイブレーク: `metricValue` 昇順）へ改訂し、`targetValue` を跨ぐ全隣接区間 `[a, b]` から補間候補を算出（平坦区間 `denom === 0` は `baseVal` 最近接端点を選択）、全候補から `Math.abs(candidate - baseVal)` 最小を厳密不等号 `dist < bestDist` で決定論的に採用するよう修正しました。下側フラット（`final_p10_jpy = 0`・`worst10_max_dd = -1.0`）および境界クランプ片側フラット（`drawdown_trigger_pct`）での符号反転・誤補間を解消しました。
+- **自動自由度パネルの `volatility = 0` 誤表示・ステッパー `NaN` 化・整数欄小数残存の修正**: `src/app/ui-helpers.ts`（`updateDfPanel()`）を `Math.max(0, safeNumber(volatilityInput.value, DEFAULTS.volatility))` へ修正し、`volatility = 0` 時に `calcAutoDf(0) = 30.0` を正しく表示するよう改善しました。`setupHybridInputs()` に共通ヘルパー `parseOrRestoreStepperValue()` を抽出し、空文字・空白（`Number("") === 0` の落とし穴回避）および不正文字列でのステッパー操作時に `"NaN"` が書き込まれないよう保護しました。あわせて `index.html` の `#simYearsNum` / `#simPathsNum` に `data-integer-only="true"` を付与しました（`<head>` 内ブート時インライン `<script>` および CSP ハッシュは無変更維持）。
+- **Docs ビューアの Inter フォント読み込み・タイトル色・見出しスクロール余白・80ms タイマー世代ガード**: `docs.html` の `<style>` 内に `Inter`（`400 / 600 / 700 / 800`、`url('css/fonts/Inter-*.woff2')`）の `@font-face`、`.app-title`（`#a5b4fc`）、および `#docs-content h1..h4 { scroll-margin-top: 72px; }` を追加し、Vite 8 ビルド後の `dist/client/docs.html` で `<link rel="preload">` と `@font-face` のハッシュ URL が完全一致するよう修正しました。また `src/docs-app.ts` の 80ms ハッシュスクロールタイマー冒頭に `if (reqId !== loadRequestId) return;` を追加し、高速遷移時の旧ハッシュ誤スクロールを防止しました。
+- **比較タブ実行中 `#commonSeedToggle` ロックおよび変換層 `simYears` クランプ対称化**: `src/comparison-ui.ts` にて実行中（`isRunning`）の `#commonSeedToggle` を `disabled` 化し、外側 `<label>` も `opacity-50 cursor-not-allowed` へ切り替えて視覚統一しました。また `src/comparison-runner.ts`（`convertComparisonParamsToLegacy()`）および `src/analysis-runner.ts`（`convertToLegacyParams()`）で `Math.max(1, Math.round(safeNumber(..., DEFAULTS.simYears)))` を先に算出してから `clampExpenseChangeYear()` へ渡す評価順序へ統一しました。
+
+### 変更
+- **未使用コード清掃およびドキュメント同期**: `src/comparison-ui.ts` の未使用 import 4 件（`getParamsFromInputs`, `formatPercent`, `formatYears`, `formatNumber`）と `OutputRowDef` / `OUTPUT_ROWS` の未使用プロパティ 2 件（`unitKey`, `isPercentage`）を削除しました。あわせて `docs/explanation/analysis-methodology.md`・`docs/reference/parameter-reference.md`・`docs/internal/testing-guide.md`（Section 1.1 および最新テスト件数）・`docs/internal/release-checklist.template.md`（README プレビュー中立表現）を実装実態へ同期しました。
+
+### 追加
+- **回帰テストスイート拡充（554 テスト）**: 新設 `tests/unit/ui-helpers-stepper.test.ts` および既存 5 スイート（`tests/integration/analysis-ui.test.ts`, `tests/integration/comparison-ui.test.ts`, `tests/unit/docs-render.test.ts`, `tests/unit/comparison-runner.test.ts`, `tests/unit/analysis-runner.test.ts`）に計 11 件の回帰テストを追加し、全 53 ファイル / 554 ケース（カバレッジ Stmts 99.36% / Branch 96.55% / Funcs 100% / Lines 99.87%）へ拡充しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.3 とビット単位で完全に一致します。**
+
 ## [v3.2.3] - 2026-12-18
 
 ### 修正

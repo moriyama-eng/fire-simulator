@@ -503,6 +503,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const hash = window.location.hash;
     if (hash) {
       setTimeout(() => {
+        if (reqId !== loadRequestId) return;
         scrollToHashTarget(hash);
       }, 80);
     } else {

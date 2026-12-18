@@ -10,13 +10,13 @@
 
 ## 1. Test Overview
 
-This project uses two layers of automated testing with Vitest + jsdom across 52 TypeScript test files.
+This project uses two layers of automated testing with Vitest + jsdom across 53 TypeScript test files.
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 45 files (467 test cases) |
-| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (76 test cases) |
-| **Total** | `tests/` | Vitest | Full test suite coverage | **52 files (543 test cases)** |
+| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 46 files (473 test cases) |
+| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (81 test cases) |
+| **Total** | `tests/` | Vitest | Full test suite coverage | **53 files (554 test cases)** |
 
 ### 1.1 Test Target Module Map
 
@@ -30,14 +30,14 @@ src/core/
 ├── simulation.ts        → tests/unit/simulation.test.ts, tests/unit/simulation-edge-cases.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── state.ts             → tests/integration/ui-state.test.ts, tests/unit/core-state.test.ts
 ├── url.ts               → tests/unit/url.test.ts, tests/integration/query-params.test.ts
-├── factors.ts           → tests/unit/analysis-runner.test.ts
+├── factors.ts           → tests/unit/analysis-runner.test.ts, tests/unit/analysis-state.test.ts
 └── headless-params.ts   → tests/unit/headless.test.ts
 
 src/app/
 ├── charts.ts            → tests/unit/chart-helpers.test.ts, tests/integration/belowinit-charts.test.ts
 ├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/save-image.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── actions-url-options.ts → tests/unit/actions-url-options.test.ts
-├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts, tests/unit/ui-helpers-expense-change.test.ts, tests/unit/ui-helpers-lang-lock.test.ts, tests/unit/ui-helpers-tooltip.test.ts
+├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts, tests/unit/ui-helpers-expense-change.test.ts, tests/unit/ui-helpers-lang-lock.test.ts, tests/unit/ui-helpers-stepper.test.ts, tests/unit/ui-helpers-tooltip.test.ts
 ├── summary.ts           → tests/unit/summary.test.ts
 └── init.ts              → tests/integration/init-dirty.test.ts
 

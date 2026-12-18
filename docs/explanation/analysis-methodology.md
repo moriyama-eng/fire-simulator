@@ -13,13 +13,14 @@ The Analysis tab runs a one-factor-at-a-time (OAT) sensitivity analysis. For eac
 Each factor is varied across 5 levels: `[-2, -1, 0, +1, +2]` (defined in `src/analysis-runner.ts`).
 
 - **Level 0** is the baseline. It is **skipped** during the loop because the baseline simulation has already been run separately and its results are stored as `baseScenario`. Only levels `[-2, -1, +1, +2]` produce new simulations — a total of 4 simulations per factor.
-- The value applied at each level is: `baseValue + factor.step × level` (in UI units).
+- The value applied at each level is clamped to the factor's UI-unit domain via `clampFactorValue(factor.key, baseValue + factor.step * level)` using `FACTOR_BOUNDS` (`src/core/factors.ts`).
 
 From `src/analysis-runner.ts`:
 ```typescript
 for (const level of [-2, -1, 0, 1, 2]) {
     if (level === 0) continue; // Skip baseline (already executed)
-    applyFactorChange(modifiedEp, factor, baseValue + factor.step * level);
+    const clampedUiValue = AS.clampFactorValue(factor.key, baseValue + factor.step * level);
+    applyFactorChange(modifiedEp, factor, clampedUiValue);
     ...
 }
 ```
@@ -47,15 +48,23 @@ The 10 factors and their steps are listed in [Metrics Glossary](../reference/met
 
 The "Target Table" shows how much each factor must change to move a chosen metric (e.g., success rate) by a target improvement (e.g., +5 percentage points).
 
-The calculation uses **linear interpolation** between the two adjacent scenario points that bracket the target value:
+The calculation sorts the 5 scenario points (base + 4 clamped variants) in ascending order of **`factorValue`** and scans all adjacent intervals `[a, b]` that bracket `targetValue` (`Math.min(a.metricValue, b.metricValue) <= targetValue <= Math.max(a.metricValue, b.metricValue)`):
+
+- When `denom = b.metricValue - a.metricValue` is non-zero, linear interpolation computes `candidate = a.factorValue + ((targetValue - a.metricValue) / denom) * (b.factorValue - a.factorValue)`.
+- When `denom === 0` (flat or boundary-clamped duplicate plateau), the endpoint closer to `baseVal` (`|a.factorValue - baseVal| <= |b.factorValue - baseVal|`) is selected without division by zero.
+- Across all bracketing candidates, the candidate minimizing `Math.abs(candidate - baseVal)` is chosen using a strict inequality (`dist < bestDist`) so equidistant two-solution ties deterministically prefer the smaller `factorValue`.
 
 From `src/analysis-ui.ts`:
 ```typescript
-const fraction = (targetValue - lower.metricValue) / (upper.metricValue - lower.metricValue);
-const requiredFactorValue = lower.factorValue + fraction * (upper.factorValue - lower.factorValue);
+points.sort((a, b) => (a.factorValue - b.factorValue) || (a.metricValue - b.metricValue));
+// Scan all adjacent bracketing intervals [a, b]:
+const denom = b.metricValue - a.metricValue;
+const candidate = denom === 0
+    ? (Math.abs(a.factorValue - baseVal) <= Math.abs(b.factorValue - baseVal) ? a.factorValue : b.factorValue)
+    : a.factorValue + ((targetValue - a.metricValue) / denom) * (b.factorValue - a.factorValue);
 ```
 
-If the target is outside the range of the 5 scenario points (base + 4 variants), the row shows "Out of range."
+If no adjacent interval brackets `targetValue` (strictly outside all scenario metric ranges), the row shows "Out of range."
 
 ## Trend Judgment (Compare Cards)
 

@@ -7,9 +7,9 @@ import type { AggregatedMetrics } from './types/simulation.js';
 import type { SortableInstance } from './types/global.js';
 import { runAllScenarios } from './comparison-runner.js';
 import { initTooltips } from './app/ui-helpers.js';
-import { getParamsFromInputs, calcAutoDf } from './core/params.js';
+import { calcAutoDf } from './core/params.js';
 import { getCurrentSimParams } from './params-accessor.js';
-import { t, getLanguage, formatCurrency, formatPercent, formatYears, formatNumber } from './i18n.js';
+import { t, getLanguage, formatCurrency } from './i18n.js';
 
 let runningState: { current: number; total: number } | null = null;
 export interface ParamRowDef {
@@ -30,11 +30,9 @@ export interface ParamRowDef {
 interface OutputRowDef {
     key: string;
     labelKey: string;
-    unitKey: string;
     tooltipKey: string;
     getValue: (r: AggregatedMetrics | null | undefined) => number | undefined;
     format: (v: number | undefined) => string | null;
-    isPercentage: boolean;
 }
 
 
@@ -78,11 +76,11 @@ const PARAM_ROWS: ParamRowDef[] = [
 
 // ----- Output row definitions -----
 const OUTPUT_ROWS: OutputRowDef[] = [
-    { key: 'success_rate', labelKey: 'summary.successRate', unitKey: 'unit.percent', tooltipKey: 'summary.successRate.tooltip', getValue: (r) => r?.successRate, format: (v) => v !== undefined ? v.toFixed(1) + '%' : null, isPercentage: true },
-    { key: 'final_median', labelKey: 'summary.finalMedian', unitKey: 'unit.oku', tooltipKey: 'comparison.finalMedian.tooltip', getValue: (r) => r?.finalMedian, format: (v) => v !== undefined ? formatCurrency(v, '\u5104\u5186') : null, isPercentage: false },
-    { key: 'target_maintain_rate', labelKey: 'summary.targetMaintainRate', unitKey: 'unit.percent', tooltipKey: 'summary.targetMaintainRate.tooltip', getValue: (r) => r?.targetAssetMaintainRate, format: (v) => v !== undefined ? v.toFixed(1) + '%' : null, isPercentage: true },
-    { key: 'worst10_max_dd', labelKey: 'analysis.compare.headers.worst10MaxDd', unitKey: 'unit.percent', tooltipKey: 'analysis.compare.headers.worst10MaxDd.tooltip', getValue: (r) => r?.worst10MaxDd, format: (v) => v !== undefined ? (v * 100).toFixed(1) + '%' : null, isPercentage: true },
-    { key: 'median_max_uw', labelKey: 'comparison.median_max_uw', unitKey: 'unit.years', tooltipKey: 'comparison.medianMaxUw.tooltip', getValue: (r) => r?.medianMaxUw, format: (v) => v !== undefined ? (v / 12).toFixed(1) + ' ' + t('unit.years') : null, isPercentage: false },
+    { key: 'success_rate', labelKey: 'summary.successRate', tooltipKey: 'summary.successRate.tooltip', getValue: (r) => r?.successRate, format: (v) => v !== undefined ? v.toFixed(1) + '%' : null },
+    { key: 'final_median', labelKey: 'summary.finalMedian', tooltipKey: 'comparison.finalMedian.tooltip', getValue: (r) => r?.finalMedian, format: (v) => v !== undefined ? formatCurrency(v, '\u5104\u5186') : null },
+    { key: 'target_maintain_rate', labelKey: 'summary.targetMaintainRate', tooltipKey: 'summary.targetMaintainRate.tooltip', getValue: (r) => r?.targetAssetMaintainRate, format: (v) => v !== undefined ? v.toFixed(1) + '%' : null },
+    { key: 'worst10_max_dd', labelKey: 'analysis.compare.headers.worst10MaxDd', tooltipKey: 'analysis.compare.headers.worst10MaxDd.tooltip', getValue: (r) => r?.worst10MaxDd, format: (v) => v !== undefined ? (v * 100).toFixed(1) + '%' : null },
+    { key: 'median_max_uw', labelKey: 'comparison.median_max_uw', tooltipKey: 'comparison.medianMaxUw.tooltip', getValue: (r) => r?.medianMaxUw, format: (v) => v !== undefined ? (v / 12).toFixed(1) + ' ' + t('unit.years') : null },
 ];
 
 // ----- Helper functions (currency conversion and boundary value conversion) -----
@@ -356,8 +354,8 @@ export function renderComparisonTab(): void {
                 <label class="text-xs text-slate-300">${t('seed.label')}</label>
                 <div class="flex items-center gap-1.5">
                     <span class="text-xs text-slate-300 font-medium">${t('seed.fixed')}</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="commonSeedToggle" class="sr-only peer" ${isSeedRandom ? 'checked' : ''}>
+                    <label class="relative inline-flex items-center ${isRunning ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
+                        <input type="checkbox" id="commonSeedToggle" class="sr-only peer" ${isSeedRandom ? 'checked' : ''} ${isRunning ? 'disabled' : ''}>
                         <div class="toggle-bg w-7 h-3.5 bg-slate-600 rounded-full peer peer-checked:bg-purple-600"></div>
                         <div class="toggle-dot absolute left-[2px] top-[2px] w-2.5 h-2.5 bg-white rounded-full peer-checked:translate-x-3.5"></div>
                     </label>
