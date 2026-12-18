@@ -341,20 +341,45 @@ function updateTargetTableContent(
                 metricValue: r.metrics[metric]
             }))
         ];
-        points.sort((a, b) =>
-            (a.metricValue - b.metricValue) ||
-            (Math.abs(a.factorValue - baseVal) - Math.abs(b.factorValue - baseVal))
-        );
+        // Sort points by factorValue ascending (tie-break by metricValue ascending)
+        points.sort((a, b) => (a.factorValue - b.factorValue) || (a.metricValue - b.metricValue));
 
-        const minMetric = points[0].metricValue;
-        const maxMetric = points[points.length - 1].metricValue;
-        if (targetValue < minMetric || targetValue > maxMetric) {
+        // Scan all adjacent intervals bracketing targetValue and pick the candidate nearest to baseVal
+        let bestCandidate: number | null = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < points.length - 1; i++) {
+            const a = points[i];
+            const b = points[i + 1];
+            const lo = Math.min(a.metricValue, b.metricValue);
+            const hi = Math.max(a.metricValue, b.metricValue);
+            if (targetValue < lo || targetValue > hi) continue;
+
+            const denom = b.metricValue - a.metricValue;
+            let candidate: number;
+            if (denom === 0) {
+                candidate = Math.abs(a.factorValue - baseVal) <= Math.abs(b.factorValue - baseVal)
+                    ? a.factorValue
+                    : b.factorValue;
+            } else {
+                const fraction = (targetValue - a.metricValue) / denom;
+                candidate = a.factorValue + fraction * (b.factorValue - a.factorValue);
+            }
+
+            const dist = Math.abs(candidate - baseVal);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestCandidate = candidate;
+            }
+        }
+
+        const isCurrencyFactor = factor.unitKey === 'unit.oku' || factor.unitKey === 'unit.man';
+        const isEnglish = getLanguage() === 'en';
+        const skipUnit = isEnglish && factor.unitKey === 'unit.multiplier';
+        const showUnit = !skipUnit && ((getLanguage() === 'ja') || !isCurrencyFactor);
+        const unitSuffix = showUnit ? ` ${t(factor.unitKey)}` : '';
+
+        if (bestCandidate === null) {
             // Out of range
-            const isCurrencyFactor = factor.unitKey === 'unit.oku' || factor.unitKey === 'unit.man';
-            const isEnglish = getLanguage() === 'en';
-            const skipUnit = isEnglish && factor.unitKey === 'unit.multiplier';
-            const showUnit = !skipUnit && ((getLanguage() === 'ja') || !isCurrencyFactor);
-            const unitSuffix = showUnit ? ` ${t(factor.unitKey)}` : '';
             html += `<tr class="border-b border-slate-700/30">
                 <td class="p-2 font-medium text-slate-200">${t(`analysis.factors.${factor.key}`)}</td>
                 <td class="p-2 text-right text-slate-300">${fmtFactorVal(factor, baseVal)}${unitSuffix}</td>
@@ -362,27 +387,10 @@ function updateTargetTableContent(
                 <td></td>
             </tr>`;
         } else {
-            let lower = points[0];
-            let upper = points[points.length - 1];
-            for (let i = 0; i < points.length - 1; i++) {
-                if (targetValue >= points[i].metricValue && targetValue <= points[i + 1].metricValue) {
-                    lower = points[i];
-                    upper = points[i + 1];
-                    break;
-                }
-            }
-            const denom = upper.metricValue - lower.metricValue;
-            const fraction = denom === 0 ? 0 : (targetValue - lower.metricValue) / denom;
-            const requiredFactorValue = lower.factorValue + fraction * (upper.factorValue - lower.factorValue);
+            const requiredFactorValue = bestCandidate;
             const delta = requiredFactorValue - baseVal;
             const deltaColor = delta > 0 ? 'text-emerald-400' : 'text-rose-400';
             const deltaPrefix = delta >= 0 ? '+' : '';
-            // Conditional display of unit (hide unit in English mode for currency-attribute factors)
-            const isCurrencyFactor = factor.unitKey === 'unit.oku' || factor.unitKey === 'unit.man';
-            const isEnglish = getLanguage() === 'en';
-            const skipUnit = isEnglish && factor.unitKey === 'unit.multiplier';
-            const showUnit = !skipUnit && ((getLanguage() === 'ja') || !isCurrencyFactor);
-            const unitSuffix = showUnit ? ` ${t(factor.unitKey)}` : '';
             html += `<tr class="border-b border-slate-700/30">
                 <td class="p-2 font-medium text-slate-200">${t(`analysis.factors.${factor.key}`)}</td>
                 <td class="p-2 text-right text-slate-300">${fmtFactorVal(factor, baseVal)}${unitSuffix}</td>

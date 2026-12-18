@@ -182,6 +182,92 @@ describe('docs-render DOM tree builder', () => {
       expect(src).toContain('activeFetchController.abort()');
       expect(src).toContain('if (reqId !== loadRequestId) return;');
     });
+
+    it('skips stale 80ms hash scroll timer when a newer loadDoc navigation supersedes it', async () => {
+      document.body.innerHTML = `
+        <div id="nav-list"></div>
+        <div id="toc-section"></div>
+        <div id="docs-loading"></div>
+        <article id="docs-content" style="display:none;"></article>
+        <div id="not-found-card" style="display:none;"></div>
+      `;
+
+      const manifest = {
+        categories: [
+          {
+            id: 'guide',
+            label: 'Guide',
+            docs: [
+              { id: 'overview', title: 'Overview' },
+              { id: 'getting-started', title: 'Getting Started' },
+            ],
+          },
+        ],
+      };
+
+      const fetchMock = vi.fn(async (url: string) => {
+        if (url.endsWith('docs/manifest.json')) {
+          return { ok: true, json: async () => manifest };
+        }
+        if (url.endsWith('docs/guide/overview.md')) {
+          return { ok: true, text: async () => '# Overview\n\n## First Section\n\nBody' };
+        }
+        if (url.endsWith('docs/guide/getting-started.md')) {
+          // Include the same heading slug (#first-section) so the test genuinely fails if the generation guard is removed
+          return { ok: true, text: async () => '# Getting Started\n\n## First Section\n\n## Second Section\n\nBody' };
+        }
+        return { ok: false, status: 404, text: async () => '' };
+      });
+
+      const scrollToSpy = vi.fn();
+      const scrollIntoViewSpy = vi.fn();
+      const origScrollIntoView = Element.prototype.scrollIntoView;
+
+      vi.useFakeTimers();
+      vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('scrollTo', scrollToSpy);
+      Element.prototype.scrollIntoView = scrollIntoViewSpy;
+
+      try {
+        history.replaceState(null, '', '/docs.html?doc=guide/overview');
+        vi.resetModules();
+        await import('../../src/docs-app.js');
+
+        // Flush init() microtasks so manifest is loaded and initial doc finishes
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const loadDocFn = (window as unknown as { __loadDoc?: (id: string) => void }).__loadDoc;
+        expect(typeof loadDocFn).toBe('function');
+
+        // 1st navigation with hash -> schedules 80ms timer for #first-section
+        history.replaceState(null, '', '/docs.html?doc=guide/overview#first-section');
+        loadDocFn!('guide/overview');
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        // Advance only 40ms (< 80ms), then trigger 2nd navigation without hash
+        vi.advanceTimersByTime(40);
+        history.replaceState(null, '', '/docs.html?doc=guide/getting-started');
+        loadDocFn!('guide/getting-started');
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        // Advance past the 80ms timer of the superseded 1st navigation
+        vi.advanceTimersByTime(100);
+        expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+      } finally {
+        Element.prototype.scrollIntoView = origScrollIntoView;
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        history.replaceState(null, '', '/');
+        delete (window as unknown as { __loadDoc?: unknown }).__loadDoc;
+      }
+    });
   });
 
   describe('scrollToHashTarget', () => {

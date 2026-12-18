@@ -133,6 +133,40 @@ describe('comparison-runner', () => {
             expect(legacy.guardrailRelease).toBe(-10);
             expect(legacy.guardrailReduction).toBe(-100);
         });
+
+        it('normalizes simYears with safeNumber and integer >= 1 clamp before clamping expenseChangeYear', () => {
+            const decimalLegacy = convertComparisonParamsToLegacy(
+                makeMockScenarioInputs({ simYears: 15.7, expenseChangeEnabled: true, expenseChangeYear: 20 }),
+                123456,
+                10000
+            );
+            expect(decimalLegacy.simYears).toBe(16);
+            expect(decimalLegacy.expenseChangeYear).toBe(16);
+
+            const zeroLegacy = convertComparisonParamsToLegacy(
+                makeMockScenarioInputs({ simYears: 0, expenseChangeEnabled: true, expenseChangeYear: 10 }),
+                123456,
+                10000
+            );
+            expect(zeroLegacy.simYears).toBe(1);
+            expect(zeroLegacy.expenseChangeYear).toBe(2);
+
+            const negLegacy = convertComparisonParamsToLegacy(
+                makeMockScenarioInputs({ simYears: -5, expenseChangeEnabled: true, expenseChangeYear: 10 }),
+                123456,
+                10000
+            );
+            expect(negLegacy.simYears).toBe(1);
+            expect(negLegacy.expenseChangeYear).toBe(2);
+
+            const nanLegacy = convertComparisonParamsToLegacy(
+                makeMockScenarioInputs({ simYears: Number.NaN, expenseChangeEnabled: true, expenseChangeYear: 25 }),
+                123456,
+                10000
+            );
+            expect(nanLegacy.simYears).toBe(30);
+            expect(nanLegacy.expenseChangeYear).toBe(25);
+        });
     });
 
     describe('runAllScenarios', () => {

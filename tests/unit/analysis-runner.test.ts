@@ -323,4 +323,38 @@ describe('runAnalysis guard errors and level params', () => {
     expect(result.simDfNum).toBe(2.5);
     expect(result.targetAssetRatio).toBe(500);
   });
+
+  it('normalizes simYears with safeNumber and integer >= 1 clamp before clamping expenseChangeYear', () => {
+    const decimalRes = convertToLegacyParams(makeBaseEffectiveParams({
+      simYears: 15.7,
+      expenseChangeToggle: true,
+      expenseChangeYear: 20,
+    }));
+    expect(decimalRes.simYears).toBe(16);
+    expect(decimalRes.expenseChangeYear).toBe(16);
+
+    const zeroRes = convertToLegacyParams(makeBaseEffectiveParams({
+      simYears: 0,
+      expenseChangeToggle: true,
+      expenseChangeYear: 10,
+    }));
+    expect(zeroRes.simYears).toBe(1);
+    expect(zeroRes.expenseChangeYear).toBe(2);
+
+    const negRes = convertToLegacyParams(makeBaseEffectiveParams({
+      simYears: -5,
+      expenseChangeToggle: true,
+      expenseChangeYear: 10,
+    }));
+    expect(negRes.simYears).toBe(1);
+    expect(negRes.expenseChangeYear).toBe(2);
+
+    const nanRes = convertToLegacyParams(makeBaseEffectiveParams({
+      simYears: Number.NaN,
+      expenseChangeToggle: true,
+      expenseChangeYear: 25,
+    }));
+    expect(nanRes.simYears).toBe(30);
+    expect(nanRes.expenseChangeYear).toBe(25);
+  });
 });

@@ -5,6 +5,22 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.4] - 2026-12-19
+
+### Fixed
+- **Analysis Tab Target Table Lower-Flat Tie-Break & Sign-Inversion Fix**: Updated `updateTargetTableContent()` in `src/analysis-ui.ts` to sort scenario points by `factorValue` ascending (tie-breaking by `metricValue` ascending), scan all adjacent intervals `[a, b]` bracketing `targetValue`, select the endpoint closer to `baseVal` on zero-slope (`denom === 0`) segments, and pick the candidate minimizing `Math.abs(candidate - baseVal)` with a strict inequality (`dist < bestDist`) for deterministic tie-breaking. Eliminates sign inversion and mis-interpolation on lower-flat plateaus (e.g., `final_p10_jpy = 0`, `worst10_max_dd = -1.0`) and boundary-clamped one-sided flats (e.g., `drawdown_trigger_pct`).
+- **Auto-DF `volatility = 0` Display, Stepper Non-`NaN` Fallback & Integer-Only Rounding**: Updated `updateDfPanel()` in `src/app/ui-helpers.ts` to use `Math.max(0, safeNumber(volatilityInput.value, DEFAULTS.volatility))` so `volatility = 0` accurately renders `calcAutoDf(0) = 30.0` instead of falling back to `18.0`. Extracted `parseOrRestoreStepperValue()` in `setupHybridInputs()` to handle empty, whitespace (`Number("") === 0` pitfall), and invalid text identically across stepper buttons and `blur` without writing `"NaN"`. Added `data-integer-only="true"` to `#simYearsNum` and `#simPathsNum` in `index.html` while keeping the boot-time `<head>` inline `<script>` and CSP hash unchanged.
+- **Docs Viewer Self-Hosted Inter Fonts, Title Color, Sticky Scroll Margin & 80ms Timer Generation Guard**: Added `@font-face` declarations (`400 / 600 / 700 / 800`, `url('css/fonts/Inter-*.woff2')`), `.app-title` (`#a5b4fc`), and `#docs-content h1..h4 { scroll-margin-top: 72px; }` to `docs.html` so Vite 8 resolves `@font-face` and `<link rel="preload">` to identical hashed `./assets/Inter-*.woff2` URLs. Added `if (reqId !== loadRequestId) return;` inside the 80ms hash-scroll timer in `src/docs-app.ts` to prevent stale hash scrolling after rapid navigation.
+- **Comparison Tab Running-Time `#commonSeedToggle` Lock & Runner `simYears` Clamp Symmetry**: Disabled `#commonSeedToggle` and styled its outer `<label>` with `opacity-50 cursor-not-allowed` while `isRunning` is true in `src/comparison-ui.ts`. Normalized `simYears` via `Math.max(1, Math.round(safeNumber(..., DEFAULTS.simYears)))` before passing it to `clampExpenseChangeYear()` in both `convertComparisonParamsToLegacy()` (`src/comparison-runner.ts`) and `convertToLegacyParams()` (`src/analysis-runner.ts`).
+
+### Changed
+- **Unused Symbol Cleanup & Documentation Synchronization**: Removed 4 unused imports (`getParamsFromInputs`, `formatPercent`, `formatYears`, `formatNumber`) and 2 unused `OutputRowDef` / `OUTPUT_ROWS` properties (`unitKey`, `isPercentage`) in `src/comparison-ui.ts`. Synced `docs/explanation/analysis-methodology.md`, `docs/reference/parameter-reference.md`, `docs/internal/testing-guide.md` (Section 1.1 & live counts), and `docs/internal/release-checklist.template.md` (neutral README preview wording).
+
+### Added
+- **Expanded Regression Test Suite (554 Tests)**: Added 11 unit and integration regression tests across new `tests/unit/ui-helpers-stepper.test.ts` and 5 existing suites (`tests/integration/analysis-ui.test.ts`, `tests/integration/comparison-ui.test.ts`, `tests/unit/docs-render.test.ts`, `tests/unit/comparison-runner.test.ts`, `tests/unit/analysis-runner.test.ts`), bringing total coverage to 53 files / 554 cases (99.36% statements / 96.55% branches / 100% functions / 99.87% lines).
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.3 against historical golden fixtures.**
+
 ## [v3.2.3] - 2026-12-18
 
 ### Fixed

@@ -131,7 +131,7 @@ export function updateDfPanel(): void {
         }
         // Update value
         if (volatilityInput && dfAutoDisplayWrapper) {
-            const vol = parseFloat(volatilityInput.value) || 18.0;
+            const vol = Math.max(0, safeNumber(volatilityInput.value, DEFAULTS.volatility));
             const dfVal = calcAutoDf(vol).toFixed(1);
             const wrappedDf = '<span id="autoDfDisplay" class="font-bold text-indigo-300">' + dfVal + '</span>';
             dfAutoDisplayWrapper.innerHTML = t('market.dfAutoDisplay', [wrappedDf]);
@@ -497,6 +497,28 @@ export function setupHybridInputs(): void {
         return Math.min(MAX_PRECISION, Math.max(stepDecimals, valueDecimals));
     }
 
+    // Parse a stepper input value, restoring its default (or min / 0) on empty or invalid text
+    function parseOrRestoreStepperValue(input: HTMLInputElement, min: number): { val: number; restored: boolean } {
+        const cleaned = input.value.replace(/,/g, '').trim();
+        const parsed = cleaned === '' ? NaN : Number(cleaned);
+        if (Number.isFinite(parsed)) {
+            return { val: parsed, restored: false };
+        }
+        const defaultKey = (input.id in INPUT_TO_DEFAULT_KEY)
+            ? INPUT_TO_DEFAULT_KEY[input.id as NumericInputKey]
+            : undefined;
+        let val: number;
+        if (defaultKey !== undefined) {
+            const baseDefault = DEFAULTS[defaultKey];
+            val = (CURRENCY_INPUT_IDS.has(input.id) && getLanguage() === 'en')
+                ? baseDefault / 10
+                : baseDefault;
+        } else {
+            val = Number.isFinite(min) ? min : 0;
+        }
+        return { val, restored: true };
+    }
+
     buttons.forEach(btn => {
         let intervalId: ReturnType<typeof setInterval> | undefined;
         let timeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -520,11 +542,14 @@ export function setupHybridInputs(): void {
             const input = document.getElementById(targetId) as HTMLInputElement | null;
             if (!input) return;
 
-            let val = Number(input.value.replace(/,/g, ''));
             const step = Number(input.getAttribute('step')) || 1;
             const min = parseAttrBound(input, 'min');
             const max = parseAttrBound(input, 'max');
             const isIncrement = btn.classList.contains('increment');
+
+            const parsed = parseOrRestoreStepperValue(input, min);
+            let val = parsed.val;
+            const restored = parsed.restored;
 
             if (isIncrement) {
                 val += step;
@@ -541,7 +566,7 @@ export function setupHybridInputs(): void {
             if (Number.isFinite(min) && val < min) { val = min; clamped = true; }
             if (Number.isFinite(max) && val > max) { val = max; clamped = true; }
 
-            if (clamped) {
+            if (clamped || restored) {
                 flashClampRing(input);
             }
 
@@ -594,27 +619,11 @@ export function setupHybridInputs(): void {
     // Add validation (restore defaults on empty/invalid, clamp to within range) when each input field loses focus
     document.querySelectorAll<HTMLInputElement>('.stepper-input').forEach(input => {
         input.addEventListener('blur', () => {
-            const cleaned = input.value.replace(/,/g, '').trim();
-            const isEmpty = cleaned === '';
-            let val = isEmpty ? NaN : Number(cleaned);
-            let restored = false;
             const min = parseAttrBound(input, 'min');
             const max = parseAttrBound(input, 'max');
-
-            if (!Number.isFinite(val)) {
-                const defaultKey = (input.id in INPUT_TO_DEFAULT_KEY)
-                    ? INPUT_TO_DEFAULT_KEY[input.id as NumericInputKey]
-                    : undefined;
-                if (defaultKey !== undefined) {
-                    const baseDefault = DEFAULTS[defaultKey];
-                    val = (CURRENCY_INPUT_IDS.has(input.id) && getLanguage() === 'en')
-                        ? baseDefault / 10
-                        : baseDefault;
-                } else {
-                    val = Number.isFinite(min) ? min : 0;
-                }
-                restored = true;
-            }
+            const parsed = parseOrRestoreStepperValue(input, min);
+            let val = parsed.val;
+            const restored = parsed.restored;
             if (input.dataset.integerOnly === 'true') {
                 val = Math.round(val);
             }

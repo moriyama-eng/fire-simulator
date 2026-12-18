@@ -265,4 +265,23 @@ describe('comparison-ui integration', () => {
         volInput.dispatchEvent(new Event('change', { bubbles: true }));
         expect(dfInput.value).toBe('6.5');
     });
+
+    it('disables #commonSeedToggle and applies disabled visual classes to its label while running', () => {
+        CS.setIsRunning(true);
+        renderComparisonTab();
+        const runningToggle = document.getElementById('commonSeedToggle') as HTMLInputElement;
+        const runningLabel = runningToggle.closest('label')!;
+        expect(runningToggle.disabled).toBe(true);
+        expect(runningLabel.className).toContain('opacity-50');
+        expect(runningLabel.className).toContain('cursor-not-allowed');
+        expect(runningLabel.className).not.toContain('cursor-pointer');
+
+        CS.setIsRunning(false);
+        renderComparisonTab();
+        const idleToggle = document.getElementById('commonSeedToggle') as HTMLInputElement;
+        const idleLabel = idleToggle.closest('label')!;
+        expect(idleToggle.disabled).toBe(false);
+        expect(idleLabel.className).toContain('cursor-pointer');
+        expect(idleLabel.className).not.toContain('cursor-not-allowed');
+    });
 });

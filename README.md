@@ -161,7 +161,7 @@ The following are intentional scope limitations, not planned future features:
 
 ## Version / Update History
 
-**Current release: v3.2.3**
+**Current release: v3.2.4**
 
 For the full update history, see [CHANGELOG.md](./CHANGELOG.md).
 

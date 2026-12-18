@@ -8,7 +8,9 @@ import {
     clampNonNegative,
     clampNonPositive,
     clampRange,
+    DEFAULTS,
     resolveGuardrailRelease,
+    safeNumber,
 } from './core/params.js';
 import { runSimulation } from './simulation-engine.js';
 import type { SimulationParams } from './types/params.js';
@@ -23,6 +25,7 @@ export type { AnalysisResult, BaseMetrics, ScenarioPoint };
  * This is the inverse conversion relationship to convertToEffectiveParams in app/actions.ts.
  */
 export function convertToLegacyParams(ep: BaseEffectiveParams): SimulationParams {
+    const simYears = Math.max(1, Math.round(safeNumber(ep.simYears, DEFAULTS.simYears)));
     const guardrailToggle = ep.guardrailToggle ?? false;
     const guardrailTrigger = clampNonPositive(ep.guardrailTrigger ?? 0);
     return {
@@ -30,12 +33,12 @@ export function convertToLegacyParams(ep: BaseEffectiveParams): SimulationParams
         initialCashBuffer: ep.cashBufferToggle ? clampNonNegative(ep.initialCashBuffer ?? 0) : 0,
         monthlyExpense: clampNonNegative(ep.monthlyExpense),
         expenseChangeToggle: ep.expenseChangeToggle ?? false,
-        expenseChangeYear: clampExpenseChangeYear(ep.expenseChangeYear, ep.simYears),
+        expenseChangeYear: clampExpenseChangeYear(ep.expenseChangeYear, simYears),
         postChangeMonthlyExpense: clampNonNegative(ep.postChangeMonthlyExpense ?? 200_000),
         expectedReturn: Math.max(-99.99, ep.expectedReturn),
         volatility: clampNonNegative(ep.volatility),
         inflationRate: Math.max(-99.99, ep.inflationRate),
-        simYears: ep.simYears,
+        simYears,
         simPaths: Math.max(5000, Math.min(50000, ep.simPaths)),
         cashBufferToggle: ep.cashBufferToggle ?? false,
         drawdownTrigger: clampNonPositive(ep.drawdownTrigger ?? 0),
