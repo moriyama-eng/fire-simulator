@@ -20,16 +20,17 @@ A more comprehensive guide may be added in a future release as needed.
 
 ## Language
 
-All documentation in `docs/` is written in English.
-Exceptions: `README-ja.md` (Japanese README), `CHANGELOG-ja.md` (Japanese changelog), and the `TRANSLATIONS.ja` values in `src/i18n.ts` (UI strings).
+All repository documentation, source code, comments, JSDoc, commit messages, and PR bodies are written in English.
+Exceptions: `README-ja.md` (Japanese README), `CHANGELOG-ja.md` (Japanese changelog), and the `TRANSLATIONS.ja` values in `src/i18n.ts` (Japanese UI strings).
 
 ## CSS Architecture & Build Pipeline
 
 - **Tailwind CLI (v3.4.17)**: Pre-compiles CSS statically (`npm run build:css`). Tailwind Play CDN (`cdn.tailwindcss.com`) is strictly prohibited.
-- **Source Files**: `css/tailwind.src.css` (Tailwind directives) and `tailwind.config.cjs` (content scanner: `./index.html`, `./docs.html`, `./src/**/*.{ts,js}`).
+- **Source Files**: `css/tailwind.src.css` (Tailwind directives) and `tailwind.config.cjs` (content scanner: `./index.html`, `./src/**/*.{ts,js}`).
 - **Generated Bundle**: `css/tailwind.css` (minified bundle, committed to repository).
 - **Custom App Styles**: `css/style.css` (custom CSS rules, `@font-face` definitions, animations, and non-utility CSS).
-- **Cascade Order in HTML**: `<link rel="stylesheet" href="css/tailwind.css?v=3.2.4">` followed by `<link rel="stylesheet" href="css/style.css?v=3.2.4">`.
+- **Cascade Order in `index.html`**: `<link rel="stylesheet" href="css/tailwind.css?v=3.2.5">` followed by `<link rel="stylesheet" href="css/style.css?v=3.2.5">`.
+- **Styling in `docs.html`**: `docs.html` markup does not use Tailwind utility classes and defines its Inter `@font-face` rules and custom docs viewer styles inside an inline `<style>` block; its entry script (`src/docs-app.ts`) imports `../css/tailwind.css` so Vite bundles Tailwind Preflight/base resets alongside the viewer.
 
 ## Code References
 

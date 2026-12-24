@@ -6,15 +6,17 @@ Users provide inputs including initial assets, monthly spending, expected return
 
 The browser UI supports interactive exploration of results. The headless CLI provides reproducible single-run execution with JSON output.
 
+## Design Philosophy
+
 ### Psychological Load
 
-This simulator is designed around the psychological burden of the drawdown phase — the anxiety of watching invested assets decline after retirement — rather than around maximizing returns. Features such as the cash buffer, spending guardrail, and tail-risk visualization (maximum drawdown / stagnation period) all exist to make this psychological risk tangible and manageable.
+This simulator is designed around the psychological burden of the drawdown phase — the anxiety of watching invested assets decline after retirement — rather than around maximizing returns. Features such as the cash buffer, spending guardrail, and tail-risk visualization (maximum drawdown / underwater period) all exist to make this psychological risk tangible and manageable.
 
 ## Privacy
 
 ### Local Processing
 
-All simulation calculations are performed in the browser. No simulation inputs or results are sent to a server as part of normal simulation execution.
+All simulation calculations run entirely inside your browser via local JavaScript and Web Workers.
 
 ### External Resources
 
@@ -33,7 +35,7 @@ The Share URL feature encodes simulation settings — including parameter values
 
 ### Automatic Transmission
 
-Simulation inputs and results are not automatically uploaded to a server during normal simulation execution.
+No simulation inputs or results are automatically uploaded, logged, or transmitted to any server during normal simulation execution.
 
 ## Deliberate Scope
 
@@ -45,4 +47,4 @@ The following are intentional scope limitations, not planned future features:
 
 ## Disclaimer
 
-This tool was created for personal learning and verification purposes, and does not guarantee future investment performance. The author cannot be held responsible for any damages arising from investment decisions or asset management based on simulation results. Make your final investment decisions at your own responsibility. This does not guarantee the optimal strategy for the type and period of invested assets or individual financial situations.
+This tool was created for personal learning and verification purposes, and does not guarantee future investment performance. The author cannot be held responsible for any damages arising from investment decisions or asset management based on simulation results. You are solely responsible for your final investment decisions. This does not guarantee the optimal strategy for the type and period of invested assets or individual financial situations.

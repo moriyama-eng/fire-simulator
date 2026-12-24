@@ -1,9 +1,20 @@
+// src/url-utils.ts
+// Strict URL normalization and scheme/traversal validation helper for docs links and SVG sanitization.
+
 export interface UrlNormalizeOptions {
+  /** When `true`, allows external `https://` and `mailto:` links only (plaintext `http://` is always rejected). */
   allowExternalHttp?: boolean;
+  /** When `true`, permits root-absolute paths starting with `/`. */
   allowLeadingSlash?: boolean;
+  /** When `true`, allows `..` parent traversal segments for relative Markdown doc links. */
   allowParentTraversal?: boolean;
 }
 
+/**
+ * Iteratively decodes percent-encoding and HTML numeric entities, rejects control characters,
+ * surrogates, protocol-relative URLs, and disallowed schemes, and returns a normalized URL string
+ * or `null` (fail-closed) when unsafe.
+ */
 export function normalizeAndValidateUrl(rawVal: unknown, options: UrlNormalizeOptions = {}): string | null {
   if (typeof rawVal !== 'string') return null;
 
@@ -37,7 +48,7 @@ export function normalizeAndValidateUrl(rawVal: unknown, options: UrlNormalizeOp
       }
     });
     if (surrogateError) {
-      return null; // Surrogate RangeError: fail closed
+      return null; // Disallowed UTF-16 surrogate or invalid code point: fail closed
     }
   }
 
@@ -78,6 +89,7 @@ export function normalizeAndValidateUrl(rawVal: unknown, options: UrlNormalizeOp
 
   // Scheme detection: ^[a-zA-Z][a-zA-Z0-9+.-]*:
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(normalized)) {
+    // Only `https://` and `mailto:` are permitted when `allowExternalHttp` is true; plaintext `http://` is rejected.
     if (options.allowExternalHttp) {
       const lower = normalized.toLowerCase();
       if (lower.startsWith('https://') || lower.startsWith('mailto:')) {

@@ -75,7 +75,7 @@ const domSnippet = readFileSync('tests/fixtures/dom-snippet.html', 'utf-8');
 document.body.innerHTML = `
     <div id="simulationTab">
         ${domSnippet}
-        <!-- Gray-out target panels required for app.ts initialization -->
+        <!-- Gray-out target panels required for app/init.ts initialization -->
         <div id="tDistParams"></div>
         <div id="guardrailParams"></div>
         <div id="cashBufferParams"></div>
@@ -88,7 +88,7 @@ document.body.innerHTML = `
         <canvas id="sellChartCanvas"></canvas>
         <input type="checkbox" id="logScaleToggle">
     </div>
-    <!-- Define all elements rendered asynchronously in analysis-ui (fundamental workaround for Unhandled Rejection) -->
+    <!-- Analysis tab containers used by DOM initialization -->
     <div id="analysisTab">
         <div id="card1Summary"></div>
         <div id="card1Detail" class="hidden"></div>
@@ -112,11 +112,11 @@ document.body.innerHTML = `
     <div id="tooltip-container"></div>
 `;
 
-// Import app.ts only once with DOM constructed
+// Import app entry module once with DOM constructed (wires app/init.ts)
 await import('../../src/app.js');
 
 // After load is complete, explicitly dispatch DOMContentLoaded to trigger
-// event registration and initialization in the DOMContentLoaded listener in app.ts
+// event registration and initialization in app/init.ts
 document.dispatchEvent(new Event('DOMContentLoaded'));
 
 describe('Below-Initial charts integration', () => {

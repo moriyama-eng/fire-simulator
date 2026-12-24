@@ -16,7 +16,7 @@ When releasing a new version, please perform manual verification using the follo
 
 - Run commands from the repository root.
 - Overwrite `docs/internal/release-checklist.md` with a copy of `docs/internal/release-checklist.template.md`. On Windows the canonical command is `Copy-Item docs/internal/release-checklist.template.md docs/internal/release-checklist.md -Force`. On non-Windows: `cp docs/internal/release-checklist.template.md docs/internal/release-checklist.md`. Do not use unforced `cp` on Windows.
-- Change only the H1 `(template)` → `(vX.Y.Z)` and, if needed, the CLI heading. Do not global-replace the path `release-checklist.template.md`.
+- Change only the H1 `(template)` → `(vX.Y.Z)`. Do not global-replace the path `release-checklist.template.md`.
 - Do not blank the working ticket by hand. A full-file replacement each release preparation is expected and is not a regression.
 - Then fill Release Scope and record only items you actually ran. Remaining `[ ]` rows are allowed at the end of release preparation.
 
@@ -79,20 +79,17 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] Features contains exactly 8 fixed items — <result or reason>
 - [ ] Privacy contains exactly 4 semantic sections — <result or reason>
 - [ ] Deliberate Scope contains exactly 3 intentional limitations — <result or reason>
-- [ ] Documentation Gateway contains all required destinations — <result or reason>
+- [ ] Documentation Gateway in both READMEs matches `docs/manifest.json` and required destinations (verify directly against `docs/manifest.json`, not solely via `tests/unit/readme-parity.test.ts`) — <result or reason>
 - [ ] #currency-semantics anchor resolves — <result or reason>
 - [ ] README screenshot asset exists at docs/assets/readme/fire-simulator-overview.png — <result or reason>
-- [ ] Current release marker in both README files is the target release version — <result or reason>
-- [ ] Disclaimer unchanged — <result or reason>
-- [ ] License unchanged — <result or reason>
+- [ ] Disclaimer and License sections are accurate and synchronized across `README.md`, `README-ja.md`, and `docs/guide/overview.md` — <result or reason>
 
 ## Documentation Integrity
 - [ ] All README documentation links resolve — <result or reason>
 - [ ] No forbidden obsolete documentation path is used by current README links — <result or reason>
 - [ ] testing-guide.md matches actual test structure — <result or reason>
 - [ ] cli-usage.md examples match current CLI implementation and default/fixed-rate conventions (`tests/unit/cli-docs-parity.test.ts` PASS) — <result or reason>
-- [ ] No stale current-version marker remains — <result or reason>
-- [ ] CHANGELOG EN/JA latest entries describe the target release — <result or reason>
+- [ ] No stale current-version marker remains across active version surfaces (excluding historical `CHANGELOG*.md` entries) — <result or reason>
 - [ ] docs/guide/overview.md is content-consistent with README.md source sections (Overview, Psychological Load, Privacy, Deliberate Scope, Disclaimer); README.md is the single source of truth and overview.md is synced one-way (developer-only sections such as Features / CLI / License / Documentation are intentionally excluded) — <result or reason>
 - [ ] Confirm no internal agent/orchestration markers (e.g. internal workflow tokens, scratch paths, local-only directives) leaked into git-tracked public documentation or source diffs — <result or reason>
 
@@ -109,14 +106,14 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] The summary card displays the success rate, final total assets median, and target asset maintenance probability — <result or reason>
 - [ ] The total assets progression graph is rendered — <result or reason>
 - [ ] The downside focus toggle works (show only 50% or below) — <result or reason>
-- [ ] "Save image" succeeds — <result or reason>
+- [ ] "Save Image" succeeds — <result or reason>
 - [ ] "Post to X" generates the correct URL — <result or reason>
-- [ ] "Open another tab with the same conditions" works — <result or reason>
-- [ ] "Copy analysis result URL link" works — <result or reason>
+- [ ] "Open same conditions in new tab" works — <result or reason>
+- [ ] "Copy result URL" works — <result or reason>
 
 ## Simulation Tab (New Risk Indicator Graphs)
-- [ ] The "Probability of continued period below initial total assets" graph is rendered correctly — <result or reason>
-- [ ] The "Probability of consecutive risk asset sell period when below initial total assets" graph is rendered correctly — <result or reason>
+- [ ] The "Duration Below Initial Assets Probability" graph is rendered correctly — <result or reason>
+- [ ] The "Consecutive Risk-Asset Sales While Below Initial Assets Probability" graph is rendered correctly — <result or reason>
 - [ ] The tooltip (ℹ️ icon) for the new graphs is displayed correctly in both Japanese and English — <result or reason>
 - [ ] The X-axis and Y-axis labels for the new graphs are displayed in the correct units (years/%) — <result or reason>
 - [ ] The period and probability are displayed correctly when hovering the tooltip on the new graphs — <result or reason>
@@ -130,7 +127,7 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] "Run Analysis" displays the comparison table — <result or reason>
 - [ ] The target table is displayed correctly — <result or reason>
 - [ ] Switching the evaluation metric updates the table and labels — <result or reason>
-- [ ] Deselecting all factors displays "Please select a factor" — <result or reason>
+- [ ] Deselecting all factors disables "Run Analysis" and hides result cards (and programmatic run without factors reports `"No factors selected."`) — <result or reason>
 - [ ] The "Edit conditions in Simulation tab" button switches tabs — <result or reason>
 
 ## Comparison Tab
@@ -168,9 +165,9 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] Variable declaration check: Confirm that no `ReferenceError` occurs in the browser's developer console (in particular, that no `comparisonTabBtn` undefined error occurs) — <result or reason>
 - [ ] Language switch double-execution prevention: Confirm that even if the language switch button is clicked multiple times, redraws are not executed in duplicate — <result or reason>
 - [ ] Final confirmation of table closing tags: Confirm that the order of `</tr></tbody></table></div>` is correct in the developer tools — <result or reason>
-- [ ] Circular import check: Confirm that no error such as `TypeError: getParams is not a function` occurs in the browser console — <result or reason>
+- [ ] Circular import check: Confirm that no error such as `TypeError: getParamsFromInputs is not a function` occurs in the browser console — <result or reason>
 
-## Cross-Browser Verification
+## Browser & Responsive Verification
 - [ ] Normal operation in the latest version of Chrome — <result or reason>
 - [ ] Mobile display (responsive) is not broken — <result or reason>
 
@@ -178,16 +175,16 @@ When releasing a new version, please perform manual verification using the follo
 
 - [ ] Clicking the language switch button "English" switches the UI to English — <result or reason>
 - [ ] After switching to English mode, no Japanese text remains in the UI (except for the "日本語" button itself) — <result or reason>
-- [ ] The currency display in the Simulation tab is displayed in the correct unit (M, K) — <result or reason>
-  - Example: Initial risk assets 1.0 億円 → `$1.0 M`
-  - Example: Initial cash buffer 1,000 万円 → `$100 K`
-- [ ] The "Final Total Assets Median" on the summary card is displayed correctly such as `$X.X M` — <result or reason>
-- [ ] The base values of the factors "Initial Risk Assets" and "Initial Cash Buffer" in the Analysis tab are displayed in the correct USD unit — <result or reason>
+- [ ] The currency display in the Simulation tab is displayed in the correct units — <result or reason>
+  - Form inputs (`unit.oku` / `unit.man`): Initial risk assets `1.0` `M`, Initial cash buffer `100` `K` (no `$` prefix)
+  - Summary card condition rows: `$1 M` / `$100 K`
+- [ ] The "Final Assets (Median)" on the summary card is displayed correctly in English mode (e.g., `$5.5 M`) — <result or reason>
+- [ ] The base values of the factors "Initial risk assets" and "Initial cash buffer" in the Analysis tab are displayed in the correct USD unit — <result or reason>
 - [ ] In the target table of the Analysis tab, long factor names (e.g., "Initial cash buffer") do not overflow the cell without wrapping, and horizontal scrolling or ellipsis is used if they do overflow — <result or reason>
 - [ ] The decimal values entered manually do not disappear when operating the stepper button in English mode — <result or reason>
-- [ ] The tooltip on the total assets graph displays the correct currency unit such as `$X.X M` — <result or reason>
-- [ ] The currency display in the PNG generated by "Save image" conforms to English mode — <result or reason>
-- [ ] The sharing functions "Post to X", "Copy URL", and "Open in new tab" work correctly in English mode as well — <result or reason>
+- [ ] The tooltip on the total assets graph displays the correct currency unit via `formatCurrency()` (no space before unit, e.g., `$1.5M`) — <result or reason>
+- [ ] The currency display in the PNG generated by "Save Image" conforms to English mode — <result or reason>
+- [ ] The sharing functions "Post to X", "Copy result URL", and "Open same conditions in new tab" work correctly in English mode as well — <result or reason>
 
 ## CLI Smoke Test
 
@@ -203,20 +200,17 @@ Note: `.github/` contains no release workflow; release preparation is operated m
 
 ## Version Consistency & Exhaustive Search (Prevention of Missed Updates)
 
-- [ ] `package.json` version matches the target release version — <result or reason>
-- [ ] `src/i18n.ts` `getAppVersion()` fallback return value matches target release version — <result or reason>
-- [ ] `src/cli.ts` `getPackageVersion()` fallback return value matches target release version — <result or reason>
 - [ ] `index.html` all version occurrences match target release version: — <result or reason>
   - [ ] `<meta name="app-version">` — <result or reason>
   - [ ] `<link rel="stylesheet" href="css/tailwind.css?v=...">` — <result or reason>
   - [ ] `<link rel="stylesheet" href="css/style.css?v=...">` — <result or reason>
-  - [ ] Modal / Footer version span `<span>vX.Y.Z</span>` — <result or reason>
+  - [ ] Footer version span `<span>vX.Y.Z</span>` — <result or reason>
   - [ ] Image capture footer element `#capFooterUrl` (`| vX.Y.Z`) — <result or reason>
-- [ ] `{VERSION}` placeholders resolve to the `meta[name="app-version"]` target release version — <result or reason>
+- [ ] `{VERSION}` placeholders resolve to the `meta[name="app-version"]` target release version (verify via `tests/unit/i18n.test.ts`, not `version-parity.test.ts`) — <result or reason>
 - [ ] `docs.html` meta tag matches target release version — <result or reason>
 - [ ] `docs/internal/style-guide.md` example query strings match target release version — <result or reason>
-- [ ] Run exhaustive workspace text search (searching for previous version string `vX.Y.Z-1`) to physically prove 0 missed occurrences across all source files — <result or reason>
-- [ ] Run semver allowlist scan across executable source files (`src/`, `index.html`, `docs.html`, `dist/cli.js`) to verify zero unapproved semver literals remain — <result or reason>
+- [ ] Run exhaustive workspace text search (searching for the previous release version string, e.g., `<previous-version>`) to physically prove 0 missed occurrences across active executable, config, and non-historical doc surfaces (state explicitly that historical `CHANGELOG*.md` entries are excluded) — <result or reason>
+- [ ] Run an actual semver allowlist scan across executable source files (`src/`, `index.html`, `docs.html`, `dist/cli.js`) and record the direct scan result (do not attribute solely to `tests/unit/version-parity.test.ts`) to verify zero unapproved semver literals remain — <result or reason>
 
 ## README 3.0 & Documentation Human Inspection Preview
 

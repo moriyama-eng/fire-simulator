@@ -304,7 +304,7 @@ export function updateSummaryCard(
         const lang = getLanguage() || '';
         const isJa = lang.startsWith('ja');
         if (isJa) return (params.initialCashBuffer / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 0 }) + '\u4e07\u5186';
-        // 10,000 JPY -> JPY -> USD (/100) -> K USD (/1000)
+        // JPY -> USD (/100) -> K USD (/1000)
         const usd = params.initialCashBuffer / 100;
         const k = usd / 1000;
         return '$' + k.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' K';

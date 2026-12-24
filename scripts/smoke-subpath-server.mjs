@@ -73,7 +73,7 @@ export async function runSubpathSmoke(clientDist = path.resolve(process.cwd(), '
 
     const confinedRel = path.relative(clientDist, filePath).replace(/\\/g, '/');
 
-    // Docs security: no HTML or script files allowed under docs/
+    // Docs security: reject any file under docs/ whose extension is not in the MIME_MAP allowlist
     if (confinedRel.startsWith('docs/')) {
       const ext = path.extname(confinedRel).toLowerCase();
       if (!MIME_MAP[ext]) {

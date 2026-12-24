@@ -1,7 +1,7 @@
 // src/cli.ts
 // FIRE Simulator CLI entry point.
-// Subcommands: run (default) / list-factors
-// Options: --help / --version / --stdout / --out <path> / --no-file / --compact
+// Subcommands: run (default) / list-factors (--list-factors)
+// Options: -h/--help / -v/--version / --stdout / --out <path> / --no-file / --compact
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
@@ -27,15 +27,16 @@ function getPackageVersion(): string {
       // Continue to next candidate
     }
   }
-  return '3.2.4';
+  return '3.2.5';
 }
 
 const VERSION = getPackageVersion();
 
-// ---- toPlain: recursively convert TypedArrays to plain JS arrays ----
 /**
  * Recursively converts TypedArray / Array / Object to plain JSON-serializable values.
- * Float32Array and similar cannot be serialized by JSON.stringify directly.
+ * `JSON.stringify` serializes `Float32Array` as an indexed object (`{"0": ...}`) rather than a JSON array.
+ * @param v - Arbitrary value potentially containing TypedArrays.
+ * @returns Plain JS structure safe for `JSON.stringify`.
  */
 function toPlain(v: unknown): unknown {
   if (ArrayBuffer.isView(v)) {
@@ -54,10 +55,11 @@ function toPlain(v: unknown): unknown {
   return v;
 }
 
-// ---- buildProvenanceParams: whitelist-pick normalized params using HEADLESS_DEFAULTS keys ----
 /**
  * Returns a new object containing only the keys defined in HEADLESS_DEFAULTS,
  * taken from the already-normalized params object.
+ * @param normalizedParams - Post-clamp simulation parameters.
+ * @returns Whitelisted provenance parameter snapshot.
  */
 function buildProvenanceParams(normalizedParams: SimulationParams): Record<string, unknown> {
   const result: Record<string, unknown> = {};
@@ -282,7 +284,7 @@ async function main(): Promise<void> {
     }
   }
 
-  // Output scalar summary JSON to stdout
+  // Output summary JSON (scalar metrics plus percentiles, params, and meta) to stdout
   const summary = {
     successRate: simResult.successRate,
     finalMedian: simResult.finalMedian,

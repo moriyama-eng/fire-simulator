@@ -91,7 +91,7 @@ describe('Reproducibility', () => {
 // ====================================================================
 describe('New below-initial metrics', () => {
     it('maxConsecutiveSellPeriod <= maxBelowInitPeriod always holds', () => {
-        // Indicator 2 counts only periods where below initial assets AND selling, so it is always <= Indicator 1
+        // maxConsecutiveSellPeriod counts only months below initial assets AND selling, so it is always <= maxBelowInitPeriod
         const params = getParamsFromInputs(defaultInputs);
         for (let p = 0; p < 10; p++) {
             const rng = xoshiro128ss(params.seedNum + p);

@@ -15,10 +15,14 @@ export interface HeadlessOptions {
 }
 
 /**
- * Run headless simulation.
- * Accepts normalized params and does NOT clamp them
- * (clamping is fully handled by normalizeHeadlessParams).
- * Produces bit-identical results to the Worker-based runSimulation.
+ * Run headless simulation in a single process.
+ * Accepts normalized params and does not clamp input fields (handled by `normalizeHeadlessParams`),
+ * aside from clamping derived `usedDf` with `Math.max(2.5, ...)`.
+ * Produces bit-identical results to the Worker-based `runSimulation`.
+ * @param params - Normalized simulation parameters from `normalizeHeadlessParams()`.
+ * @param percentiles - Sorted percentile levels to compute (1–99, up to 5 entries).
+ * @param options - Optional progress callback settings.
+ * @returns Aggregated simulation metrics with metadata attached.
  */
 export function runSimulationHeadless(
   params: SimulationParams,
@@ -85,7 +89,7 @@ export function runSimulationHeadless(
   }
 
   // ---- Step 3: Compute initial total assets ----
-  // When CB is OFF, cashBufferToggle is false so activeInitialCashBuffer = 0
+  // When CB is OFF (`cashBufferToggle` is false), exclude `initialCashBuffer` from `initialTotalAssets`
   const initialTotalAssets =
     initialRiskAsset + (cashBufferToggle ? initialCashBuffer : 0);
 
@@ -106,7 +110,7 @@ export function runSimulationHeadless(
     initialTotalAssets,
   });
 
-  // ---- Step 5: Attach meta fields (same as simulation-engine.ts) ----
+  // ---- Step 5: Attach meta fields (matches simulation-engine.ts, plus headless-only `currency`) ----
   result.usedSeed = params.seedNum;
   result.modelType = params.useTDistribution ? 'log-t' : 'log-normal';
   result.usedDf = Math.max(

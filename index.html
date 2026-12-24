@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="header.title">FIRE モンテカルロ・シミュレータ</title>
-    <meta name="app-version" content="3.2.4">
+    <meta name="app-version" content="3.2.5">
     <meta name="description"
         content="Using Monte Carlo simulation with risk assets and a cash buffer, calculate the probability of achieving FIRE.">
     <!-- FOUC Prevention Gate -->
@@ -69,8 +69,8 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- App CSS -->
-    <link rel="stylesheet" href="css/tailwind.css?v=3.2.4">
-    <link rel="stylesheet" href="css/style.css?v=3.2.4">
+    <link rel="stylesheet" href="css/tailwind.css?v=3.2.5">
+    <link rel="stylesheet" href="css/style.css?v=3.2.5">
 </head>
 
 <body class="text-slate-100 min-h-screen">
@@ -130,14 +130,14 @@
                         <div class="space-y-5">
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="initialRiskAssetNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="asset.riskAsset">初期リスク資産</span> <span
                                             class="text-indigo-300 ml-1" data-i18n="unit.oku">億円</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.riskAsset.tooltip">
-                                            シミュレーション開始時点でのリスク資産（株式や投資資産など）の総額です。<br>総資産下落（ドローダウン）がドローダウン閾値（取崩し判定）未満ならば、月間取崩し額をリスク資産から取崩します。
+                                            シミュレーション開始時点でのリスク資産（株式や投資資産など）の総額です。<br>総資産のドローダウンがドローダウン閾値（取崩し判定）より悪化していない（上回っている）場合、月間取崩し額をリスク資産から取崩します。
                                         </div>
                                     </div>
                                 </div>
@@ -154,14 +154,14 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="initialCashBufferNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="asset.cashBuffer">初期現金バッファ</span> <span
                                             class="text-indigo-300 ml-1" data-i18n="unit.man">万円</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.cashBuffer.tooltip">
-                                            シミュレーション開始時点での現金（無リスク資産）の総額です。<br>総資産下落（ドローダウン）がドローダウン閾値以上の場合には、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>総資産が最高値を超えた時にリスク資産から補充されます。<br>インフレ率の設定に応じて将来の現金バッファ上限（開始時点は初期現金バッファと同額）が計算されます。<br><span
+                                            シミュレーション開始時点での現金（無リスク資産）の総額です。<br>総資産のドローダウンがドローダウン閾値以下に悪化した場合には、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>総資産が過去最高値以上になった時にリスク資産から補充されます。<br>インフレ率の設定に応じて将来の現金バッファ上限（開始時点は初期現金バッファと同額）が計算されます。<br><span
                                                 class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>
                                         </div>
                                     </div>
@@ -170,6 +170,7 @@
                                     <button type="button" class="stepper-btn decrement"
                                         data-target="initialCashBufferNum">−</button>
                                     <div class="stepper-value-container">
+                                        <!-- Custom min/max/step attributes are read/updated directly by src/app/ui-helpers.ts -->
                                         <input type="text" inputmode="numeric" id="initialCashBufferNum" min="0"
                                             max="10000" step="500" value="1,000" class="stepper-input formatted-number">
                                     </div>
@@ -179,14 +180,14 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="monthlyExpenseNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="asset.expense">初期月間取崩し額</span> <span class="text-indigo-300 ml-1"
                                             data-i18n="unit.man">万円</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.expense.tooltip">
-                                            シミュレーション開始時点での月間取崩し額です。<br>※税金や社会保険料等を含んだ、資産から減少する総額を入力してください。<br>インフレ率の設定に応じて将来の取崩し額が計算されます。<br>
+                                            シミュレーション開始時点での月間取崩し額です。<br>※税金や社会保険料等を含んだ、資産から減少する総額を入力してください。<br>インフレ率の設定に応じて将来の取崩し額が計算されます。
                                         </div>
                                     </div>
                                 </div>
@@ -335,7 +336,7 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium">
+                                    <label for="targetAssetRatioNum" class="text-xs text-slate-300 font-medium">
                                         <span data-i18n="asset.targetAsset">終了時目標資産</span>
                                         <span class="text-indigo-300 ml-1">%</span>
                                     </label>
@@ -374,7 +375,7 @@
                         <div class="space-y-5">
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="expectedReturnNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="market.expectedReturn">期待リターン</span> <span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
@@ -397,14 +398,14 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="volatilityNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="market.volatility">ボラティリティ</span> <span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="market.volatility.tooltip">
-                                            リスク資産のリターンのばらつき（標準偏差）です。<br>この数値が大きいほど、毎年リターンが上下に大きく振れるリスクが高くなります。<br>
+                                            リスク資産のリターンのばらつき（標準偏差）です。<br>この数値が大きいほど、毎年リターンが上下に大きく振れるリスクが高くなります。
                                         </div>
                                     </div>
                                 </div>
@@ -421,7 +422,7 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="inflationRateNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="market.inflation">期待インフレ率</span> <span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
@@ -446,7 +447,7 @@
 
                             <div class="pt-2 border-t border-slate-700/50">
                                 <div class="flex justify-between items-center mb-3">
-                                    <label class="text-xs font-medium text-slate-300"
+                                    <label for="returnModelSelect" class="text-xs font-medium text-slate-300"
                                         data-i18n="market.modelLabel">リスク資産変動モデル</label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
@@ -467,7 +468,7 @@
                                 <div id="tDistParams" class="space-y-4 transition-opacity duration-300 hidden">
                                     <div>
                                         <div class="flex justify-between items-center mb-2">
-                                            <label class="text-xs text-slate-300 font-medium"
+                                            <label for="simDfToggle" class="text-xs text-slate-300 font-medium"
                                                 data-i18n="market.dfLabel">t分布 自由度</label>
                                             <div class="flex items-center gap-1.5">
                                                 <span class="text-[10px] text-slate-300 font-medium"
@@ -497,7 +498,7 @@
                                         <!-- Auto display -->
                                         <div id="dfAutoDisplayWrapper" class="text-xs text-slate-400 mb-2">
                                             <span data-i18n="form.logt.autoDfPrefix">ボラティリティから自動計算:</span> <span id="autoDfDisplay"
-                                                class="font-bold text-indigo-300">5.0</span>
+                                                class="font-bold text-indigo-300">4.2</span>
                                         </div>
 
                                         <!-- Manual input -->
@@ -518,7 +519,7 @@
 
                             <div class="pt-2 border-t border-slate-700/50">
                                 <div class="flex justify-between items-center mb-3">
-                                    <label class="text-xs font-medium text-slate-300"
+                                    <label for="inflationModelToggle" class="text-xs font-medium text-slate-300"
                                         data-i18n="market.inflationModelLabel">インフレ変動モデル (AR-1)</label>
                                     <div class="flex items-center gap-2">
                                         <span class="text-xs text-slate-300 font-medium"
@@ -548,7 +549,7 @@
                                     class="space-y-4 opacity-50 pointer-events-none transition-opacity duration-300">
                                     <div>
                                         <div class="flex justify-between items-center mb-2">
-                                            <label class="text-xs text-slate-300 font-medium"><span
+                                            <label for="infVolNum" class="text-xs text-slate-300 font-medium"><span
                                                     data-i18n="market.inflationVol">インフレ・ボラティリティ</span> <span
                                                     class="text-indigo-300 ml-1">%</span></label>
                                             <div class="tooltip-container tooltip-right-align" tabindex="0">
@@ -556,7 +557,7 @@
                                                     class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                 <div class="tooltip-text" data-i18n-html="market.inflationVol.tooltip">
                                                     毎年のインフレ率の「ブレ幅（標準偏差）」です。<br>米国の過去実績に合わせて 2.0%
-                                                    程度に設定すると現実的です。<br>この値が大きいほど、想定外のインフレ高騰リスクが高まります。<br></div>
+                                                    程度に設定すると現実的です。<br>この値が大きいほど、想定外のインフレ高騰リスクが高まります。</div>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between">
@@ -572,7 +573,7 @@
                                     </div>
                                     <div>
                                         <div class="flex justify-between items-center mb-2">
-                                            <label class="text-xs text-slate-300 font-medium"
+                                            <label for="infArNum" class="text-xs text-slate-300 font-medium"
                                                 data-i18n="market.inflationAr">インフレ粘着性 (AR係数)
                                             </label>
                                             <div class="tooltip-container tooltip-right-align" tabindex="0">
@@ -582,7 +583,7 @@
                                                     インフレの「長引きやすさ」を設定します。<br>0.0 (ランダム): 毎月完全にランダム。<br>0.5 (標準値):
                                                     実際の月次データに近い設定。<br>高インフレが継続しやすくなります（スタグフレーション・リスクの再現）。<br>0.9
                                                     (極めて強い):
-                                                    一度上がった物価が長期間下がらなくなります。<br></div>
+                                                    一度上がったインフレ率が長期間下がりにくくなります。</div>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between">
@@ -608,14 +609,14 @@
                         <div class="space-y-5">
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="simYearsNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="sim.years">シミュレーション年数</span> <span class="text-indigo-300 ml-1"
                                             data-i18n="unit.years">年</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="sim.years.tooltip">
-                                            資産運用と取崩しを継続する期間（年数）です。<br></div>
+                                            資産運用と取崩しを継続する期間（年数）です。</div>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between">
@@ -631,7 +632,7 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="simPathsNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="sim.paths">シミュレーション回数</span> <span class="text-indigo-300 ml-1"
                                             data-i18n="unit.paths">回</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
@@ -646,6 +647,7 @@
                                     <button type="button" class="stepper-btn decrement"
                                         data-target="simPathsNum">−</button>
                                     <div class="stepper-value-container">
+                                        <!-- Custom min/max/step attributes are read/updated directly by src/app/ui-helpers.ts -->
                                         <input type="text" inputmode="numeric" id="simPathsNum" min="5000" max="50000"
                                             step="5000" value="10,000" data-integer-only="true"
                                             class="stepper-input formatted-number">
@@ -656,13 +658,13 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"
+                                    <label for="percentileInput" class="text-xs text-slate-300 font-medium"
                                         data-i18n="sim.percentile">パーセンタイル</label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="sim.percentile.tooltip">
-                                            グラフに表示するパーセンタイル線をカンマ区切りで指定します（例: 10, 25, 50, 75,
+                                            グラフに表示するパーセンタイル線をカンマ区切りで指定します（例: 10, 30, 50, 70,
                                             90）。<br>設定できるのは最大5本です。数字以外の文字や範囲外の値（0・100など）は自動で除去され、昇順に並び替えて整形されます。<br>色は昇順で
                                             赤→橙→黄→黄緑→緑 のグラデーションで表示されます。</div>
                                     </div>
@@ -695,14 +697,14 @@
                         <div id="cashBufferParams" class="space-y-5 transition-opacity duration-300">
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="drawdownTriggerNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="cb.ddTrigger">ドローダウン閾値（取崩し判定）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="cb.ddTrigger.tooltip">
-                                            総資産の過去最高値からの下落（ドローダウン）がこの割合を下回り悪化した場合、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br><span
+                                            総資産の過去最高値からの下落（ドローダウン）がこの割合以下に悪化した場合、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br><span
                                                 class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>
                                         </div>
                                     </div>
@@ -720,14 +722,14 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="drawdownReplenishNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="cb.ddReplenish">ドローダウン閾値（補充終了）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="cb.ddReplenish.tooltip">
-                                            ドローダウンが改善し総資産の過去最高値を更新すると、現金バッファ不足分をリスク資産から毎月補充する「補充モード」に入ります。<br>再びこの割合を下回り悪化した場合、補充モードを終了します。<br><span
+                                            ドローダウンが改善し総資産が過去最高値以上になると、現金バッファ不足分をリスク資産から毎月補充する「補充モード」に入ります。<br>再びこの割合以下に悪化した場合、補充モードを終了します。<br><span
                                                 class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われます。</span>
                                         </div>
                                     </div>
@@ -745,14 +747,14 @@
                             </div>
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="replenishPaceNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="cb.replenishPace">補充ペース（月間取崩し額比）</span><span
                                             class="text-indigo-300 ml-1" data-i18n="unit.multiplier">倍</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="cb.replenishPace.tooltip">
-                                            補充モード中、毎月リスク資産から現金バッファへ補填する額を指定します。「月間取崩し額」に対する倍率です。<br>
+                                            補充モード中、毎月リスク資産から現金バッファへ補填する額を指定します。「月間取崩し額」に対する倍率です。
                                         </div>
                                     </div>
                                 </div>
@@ -794,14 +796,14 @@
                             <!-- 1: Drawdown threshold (guardrail activation) -->
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="guardrailTriggerNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="gr.trigger">ドローダウン閾値（ガードレール発動）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="gr.trigger.tooltip">
-                                            総資産の過去最高値からの下落（ドローダウン）がこの割合を下回り悪化した場合、支出の自動削減（ガードレール）が発動します。<br>例：-20% =
+                                            総資産の過去最高値からの下落（ドローダウン）がこの割合以下に悪化した場合、支出の自動削減（ガードレール）が発動します。<br>例：-20% =
                                             資産が過去ピーク比20%以上下落したとき発動。<br>ガードレールの解除条件は「ドローダウン閾値（ガードレール終了）」にて設定します。<br><span
                                                 class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、発動は翌月から適用されます。</span>
                                         </div>
@@ -821,16 +823,16 @@
                             <!-- 2: Drawdown threshold (guardrail end) -->
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="guardrailReleaseNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="gr.release">ドローダウン閾値（ガードレール終了）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="gr.release.tooltip">
-                                            ガードレール発動中、ドローダウンが改善しこの割合を上回るとガードレールが自動解除され、元の取崩し額に戻ります。<br>例：-15% =
-                                            ドローダウンが-15%より改善したとき解除。<br>設定可能範囲：0%（完全回復）から「ドローダウン閾値（ガードレール発動）」の設定値まで。<br><span
-                                                class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、発動は翌月から適用されます。</span>
+                                            ガードレール発動中、ドローダウンが改善しこの割合以上になるとガードレールが自動解除され、元の取崩し額に戻ります。<br>例：-15% =
+                                            ドローダウンが-15%以上に改善したとき解除。<br>設定可能範囲：0%（完全回復）から「ドローダウン閾値（ガードレール発動）」の設定値まで。<br><span
+                                                class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、解除は翌月から適用されます。</span>
                                         </div>
                                     </div>
                                 </div>
@@ -848,15 +850,15 @@
                             <!-- 3: Spending adjustment rate on activation -->
                             <div>
                                 <div class="flex justify-between items-center mb-2">
-                                    <label class="text-xs text-slate-300 font-medium"><span
+                                    <label for="guardrailReductionNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="gr.reduction">発動時の支出調整率</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
                                     <div class="tooltip-container tooltip-right-align" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="gr.reduction.tooltip">
-                                            ガードレール発動中、月間取崩し額にこの割合を掛けて支出を自動調整します。<br>例：-20% =
-                                            取崩し額を20%削減して支出を抑制。<br>「ドローダウン閾値（ガードレール終了）」を上回るまで回復すると自動解除され、元の取崩し額に戻ります。
+                                            ガードレール発動中、月間取崩し額をこの割合分だけ調整（削減）します。<br>例：-20% =
+                                            取崩し額を20%削減して支出を抑制。<br>「ドローダウン閾値（ガードレール終了）」以上に回復すると自動解除され、元の取崩し額に戻ります。
                                         </div>
                                     </div>
                                 </div>
@@ -878,7 +880,7 @@
                     <div class="glass-card glow-border rounded-xl p-4 mb-4">
                         <div class="flex flex-col gap-1 mb-3">
                             <div class="flex items-center justify-between">
-                                <label class="text-xs font-semibold text-slate-300"
+                                <label for="seedToggle" class="text-xs font-semibold text-slate-300"
                                     data-i18n="seed.label">乱数シード値</label>
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs text-slate-300 font-medium" data-i18n="seed.fixed">固定</span>
@@ -940,7 +942,7 @@
                             <span data-i18n="button.shareX">Xにポスト</span>
                         </button>
                     </div>
-                    <!-- Comparison tab button -->
+                    <!-- Open same conditions in new browser tab button -->
                     <div class="mt-3 flex items-center gap-2">
                         <button type="button" id="openCompareTabBtn" class="flex-1 py-3 rounded-xl font-bold text-sm tracking-wide
                         bg-slate-700/60 text-slate-300 border border-slate-600/50 hover:bg-slate-600/60 transition-colors
@@ -959,7 +961,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Analysis result URL copy button -->
+                    <!-- Simulation result URL copy button -->
                     <div class="mt-3 flex items-center gap-2">
                         <button type="button" id="copySimUrlBtn" class="flex-1 py-3 rounded-xl font-bold text-sm tracking-wide
                         bg-slate-700/60 text-slate-300 border border-slate-600/50 hover:bg-slate-600/60 transition-colors
@@ -1091,7 +1093,7 @@
                                 <div class="tooltip-container tooltip-center-align" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.dd.tooltip">
-                                        最大ドローダウン（総資産の過去最高値からの最大下落率）が、特定の値よりも悪化する（下回る）確率を表します。<br>例えばグラフ上で横軸が-50%、縦軸が30%の場合、「最大ドローダウンが-50%より悪化する確率が30%ある」ことを意味します。
+                                        最大ドローダウン（総資産の過去最高値からの最大下落率）が、特定の値以下に悪化する確率を表します。<br>例えばグラフ上で横軸が-50%、縦軸が30%の場合、「最大ドローダウンが-50%以下に悪化する確率が30%ある」ことを意味します。
                                     </div>
                                 </div>
                             </div>
@@ -1127,7 +1129,7 @@
                                     data-i18n="chart.belowInit.title">初期総資産割れ 継続期間 発生確率</h2>
                                 <div class="tooltip-container tooltip-center-align" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
-                                    <div class="tooltip-text" data-i18n-html="chart.belowInit.tooltip"></div>
+                                    <div class="tooltip-text" data-i18n-html="chart.belowInit.tooltip">総資産がシミュレーション開始時の初期総資産（リスク資産＋現金バッファ）を下回っている状態が、最長で何か月継続するかの確率を表します。<br>初期総資産はインフレ調整を行わない名目値です。<br>例えばグラフ上で横軸が5年、縦軸が30%の場合、「初期総資産割れが5年以上継続する確率が30%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで割れ状態が継続したものとしてカウントされます。<br>初期総資産と同額以上に回復した月は「割れ状態が解消された」ものとみなし、カウントをリセットします。<br>※判定は月末（支出後）の総資産を基準に行われます。</div>
                                 </div>
                             </div>
                             <div class="chart-container">
@@ -1141,7 +1143,7 @@
                                     data-i18n="chart.sell.title">初期総資産割れ時 リスク資産連続売却期間 発生確率</h2>
                                 <div class="tooltip-container tooltip-center-align" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
-                                    <div class="tooltip-text" data-i18n-html="chart.sell.tooltip"></div>
+                                    <div class="tooltip-text" data-i18n-html="chart.sell.tooltip">初期総資産割れが発生している期間中に、取崩し元としてリスク資産が連続して何か月使われたかの確率を表します。<br>「リスク資産売却」とは、当月の取崩し（生活費の引き出し）においてリスク資産から資金を引き出したことを指します（市場変動による減少は含みません）。<br>補充モード中の取崩しも、実質的にはリスク資産の売却に該当するものとして扱います。<br>カウントは以下のいずれかが発生した月にリセットされます：① 総資産が初期総資産以上に回復した ② 当月の取崩し額が0円だった ③ 現金バッファから取崩しを行った<br>※ 補充モード中は上記③を適用せずカウントを継続しますが、①または②（取崩し額0円）の場合は補充モード中でもリセットされます。<br>例えばグラフ上で横軸が3年、縦軸が20%の場合、「リスク資産の連続売却が3年以上続く確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで売却が継続したものとしてカウントされます。<br>※判定は月末（支出後）の総資産を基準に行われます。</div>
                                 </div>
                             </div>
                             <div class="chart-container">
@@ -1173,7 +1175,7 @@
                 <!-- Analysis target factors & execution -->
                 <div class="glass-card rounded-2xl p-5">
                     <div class="flex justify-between items-center mb-3">
-                        <div class="flex items-center gap-2 mb-3">
+                        <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-indigo-300 uppercase tracking-wider m-0"
                                 data-i18n="analysis.factorsTitle">分析対象因子
                             </h3>
@@ -1245,7 +1247,7 @@
                                     <div class="tooltip-text" data-i18n-html="analysis.target.metricTooltip">
                                         <b>FIRE成功率 改善 +X%pt</b>: FIRE成功率を現在値から指定幅改善するのに必要な因子変動を計算します。<br>
                                         <b>最終総資産 10%タイル +2,000万円</b>:
-                                        全シミュレーション結果の下位10%の最終総資産を2,000万円改善するのに必要な因子変動を計算します。<br>
+                                        全シミュレーション結果の10%タイル点（下位10%境界）の最終総資産を2,000万円改善するのに必要な因子変動を計算します。<br>
                                         <b>最大DD 10%タイル 改善 5%pt</b>: 最大ドローダウンの悪化を5%pt改善（落ち幅を小さく）するのに必要な因子変動を計算します。
                                     </div>
                                 </div>
@@ -1306,7 +1308,7 @@
         </div>
     </div>
 
-    <!-- Load external JS -->
+    <!-- App entry module -->
     <script type="module" src="/src/app.ts"></script>
 
     <footer class="py-10 text-center border-t border-slate-800/50 mt-12 bg-slate-900/30">
@@ -1314,7 +1316,7 @@
             <p class="text-slate-300 text-sm font-bold tracking-wider mb-2" data-i18n="footer.title">FIRE モンテカルロ・シミュレータ
             </p>
             <p class="text-slate-500 text-xs mb-4 flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                <span>v3.2.4</span>
+                <span>v3.2.5</span>
 
                 <span class="hidden sm:inline text-slate-700">|</span>
                 <a href="https://github.com/moriyama-eng/fire-simulator" target="_blank" rel="noopener noreferrer"
@@ -1370,44 +1372,44 @@
                     <!-- Row 1 -->
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💰</span>
                         <span><span data-i18n="capture.riskAsset">リスク資産:</span> <strong id="capRiskAsset"
-                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-億円</strong></span>
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💴</span>
                         <span><span data-i18n="capture.cashBuffer">現金バッファ:</span> <strong id="capCash"
-                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-万円</strong></span>
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong></span>
                     </div>
 
                     <!-- Row 2: Monthly withdrawal + fluctuation model -->
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">💸</span>
                         <span><span id="capExpenseLabel" data-i18n="capture.expense">月間取崩し:</span> <strong id="capExpense"
-                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-万円</strong></span>
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">🌊</span>
                         <span><span data-i18n="capture.model">変動モデル:</span> <strong id="capModel"
                                 class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
-                                data-i18n="capture.emptyModel">対数正規分布</strong></span>
+                                data-i18n="capture.emptyModel">-</strong></span>
                     </div>
 
                     <!-- Row 3: Return/volatility + inflation rate -->
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">📈</span>
-                        <span><span data-i18n="capture.returnVol">ﾘﾀｰﾝ / ﾎﾞﾗ:</span> <strong id="capReturnVol"
-                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-%/-%</strong></span>
+                        <span><span data-i18n="capture.returnVol">リターン / ボラ:</span> <strong id="capReturnVol"
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">📉</span>
                         <span><span data-i18n="capture.inflation">インフレ率:</span> <strong id="capInf"
-                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-%</strong></span>
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong></span>
                     </div>
 
                     <!-- Row 4: Period + spending guardrail -->
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">⏳</span>
                         <span><span data-i18n="capture.years">期間:</span> <strong id="capYears"
-                                class="text-slate-200 font-semibold text-[26px] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-年</strong></span>
+                                class="text-slate-200 font-semibold text-[26px] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5"><span class="text-[26px] leading-none">🛡️</span>
                         <span><span data-i18n="capture.guardrail">支出ガードレール:</span> <strong id="capGuardrail"
@@ -1429,7 +1431,7 @@
                 </h2>
                 <!-- Insertion point for graph image -->
                 <div class="flex-1 flex items-center justify-center px-4 overflow-hidden">
-                    <img id="capChartImg" src="" class="w-auto h-auto max-w-full max-h-full object-contain"
+                    <img id="capChartImg" src="" class="w-full h-full object-contain"
                         alt="Chart" />
                 </div>
             </div>
@@ -1445,65 +1447,65 @@
                             <span class="text-[28px] leading-none">🏆</span> <span
                                 data-i18n="capture.resultTitle">シミュレーション結果</span>
                         </h2>
-                        <div id="capExecTime" class="text-slate-400 text-[22px] font-medium tabular-nums"></div>
+                        <div id="capExecTime" class="text-slate-400 text-[22px] font-medium"></div>
                     </div>
 
                     <!-- Top tier: Basic survival & wealth KPIs -->
                     <div class="grid grid-cols-3 gap-4 text-slate-200">
-                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-4 pb-6 flex flex-col justify-start gap-3 h-[178px]">
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-3 h-[178px]">
                             <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
                                 <span class="leading-none">🔥</span>
                                 <span data-i18n="capture.successRate">FIRE 成功率</span>
                             </div>
                             <strong id="capSuccess"
-                                class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.15] tabular-nums whitespace-nowrap">-%</strong>
+                                class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.15] whitespace-nowrap">-%</strong>
                         </div>
-                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-4 pb-6 flex flex-col justify-start gap-3 h-[178px]">
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-3 h-[178px]">
                             <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
                                 <span class="leading-none">💰</span>
                                 <span data-i18n="capture.finalMedian">最終総資産(中央値)</span>
                             </div>
                             <strong id="capMedian"
-                                class="font-black text-blue-300 drop-shadow-lg text-[48px] leading-[1.15] tabular-nums whitespace-nowrap"
-                                data-i18n="capture.emptyValue">-億円</strong>
+                                class="font-black text-blue-300 drop-shadow-lg text-[48px] leading-[1.15] whitespace-nowrap"
+                                data-i18n="capture.emptyValue">-</strong>
                         </div>
-                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3 pb-6 flex flex-col justify-start gap-1.5 h-[178px]">
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-1.5 h-[178px]">
                             <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
                                 <span class="leading-none">🎯</span>
                                 <span data-i18n="capture.targetMaintainRate">目標資産維持確率</span>
                             </div>
                             <div>
                                 <strong id="capTargetMaintainRate"
-                                    class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.08] tabular-nums whitespace-nowrap block">-%</strong>
-                                <div id="capTargetRatio" class="text-[22px] leading-tight text-slate-400 mt-0.5 whitespace-nowrap">(初期比 100%以上)</div>
+                                    class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.15] whitespace-nowrap block">-%</strong>
+                                <div id="capTargetRatio" class="text-[20px] leading-snug text-slate-400 mt-1 whitespace-nowrap">(初期比 100%以上)</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Divider + Psychological Load subheading -->
                     <div class="border-t border-indigo-400/30 pt-2.5 mt-2.5">
-                        <h3 class="font-bold text-indigo-300 text-[24px] leading-tight mb-2 flex items-center gap-2">
+                        <h3 class="font-bold text-indigo-300 text-[24px] leading-snug mb-3.5 flex items-center gap-2">
                             <span data-i18n="capture.psychHeading">心理的負荷（下振れ目安）</span>
                         </h3>
                         <!-- Bottom tier: Psychological load KPIs -->
                         <div class="grid grid-cols-3 gap-4 text-slate-200">
-                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-2.5 h-[136px]">
                                 <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
                                     data-i18n="capture.psychMaxDd">最大下落(確率10%)</span>
                                 <strong id="capWorst10Dd"
-                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-%</strong>
+                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] whitespace-nowrap">-%</strong>
                             </div>
-                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-2.5 h-[136px]">
                                 <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
                                     data-i18n="capture.psychMedianUw">最長停滞(確率50%)</span>
                                 <strong id="capMedianUw"
-                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-</strong>
+                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] whitespace-nowrap">-</strong>
                             </div>
-                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-6 flex flex-col justify-start gap-2.5 h-[142px]">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-2.5 h-[136px]">
                                 <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
                                     data-i18n="capture.psychLossSell">元本割れ売却(確率10%)</span>
                                 <strong id="capWorst10Sell"
-                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] tabular-nums whitespace-nowrap">-</strong>
+                                    class="font-extrabold text-slate-400 text-[42px] leading-[1.15] whitespace-nowrap">-</strong>
                             </div>
                         </div>
                     </div>
@@ -1517,7 +1519,7 @@
             <div class="flex flex-row items-center gap-3">
                 <span class="text-[24px]">🌐</span>
                 <span id="capFooterUrl" class="text-[22px] font-semibold">https://moriyama-eng.github.io/fire-simulator/
-                    | v3.2.4</span>
+                    | v3.2.5</span>
             </div>
             <div class="flex flex-row items-center gap-3">
                 <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current">

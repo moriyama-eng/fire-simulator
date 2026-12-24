@@ -17,24 +17,29 @@ function getTooltipDirty(): string {
 
 let isResultDirty = false;
 
+/** Returns whether inputs have been modified since the last completed simulation. */
 export function getIsResultDirty(): boolean {
     return isResultDirty;
 }
 
+/** Updates the internal dirty flag without modifying DOM buttons. */
 export function setDirty(value: boolean): void {
     isResultDirty = value;
 }
 
+/** Marks current results as stale and disables all four result-dependent action buttons. */
 export function markInputChanged(): void {
     setDirty(true);
     setButtonsEnabledForResult(false);
 }
 
+/** Marks current results as fresh and enables all four result-dependent action buttons. */
 export function markResultClean(): void {
     setDirty(false);
     setButtonsEnabledForResult(true);
 }
 
+/** Enables or disables the four result-dependent UI buttons (`shareXBtn`, `saveImageBtn`, `openCompareTabBtn`, `copySimUrlBtn`). */
 export function setButtonsEnabledForResult(enabled: boolean): void {
     if (typeof document === 'undefined') return;
     const btnIds = ['shareXBtn', 'saveImageBtn', 'openCompareTabBtn', 'copySimUrlBtn'];

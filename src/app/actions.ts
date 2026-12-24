@@ -3,7 +3,8 @@
 // Collection of main action functions
 // Dependencies: core/params.ts, core/format.ts, core/url.ts,
 //       simulation-engine.ts, core/state.ts, i18n.ts,
-//       app/state.ts, app/charts.ts, app/summary.ts, app/ui-helpers.ts
+//       app/actions-url-options.ts, app/state.ts, app/charts.ts,
+//       app/summary.ts, app/ui-helpers.ts, analysis-state.ts, analysis-ui.ts
 // ====================================================================
 
 import { DEFAULTS, clampExpenseChangeYear, clampRange, getParamsFromInputs, safeNumber } from '../core/params.js';
@@ -39,7 +40,7 @@ import type { BaseEffectiveParams } from '../analysis-state.js';
 // Wrapper for markInputChanged in core/state.ts
 // ====================================================================
 export function markInputChanged(): void {
-    coreMarkInputChanged(); // Internally calls setDirty(true) and disables the button
+    coreMarkInputChanged(); // Internally calls setDirty(true) and disables the 4 result-dependent buttons
     const lastSimResult = getLastSimResult();
     if (lastSimResult) {
         const params = getParamsFromDom();
@@ -210,7 +211,7 @@ export async function runMain(): Promise<void> {
         // Render additional indicator charts
         renderBelowInitCdfChart(result);
         renderConsecutiveSellCdfChart(result);
-        markResultClean(); // Enable the share button
+        markResultClean(); // Mark results fresh and enable the 4 result-dependent buttons
         updateSummaryCard(result, params);
         setLastExecutedParams(params);
         syncBaseToAnalysisIfOpen();
@@ -434,8 +435,9 @@ export async function saveImage(): Promise<void> {
         // Temporarily fix the height of the parent element (card) to the current value to prevent layout shifts on screen
         chartCard.style.height = chartCard.offsetHeight + 'px';
         chartCard.style.overflow = 'hidden';
-        chartContainer.style.width = '1000px';
-        chartContainer.style.height = '600px';
+        // Match the ~2.58 aspect ratio of the capture chart frame (984x381px) to avoid horizontal letterboxing
+        chartContainer.style.width = '1400px';
+        chartContainer.style.height = '540px';
 
         let chartDataUrl: string | null = null;
         try {
@@ -482,15 +484,15 @@ export async function saveImage(): Promise<void> {
                 try {
                     chartTyped.options.animation = false;
 
-                    // Maximize font sizes for saving (sized to harmonize with other items at 1080px width)
-                    if (legendLabels?.font) legendLabels.font.size = 38;
-                    if (xTicks?.font) xTicks.font.size = 34;
-                    if (yTicks?.font) yTicks.font.size = 34;
+                    // Enlarge font sizes for image export (scaled proportionally for 1400x540 -> 984x381 frame)
+                    if (legendLabels?.font) legendLabels.font.size = 34;
+                    if (xTicks?.font) xTicks.font.size = 30;
+                    if (yTicks?.font) yTicks.font.size = 30;
 
-                    // Tilt X-axis labels 36 degrees only in English mode (Japanese mode maintains horizontal display, which is auto-detected)
+                    // Tilt X-axis labels 24 degrees in English mode; Japanese mode relies on default horizontal layout
                     if (!isJa && xTicks) {
-                        xTicks.maxRotation = 36;
-                        xTicks.minRotation = 36;
+                        xTicks.maxRotation = 24;
+                        xTicks.minRotation = 24;
                     }
 
                     chartTyped.resize();
@@ -696,7 +698,7 @@ export function shareToX(): void {
 }
 
 // ====================================================================
-// Open the comparison tab in a new tab
+// Open the same conditions in a new browser tab for side-by-side comparison
 // ====================================================================
 export function openCompareTab(): void {
     const lastSimResult = getLastSimResult();

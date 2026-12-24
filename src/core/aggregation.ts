@@ -5,6 +5,10 @@
 import { multiSelectTrue, quickselectSafe } from './percentile.js';
 import type { AggregatedMetrics, AggregateProductionOptions } from '../types/simulation.js';
 
+/**
+ * Transposes a flat path-major Float32 buffer (`simPaths * dataLen`) into
+ * a time-major array of `dataLen` Float32Arrays of length `simPaths`.
+ */
 export function transposeFlat(
     buffer: ArrayBufferLike,
     simPaths: number,
@@ -25,8 +29,8 @@ export function transposeFlat(
 export function aggregateResultsProduction({
     totalsBuffer, cashesBuffer, ddsBuffer,
     maxDdPerPath, maxUwPerPath,
-    belowInitPeriods,        // Longest consecutive period below initial total assets per path
-    consecutiveSellPeriods,  // Longest consecutive risk asset sell period per path
+    belowInitPeriods,        // Longest consecutive period below initial total assets per path (months)
+    consecutiveSellPeriods,  // Longest consecutive risk asset sell period while below initial total assets per path (months)
     simPaths, dataLen, percentiles, bankruptCount,
     targetAssetRatio,
     initialTotalAssets
@@ -80,7 +84,9 @@ export function aggregateResultsProduction({
         }
     }
 
-    // Create copies to protect from destructive operations (quickselect)
+    // Create copies to protect from destructive in-place operations (quickselect).
+    // Drawdowns are non-positive ([-1, 0]), so lower quantiles (0.05 / 0.10) represent worst cases;
+    // underwater and loss-sell durations are non-negative (months), so upper quantile (0.90) is worst 10%.
     const ddCopy = Float32Array.from(maxDdPerPath);
     const uwCopy = Float32Array.from(maxUwPerPath);
     const worst5Idx = Math.floor(0.05 * (simPaths - 1));
@@ -101,7 +107,7 @@ export function aggregateResultsProduction({
     }
 
     // Calculation of target asset maintenance probability
-    // targetAssetThreshold = initial total assets * targetAssetRatio
+    // targetThreshold = initialTotalAssets * (targetAssetRatio / 100)
     // Determine if the total assets in the final month (index dataLen-1) are at or above the threshold
     // Note: Do not change the successRate calculation formula (added as a separate indicator)
     const targetThreshold = initialTotalAssets * (targetAssetRatio / 100);

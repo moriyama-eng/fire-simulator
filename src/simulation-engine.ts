@@ -10,13 +10,21 @@ import type { WorkerCompleteMessage, WorkerOutputMessage } from './worker.js';
 export type ProgressCallback = (progress: number) => void;
 
 let onProgress: ProgressCallback | null = null;
+
+/** Registers a default progress callback used when `runSimulation` omits `progressCallback`. */
 export function setProgressCallback(fn: ProgressCallback | null): void {
   onProgress = fn;
 }
+
+/** Returns the currently registered default progress callback, or `null`. */
 export function getProgressCallback(): ProgressCallback | null {
   return onProgress;
 }
 
+/**
+ * Executes a Monte Carlo simulation across a pool of module Web Workers (1–8 workers)
+ * and aggregates per-path buffers into percentile time series and tail-risk metrics.
+ */
 export async function runSimulation(
   params: SimulationParams,
   userPercentiles?: number[],
@@ -24,7 +32,7 @@ export async function runSimulation(
   signal?: AbortSignal
 ): Promise<AggregatedMetrics> {
   const effectiveOnProgress = progressCallback === undefined ? onProgress : progressCallback;
-  // Intentional UI default percentiles [10, 25, 50, 75, 90] (distinct from headless [10, 30, 50, 70, 90])
+  // Direct-call fallback percentiles when userPercentiles is omitted/empty (UI default is [10, 30, 50, 70, 90])
   const percentiles =
     userPercentiles && userPercentiles.length > 0 ? userPercentiles : [10, 25, 50, 75, 90];
   const { simYears, simPaths } = params;
@@ -43,7 +51,7 @@ export async function runSimulation(
     throw createAbortError();
   }
 
-  // Guarantee at least 1 Worker in environments where hardwareConcurrency is 0
+  // Fall back to 4 workers when hardwareConcurrency is unavailable or 0, clamped to [1, 8]
   const hardwareConcurrency =
     typeof navigator !== 'undefined' && navigator.hardwareConcurrency
       ? navigator.hardwareConcurrency
@@ -183,8 +191,8 @@ export async function runSimulation(
     ddsBuffer: mergedDds.buffer,
     maxDdPerPath,
     maxUwPerPath,
-    belowInitPeriods, // Longest consecutive period below initial assets per path
-    consecutiveSellPeriods, // Longest consecutive sell period per path
+    belowInitPeriods, // Longest consecutive period below initial total assets per path (months)
+    consecutiveSellPeriods, // Longest consecutive risk-asset sell period while below initial total assets per path (months)
     simPaths,
     dataLen,
     percentiles,

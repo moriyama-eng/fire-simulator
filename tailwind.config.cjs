@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./index.html', './docs.html', './src/**/*.{ts,js}'],
+  content: ['./index.html', './src/**/*.{ts,js}'],
   darkMode: 'class',
   theme: {
     extend: {

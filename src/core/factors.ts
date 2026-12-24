@@ -1,5 +1,5 @@
 // src/core/factors.ts
-// Strategy lever definitions (pure data).
+// Strategy lever definitions (FACTORS), UI-unit bounds (FACTOR_BOUNDS), and clamping helper.
 // paramKey must match the corresponding property name in effectiveParams.
 // This file is re-exported from analysis-state.ts.
 import type { FactorDefinition } from '../types/params.js';
@@ -42,6 +42,9 @@ export const FACTOR_BOUNDS: Readonly<Record<string, FactorBounds>> = Object.free
 /**
  * Clamps a factor's UI-unit value according to FACTOR_BOUNDS.
  * Unknown factor keys pass through unchanged.
+ * @param factorKey - Key from `FACTORS` (e.g., `'expected_return_pct'`).
+ * @param uiValue - Candidate factor value in UI units.
+ * @returns Clamped value within `FACTOR_BOUNDS[factorKey]`, or `uiValue` if unbounded.
  */
 export function clampFactorValue(factorKey: string, uiValue: number): number {
     const bounds = FACTOR_BOUNDS[factorKey];

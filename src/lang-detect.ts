@@ -7,8 +7,8 @@
 // When modifying either, update BOTH files.
 //
 // Priority order (highest to lowest):
-//   1. URL ?lang=  (exact 'ja' or 'en', single occurrence only)
-//   2. localStorage.getItem('lang')  (passed in as storedLang argument)
+//   1. URL ?lang=  (case-insensitive 'ja' or 'en', single occurrence only)
+//   2. localStorage.getItem('lang')  (exact 'ja' or 'en', passed in as storedLang argument)
 //   3. Normalized navigator language tag string (e.g. 'ja-JP', 'en-US')
 //   4. 'ja' (fallback)
 //

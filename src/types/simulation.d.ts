@@ -15,12 +15,17 @@ export interface MonthEndState {
   isReplenishMode: boolean;
 }
 
+/** Threshold configuration passed to `evaluateMonthEnd` (all ratios expressed as decimal fractions in `[-1, 0]`). */
 export interface MonthEndConfig {
   cashBufferToggle: boolean;
+  /** Cash buffer drawdown trigger as decimal fraction in `[-1, 0]`. */
   ddThreshold: number;
+  /** Replenishment stop drawdown threshold as decimal fraction in `[-1, 0]`. */
   ddReplenishThreshold: number;
   guardrailToggle: boolean;
+  /** Guardrail activation drawdown threshold as decimal fraction in `[-1, 0]`. */
   triggerGR: number;
+  /** Guardrail deactivation drawdown threshold as decimal fraction in `[-1, 0]`. */
   releaseGR: number;
 }
 
@@ -34,13 +39,19 @@ export interface MonthEndEvaluationResult {
   highWaterMark: number;
 }
 
+/** Per-path output returned by `runSinglePath`. */
 export interface SinglePathResult {
   totals: Float32Array;
   cashes: Float32Array;
+  /** Monthly drawdown fractions in `[-1, 0]`. */
   dds: Float32Array;
+  /** Maximum drawdown fraction in `[-1, 0]`. */
   maxDD: number;
+  /** Longest underwater period in months. */
   maxUW: number;
+  /** Longest consecutive period below nominal initial total assets in months. */
   maxBelowInitPeriod: number;
+  /** Longest consecutive risk-asset sell period while below nominal initial total assets in months. */
   maxConsecutiveSellPeriod: number;
   bankrupt: boolean;
 }
@@ -56,6 +67,14 @@ export interface BatchResult {
   bankruptCount: number;
 }
 
+/**
+ * Aggregated Monte Carlo output produced by `aggregateResultsProduction` and enriched with metadata.
+ * Unit conventions:
+ * - Percentages (`0-100`): `successRate`, `targetAssetMaintainRate`, `targetAssetRatio`
+ * - Decimal drawdown fractions (`[-1, 0]`): `ddPercentileData`, `worst10MaxDd`, `worst5MaxDd`, `maxDdPerPath`
+ * - Durations (months): `medianMaxUw`, `worst10MaxUw`, `worst10ConsecutiveSell`, `maxUwPerPath`, `belowInitPeriods`, `consecutiveSellPeriods`
+ * - Monetary series/scalars (base currency units): `totalPercentileData`, `cashPercentileData`, `finalMedian`
+ */
 export interface AggregatedMetrics {
   percentiles: number[];
   totalPercentileData: Float32Array[];

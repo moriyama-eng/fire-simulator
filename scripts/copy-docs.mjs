@@ -98,7 +98,7 @@ export async function copyDocs(options = {}) {
     fsImpl.rmSync(targetDocs, { recursive: true, force: true });
   }
 
-  // Atomic rename with capped retry for transient Windows/FS lock errors (5 attempts, 4 sleeps: 100, 200, 400, 800ms)
+  // Rename temp directory into place after removing old target, with capped retry for transient Windows/FS lock errors (5 attempts, 4 sleeps: 100, 200, 400, 800ms)
   const maxRetries = 5;
   const backoff = [100, 200, 400, 800];
   const TRANSIENT_FS_CODES = new Set(['EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY']);

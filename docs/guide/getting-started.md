@@ -4,15 +4,14 @@ Welcome to the FIRE Monte Carlo Simulator. This guide covers everything you need
 
 ## What is this tool?
 
-The FIRE Monte Carlo Simulator is a browser-based personal asset accumulation and drawdown simulator. It uses the Monte Carlo method — thousands of randomly generated market scenarios — to estimate the probability that your savings will last through retirement.
+The FIRE Monte Carlo Simulator is a browser-based retirement asset drawdown simulator. It uses the Monte Carlo method — thousands of randomly generated market scenarios — to estimate the probability that your savings will last through retirement.
 
-## Three Ways to Use It
+## Ways to Use It
 
 | Interface | Best For |
 |---|---|
-| **Browser UI** | Interactive exploration; adjusting parameters, reading charts |
-| **Analysis / Comparison tabs** | Side-by-side scenario study; sensitivity analysis across up to 10 factors |
-| **CLI / Headless** | Automation; batch runs; AI-agent workflows |
+| **Browser UI (Simulation / Analysis / Comparison tabs)** | Interactive exploration: run Monte Carlo simulations, run sensitivity analysis across up to 10 factors (Analysis tab), and study scenarios side by side (Comparison tab) |
+| **Headless CLI** | Automation; reproducible single-run JSON output; AI-agent workflows |
 
 ## Prerequisites
 
@@ -52,9 +51,10 @@ Opening `index.html` directly in a browser (via `file://`) is not supported beca
 
 | Section | Key Parameters |
 |---|---|
-| **Asset Settings** | Initial risk assets, initial cash buffer, initial monthly withdrawal (plus optional single-step scheduled monthly withdrawal change) |
-| **Market Settings** | Expected return (arithmetic mean, %), volatility (%), inflation rate (%) |
-| **Simulation Settings** | Years, number of paths (5,000–50,000), random seed, percentile lines |
+| **Asset Settings** | Initial risk assets, initial cash buffer, initial monthly withdrawal (plus optional single-step scheduled monthly withdrawal change), target asset at end (%) |
+| **Market Settings** | Expected return (arithmetic mean, %), volatility (%), inflation rate (%), return model, inflation model |
+| **Simulation Settings** | Years, number of paths (5,000–50,000), percentile lines |
+| **Random Seed** *(separate card at bottom of left column)* | Fixed or random PRNG seed for exact reproducibility |
 
 Hover the **ℹ️** icon next to any field for a tooltip explanation.
 
@@ -65,21 +65,25 @@ Click **Run Simulation**. Results appear in the summary card and charts below.
 ### 4. Read the results
 
 - **Success rate**: Percentage of simulation paths that did not run out of money before the end of the period.
-- **Final total assets (median / P10)**: Asset level at the end of the simulation period for the median and the 10th-percentile (pessimistic) path.
+- **Final total assets (median)**: Asset level at the end of the simulation period for the median (50th-percentile) path (additional percentiles such as P10 appear as lines on the Total Assets chart and in the Analysis tab).
 - **Target asset maintenance rate**: Probability of maintaining at least the configured target percentage of initial total assets (nominal) at the end of the simulation period.
 - **Psychological Load KPIs**: Summary card downside metrics aligned with the probability charts — **Max Drawdown (10% Prob)**, **Max Underwater (50% Prob)**, and **Loss-Sell Streak (10% Prob)**. Click any metric card to scroll directly to its corresponding probability distribution chart.
-- **CDF / CCDF charts**: Cumulative probability distributions showing how likely various drawdown depths, stagnation durations, and consecutive loss-sell periods are.
+- **CDF / CCDF charts**: Cumulative probability distributions showing how likely various drawdown depths, underwater durations, durations below initial total assets, and consecutive loss-sell periods are.
 
 ## Analysis Tab
 
 The Analysis tab runs sensitivity analysis over up to 10 pre-defined factors (see [Metrics Glossary](../reference/metrics-glossary.md) for factor definitions). It shows how much each factor would need to change to reach a target improvement.
 
+## Comparison Tab
+
+The Comparison tab lets you place up to 10 scenarios side by side, edit parameters per column (sharing common path count and optional common seed), reorder or duplicate columns, and run all scenarios sequentially to compare outcomes directly.
+
 ## Cash Buffer and Guardrail Features
 
-- **Cash Buffer**: Keeps a cash reserve. When total assets fall below a drawdown threshold, withdrawals come from the cash buffer instead of selling risk assets.
-- **Guardrail**: Automatically reduces monthly spending when total assets fall below a drawdown threshold.
+- **Cash Buffer**: Keeps a cash reserve. When total-asset drawdown from the prior peak reaches or falls below the drawdown trigger threshold, withdrawals come from the cash buffer instead of selling risk assets.
+- **Guardrail**: Automatically reduces monthly spending when total-asset drawdown from the prior peak reaches or falls below the guardrail trigger threshold.
 
-Both features are off by default. Enable them in their respective settings sections.
+In the Browser UI, **Cash Buffer is ON by default** and **Guardrail is OFF by default** (in the Headless CLI, both default to `false`). Toggle them in their respective settings sections.
 
 ## CLI Quickstart
 

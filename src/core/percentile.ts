@@ -4,6 +4,11 @@
 
 export type NumericArray = Float32Array | Float64Array | number[];
 
+/**
+ * Iterative multi-order-statistic selection (variant of Quickselect).
+ * PRECONDITION: `ks` MUST be sorted in non-decreasing order.
+ * MUTATES `workBuffer` in place; writes selected values into `out` at matching indices.
+ */
 export function multiSelectTrue(
     workBuffer: NumericArray,
     ks: Int32Array | number[],
@@ -37,6 +42,10 @@ export function multiSelectTrue(
     }
 }
 
+/**
+ * Iterative in-place Quickselect returning the `k`-th smallest element in `arr[left..right]`.
+ * MUTATES `arr` in place (callers must copy if original ordering is needed).
+ */
 export function quickselectSafe(
     arr: NumericArray,
     k: number,

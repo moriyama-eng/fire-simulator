@@ -59,18 +59,18 @@ describe('ui-helpers updateDfPanel and hybrid stepper guards', () => {
         const pathsInc = document.querySelector<HTMLButtonElement>('.increment[data-target="simPathsNum"]')!;
         const pathsDec = document.querySelector<HTMLButtonElement>('.decrement[data-target="simPathsNum"]')!;
 
-        // Invalid text "abc" -> restores DEFAULTS.simPathsNum (10000) + 5000 = 15,000
+        // Invalid text "abc" -> restores DEFAULTS.simPaths (10000) + 5000 = 15,000
         pathsInc.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }));
         pathsInc.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
         expect(pathsInput.value).toBe('15,000');
 
-        // Empty / whitespace -> restores DEFAULTS.simPathsNum (10000) - 5000 = 5,000
+        // Empty / whitespace -> restores DEFAULTS.simPaths (10000) - 5000 = 5,000
         pathsInput.value = '   ';
         pathsDec.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }));
         pathsDec.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
         expect(pathsInput.value).toBe('5,000');
 
-        // Currency field in EN mode: DEFAULTS.initialCashBufferNum (1000) / 10 = 100, step=50 -> 150
+        // Currency field in EN mode: DEFAULTS.initialCashBuffer (1000) / 10 = 100, step=50 -> 150
         setLanguage('en');
         const cashInput = document.getElementById('initialCashBufferNum') as HTMLInputElement;
         cashInput.setAttribute('step', '50');

@@ -23,15 +23,18 @@ node dist/cli.js --help
 ### `run` — Run simulation (default)
 
 ```bash
-node dist/cli.js run <params.json> [options]
+node dist/cli.js run [<params.json>] [options]
+# `run` may also be omitted (implicit default subcommand):
+node dist/cli.js <params.json> [options]
 ```
 
 Run a simulation using the specified parameter JSON file.
 If no file is specified, parameters are read from stdin.
 
 ```bash
-# File input
+# File input (explicit or implicit `run`)
 node dist/cli.js run my-params.json
+node dist/cli.js my-params.json
 
 # Stdin input
 cat my-params.json | node dist/cli.js run
@@ -44,7 +47,9 @@ cat my-params.json | node dist/cli.js run
 | `--stdout` | Output full result to stdout. No file is written (overrides `--out`). |
 | `--out <path>` | Specify output file path. Default: `output/fire-sim/run-<timestamp>-seed<seed>.json`. |
 | `--no-file` | Skip file write. Only output scalar summary to stdout. |
-| `--compact` | Output JSON without indentation (single line). |
+| `--compact` | Output JSON without indentation (single line). Also supported by `list-factors`. |
+| `--help`, `-h` | Print CLI usage help and exit `0`. |
+| `--version`, `-v` | Print CLI version and exit `0`. |
 
 #### Output
 
@@ -55,10 +60,7 @@ All three output modes (stdout / file / summary) include the following provenanc
 
 - **`params`**: Complete normalized input snapshot, whitelist-picked from `HEADLESS_DEFAULTS` keys. Values are post-clamp (normalized). See [Round-Trip Reproducibility](#round-trip-reproducibility) below.
 - **`meta`**: Tool provenance metadata — `toolVersion` (semver string) and `generatedAt` (ISO 8601 UTC, `YYYY-MM-DDTHH:mm:ss.sssZ`).
-
-The summary mode additionally includes:
-
-- **`percentiles`** (top-level): The normalized percentiles array used in the run (e.g., `[10, 30, 50, 70, 90]`).
+- **`percentiles`** (top-level): The normalized percentiles array used in the run (e.g., `[10, 30, 50, 70, 90]`), preserved across all three modes so summary mode can also be replayed round-trip.
 
 **stdout (scalar summary)**:
 
@@ -116,9 +118,8 @@ The summary mode additionally includes:
 }
 ```
 
-**File (full result)**: In addition to the scalar summary, outputs a JSON file containing complete
-time-series data: `totalPercentileData`, `cashPercentileData`, `ddPercentileData`, `maxDdPerPath`, etc.
-The file also includes `params` and `meta` with the same provenance fields described above.
+**File (full result)**: Outputs a JSON file containing all scalar metrics (excluding the summary-only `outputFile` field), `targetAssetRatio`, complete percentile time-series arrays (`totalPercentileData`, `cashPercentileData`, `ddPercentileData`), and per-path arrays (`maxDdPerPath`, `maxUwPerPath`, `belowInitPeriods`, `consecutiveSellPeriods`).
+The file also includes `percentiles`, `params`, and `meta` with the same provenance fields described above.
 
 > **Note**: `output/fire-sim/` is gitignored. If `--out` points outside `output/`,
 > the file will NOT be gitignored (user responsibility).
@@ -139,13 +140,13 @@ Both fields are preserved in output. They should always agree, but keeping them 
 ### `list-factors` — Output factor definitions
 
 ```bash
-node dist/cli.js list-factors
-node dist/cli.js --list-factors
+node dist/cli.js list-factors [--compact]
+node dist/cli.js --list-factors [--compact]
 ```
 
-Outputs the factor definitions (`FACTORS`) used by the Analysis tab as JSON.
+Outputs a JSON wrapper object `{ "factors": [...] }` containing the factor definitions (`FACTORS`) used by the Analysis tab.
 All properties are output as-is. i18n keys (e.g., `labelKey`) are not resolved —
-raw key strings are output instead of translated display names.
+raw key strings are output instead of translated display names. Pass `--compact` for single-line JSON output.
 
 ## Parameter JSON Specification
 
@@ -189,11 +190,11 @@ No fixed-rate conversion ($1 = 100 JPY) is applied.
 }
 ```
 
-> **Note**: In USD mode, always specify `postChangeMonthlyExpense` explicitly in USD base units when `expenseChangeToggle` is `true` (otherwise the JPY-scale default `200000` is used).
+> **Note**: In USD mode, always specify every active monetary parameter (`initialRiskAsset`, `monthlyExpense`, `initialCashBuffer` when `cashBufferToggle` is `true`, and `postChangeMonthlyExpense` when `expenseChangeToggle` is `true`) explicitly in USD base units — any omitted monetary field falls back to its JPY-scale default in `HEADLESS_DEFAULTS` (e.g., `initialCashBuffer: 10000000`, `postChangeMonthlyExpense: 200000`).
 
 ### Parameter Reference
 
-For a complete description of all 29 parameters, see [Parameter Reference](../reference/parameter-reference.md).
+For a complete description of all 28 `HEADLESS_DEFAULTS` parameters plus the separate `percentiles` option (29 inputs total), see [Parameter Reference](../reference/parameter-reference.md).
 
 ## Round-Trip Reproducibility
 
@@ -258,7 +259,7 @@ This boundary keeps the CLI small, testable, and free of framework dependencies.
 | Code | Meaning |
 |---|---|
 | `0` | Success |
-| `1` | Input error (file not found, JSON parse failure, non-object/array JSON root, TTY stdin, missing `--out` path) |
+| `1` | Input error (file not found, JSON parse failure, non-object or array JSON root, TTY stdin, missing `--out` path) |
 | `2` | Runtime error (simulation failure, file write failure) |
 
 ## Examples

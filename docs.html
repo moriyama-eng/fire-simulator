@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-version" content="3.2.4">
+    <meta name="app-version" content="3.2.5">
     <title>Documentation — FIRE Monte Carlo Simulator</title>
     <meta name="description" content="Documentation for the FIRE Monte Carlo Simulator: guides, reference, and technical explanations.">
     <link rel="icon" href="data:,">
@@ -189,6 +189,14 @@
         #docs-main {
             padding: 2.5rem 3rem 4rem;
             max-width: 860px;
+            min-width: 0;
+        }
+
+        #docs-content .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 0.25rem 0;
         }
 
         /* Prose styles */
@@ -292,6 +300,9 @@
 
         /* ---- Mobile: max-width 768px ---- */
         @media (max-width: 768px) {
+            #docs-topbar { padding: 0.65rem 1rem; gap: 0.65rem; }
+            #docs-topbar .brand { font-size: 0.88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+            #docs-topbar .back-link { white-space: nowrap; flex-shrink: 0; font-size: 0.75rem; }
             #docs-layout { grid-template-columns: 1fr; }
             #docs-sidebar {
                 position: fixed;
@@ -304,8 +315,9 @@
                 transition: transform 0.25s ease;
             }
             #docs-sidebar.open { transform: translateX(0); }
-            #docs-main { padding: 1.5rem 1.25rem 3rem; max-width: 100%; }
-            #menu-toggle { display: block; }
+            #docs-main { padding: 1.5rem 1.25rem 3rem; max-width: 100%; min-width: 0; }
+            #docs-content table { display: block; overflow-x: auto; max-width: 100%; }
+            #menu-toggle { display: block; flex-shrink: 0; }
             #sidebar-overlay {
                 display: none;
                 position: fixed;
@@ -321,7 +333,7 @@
     </style>
 </head>
 
-<body class="dark">
+<body>
 
 <!-- Top bar -->
 <header id="docs-topbar">
@@ -335,7 +347,7 @@
 
 <div id="docs-layout">
     <!-- Sidebar -->
-    <nav id="docs-sidebar" role="navigation" aria-label="Documentation navigation">
+    <nav id="docs-sidebar" aria-label="Documentation navigation">
         <div id="nav-list"><!-- populated by JS --></div>
         <div id="toc-section"></div>
     </nav>

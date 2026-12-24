@@ -5,6 +5,19 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.5] - 2026-12-24
+
+### Fixed
+- **Public & Reference Documentation Accuracy, Completeness & KaTeX Compatibility**: Audited and corrected discrepancies across `README.md`, `README-ja.md`, `docs/guide/{overview,getting-started,cli-usage}.md`, `docs/reference/{parameter-reference,metrics-glossary,headless-api}.md`, `docs/explanation/{analysis-methodology,decision-timing,mathematical-model,reproducibility}.md`, and `CHANGELOG*.md` (including `calcAutoDf()` boundaries, AR-1 inflation defaults and formulas, `useArInflation` / `targetAssetRatio` / `guardrailRelease` clamping semantics, `EPSILON` bankruptcy behavior, `docs/guide/overview.md` heading hierarchy, and removal of `marked`-corrupted `\!` / `\%` / unescaped `_` sequences in `docs/explanation/mathematical-model.md` so all 39 KaTeX equations render cleanly with 0 errors and 0 literal `!` artifacts).
+- **3:4 Share PNG Layout & Docs Mobile 375px Horizontal Overflow**: Refined `#captureContainer` in `index.html` and `saveImage()` in `src/app/actions.ts` by expanding Psychological Load subheading clearance (`mb-3.5`), aligning all 3 upper KPI card titles (`pt-3.5`), resizing temporary chart export dimensions to `1400px × 540px` (matching the 2.58 frame aspect ratio to remove horizontal letterboxing, fully restored in `try/finally`), and removing `tabular-nums` inside `#captureContainer` to eliminate `html2canvas` date/numeric spacing glitches. Fixed mobile 375px horizontal overflow in `docs.html` (`scrollWidth` 760px → 375px) via `#docs-main { min-width: 0 }`, scrollable `.katex-display`, and `@media (max-width: 768px)` topbar truncation and scrollable tables.
+- **UI Tooltip, Wording & Initial HTML Fallback Synchronization**: Refined JA/EN tooltip explanations, summary wording, and English terminology consistency (`paths` / `10th percentile`) in `src/i18n.ts`, unified `comparison.median_max_uw` to `comparison.medianMaxUw` in `src/comparison-ui.ts` (with regression coverage in `tests/unit/i18n.test.ts`), synced all 168 `data-i18n` / `data-i18n-html` initial Japanese fallbacks in `index.html`, and updated `#autoDfDisplay` initial display (`4.2`).
+
+### Changed
+- **HTML Accessibility, CSS & Config Hygiene**: Added 22 explicit `<label for="...">` associations and removed duplicate `mb-3` in `index.html` (preserving the `<head>` inline `<script>` CSP hash and LF endings), removed unused `class="dark"` and redundant `role="navigation"` in `docs.html`, removed 5 dead CSS blocks and unreachable `.tooltip-*-align .tooltip-text` rules in `css/style.css`, unified Analysis legend swatches (`#ef4444` / `#818cf8`) with tornado bars, consolidated duplicate `.comparison-table` width rules, removed `'./docs.html'` from `tailwind.config.cjs` (rebuilt `css/tailwind.css`), and removed redundant `"src/*"` in `tsconfig.app.json`.
+- **Code Comments, JSDoc & Internal Documentation Synchronization**: Audited and corrected outdated comments and JSDoc across `src/` (including `src/core/` with 0 executable code changes), `scripts/`, `tests/`, and `vitest.config.ts`. Synchronized `docs/internal/{testing-guide,style-guide,release-checklist.template}.md` with current test layout (53 files / 554 cases), currency formatting conventions, and version-agnostic checklist placeholders.
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.4 against historical golden fixtures.**
+
 ## [v3.2.4] - 2026-12-19
 
 ### Fixed
@@ -117,7 +130,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - **Expanded Regression Test Suite (443 Tests)**: Added 21 unit and integration regression tests covering post-bankruptcy drawdown series, headless parameter sanitization, unsorted percentiles, CLI defaults, dirty state sync, tooltip cleanup, HTML escaping, KaTeX escaping, and real-stream dev-middleware verification.
 
-> **Core path survival (`successRate`), final wealth (`finalMedian`), maximum drawdown (`maxDD`), stagnation duration (`maxUw`), and PRNG reproducibility remain bit-for-bit identical to v2.x and v3.0.0–v3.0.2; only post-bankruptcy monthly `ddPercentileData` entries are corrected from `0` to `-1.0`.**
+> **Core path survival (`successRate`), final wealth (`finalMedian`), maximum drawdown (`maxDD`), stagnation duration (`maxUW`), and PRNG reproducibility remain bit-for-bit identical to v2.x and v3.0.0–v3.0.2; only post-bankruptcy monthly `ddPercentileData` entries are corrected from `0` to `-1.0`.**
 
 ## [v3.0.2] - 2026-10-31
 
@@ -157,7 +170,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - **UI Controllers & Subsystems**: `src/app.ts`, `src/app/` controllers, `src/analysis-*.ts`, `src/comparison-*.ts`, `src/i18n.ts`, and `src/lang-detect.ts`.
   - **All 42 Test Suites**: All 35 unit tests and 7 integration tests written in TypeScript (`.test.ts`).
   - Completely decommissioned and deleted the legacy `js/` directory and root `cli.js`.
-- **Strict Zero-`any` Type Safety**: Enforced strict TypeScript configuration across all sub-projects (`tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.tests.json`) via composite solution references (`tsc -b`), ensuring 0 compilation errors and Zero `any` usage. Input boundaries use `unknown` with narrowing type guards.
+- **Strict Zero-`any` Type Safety**: Enforced strict TypeScript configuration across all sub-projects (`tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.tests.json`) via composite solution references (`tsc -b`), ensuring 0 compilation errors and zero `any` usage. Input boundaries use `unknown` with narrowing type guards.
 - **Preserved Bit-for-Bit Mathematical Reproducibility**: Maintained zero-algorithmic-diff fidelity in the core calculation engine. All random variable drawing sequences, loop indexing, and mathematical formulas are strictly preserved, verified 100% bit-for-bit against historical golden fixtures.
 
 > **Mathematical calculation engine and reproducibility are fully preserved; core simulation results remain bit-for-bit identical to v2.x.**
@@ -240,8 +253,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - **Screenshot asset** (`docs/assets/readme/fire-simulator-overview.png`): Product-oriented screenshot at 1400×869, Simulation tab, fixed seed 123456, HEADLESS_DEFAULTS parameter values, log-normal return model, percentiles [10, 30, 50, 70, 90], showing FIRE Success Rate, Final Assets (Median), Target Asset Maintenance Rate, and Total Assets (Percentiles) chart.
 
-
-
 > **Simulation algorithm and calculation results are unchanged** (100% bit-for-bit match).
 > README-only release: no application code, simulation engine, worker, headless implementation, CLI, CSS, tests, or existing documentation body changes.
 
@@ -292,7 +303,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 - **Unified Branding & Title Styling**: Standardized all documentation titles to "FIRE Monte Carlo Simulator Docs" and introduced a `.app-title` CSS class for clean single-color headers without gradient text clipping.
-- **Mathematical Derivation Accuracy**: Corrected the Ito drift adjustment derivation in `docs/explanation/mathematical-model.md` to explicitly state the 12-month log-normal expectation horizon formula \(E[\exp(\mu_{\text{annual}} + \sigma_{\text{annual}} Z)] = 1 + \mu_{\text{arith}}\) and exact geometric growth rate.
+- **Mathematical Derivation Accuracy**: Corrected the Ito drift adjustment derivation in `docs/explanation/mathematical-model.md` to explicitly state the 12-month log-normal expectation horizon formula $E[\exp(\mu_{\text{annual}} + \sigma_{\text{annual}} Z)] = 1 + \mu_{\text{arith}}$ and exact geometric growth rate.
 - **Documentation-to-Code Audit**: Verified all 9 public documentation files against the core simulation engine and random number generator (`js/core/**`), fixing SoT references and Student-t algorithm naming.
 
 > **Simulation algorithm and calculation results are unchanged** (100% bit-for-bit match).

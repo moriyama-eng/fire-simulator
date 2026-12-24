@@ -140,7 +140,8 @@ export function updateDfPanel(): void {
 }
 
 /**
- * Converts the values of cash buffer and monthly withdrawal amount according to the language.
+ * Converts cash buffer, initial monthly withdrawal, and post-change monthly withdrawal
+ * (`postChangeMonthlyExpenseNum`) input values according to the target UI language.
  * @param targetLang - 'ja' or 'en'
  */
 export function convertCurrencyInputs(targetLang: string): void {
@@ -170,13 +171,13 @@ export function convertCurrencyInputs(targetLang: string): void {
         let max = parseFloat(el.getAttribute('max') || defaults.max);
 
         if (targetLang === 'en') {
-            // Japanese -> English (10,000 yen -> K-dollar, /10)
+            // Japanese -> English (10,000 JPY -> K USD, /10)
             val = val / 10;
             step = step / 10;
             min = min / 10;
             max = max / 10;
         } else {
-            // English -> Japanese (K-dollar -> 10,000 yen, *10)
+            // English -> Japanese (K USD -> 10,000 JPY, *10)
             val = val * 10;
             step = step * 10;
             min = min * 10;
@@ -584,11 +585,11 @@ export function setupHybridInputs(): void {
 
             // Fire event when value changes
             input.dispatchEvent(new Event('input', { bubbles: true }));
-            // Notify via custom event because markInputChanged is defined in actions.ts
+            // Notify listeners via standard change event (app/init.ts triggers markInputChanged)
             input.dispatchEvent(new Event('change', { bubbles: true }));
         };
 
-        // Register mouse touch events
+        // Register mouse and touch events
         btn.addEventListener('mousedown', (e) => {
             const mouseEvent = e as MouseEvent;
             // Respond to left click only

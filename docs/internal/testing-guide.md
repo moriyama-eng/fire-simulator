@@ -14,8 +14,8 @@ This project uses two layers of automated testing with Vitest + jsdom across 53 
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default) | Pure functions, core logic, state management, CLI unit | 46 files (473 test cases) |
-| Integration tests | `tests/integration/` | Vitest (jsdom) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (81 test cases) |
+| Unit tests | `tests/unit/` | Vitest (node default; 17 files opt into jsdom) | Pure functions, core logic, state management, headless runner, docs parity | 46 files (473 test cases) |
+| Integration tests | `tests/integration/` | Vitest (jsdom; cli.test.ts uses node) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (81 test cases) |
 | **Total** | `tests/` | Vitest | Full test suite coverage | **53 files (554 test cases)** |
 
 ### 1.1 Test Target Module Map
@@ -23,17 +23,18 @@ This project uses two layers of automated testing with Vitest + jsdom across 53 
 ```
 src/core/
 ├── aggregation.ts       → tests/unit/aggregation.test.ts
-├── format.ts            → tests/unit/format.test.ts
-├── params.ts            → tests/unit/params.test.ts, tests/unit/pbt-core.test.ts
+├── format.ts            → tests/unit/format.test.ts, tests/unit/pbt-core.test.ts
+├── params.ts            → tests/unit/params.test.ts
 ├── percentile.ts        → tests/unit/percentile.test.ts, tests/unit/pbt-core.test.ts
 ├── random.ts            → tests/unit/random.test.ts
 ├── simulation.ts        → tests/unit/simulation.test.ts, tests/unit/simulation-edge-cases.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── state.ts             → tests/integration/ui-state.test.ts, tests/unit/core-state.test.ts
-├── url.ts               → tests/unit/url.test.ts, tests/integration/query-params.test.ts
-├── factors.ts           → tests/unit/analysis-runner.test.ts, tests/unit/analysis-state.test.ts
-└── headless-params.ts   → tests/unit/headless.test.ts
+├── url.ts               → tests/unit/url.test.ts, tests/unit/pbt-core.test.ts, tests/integration/query-params.test.ts
+├── factors.ts           → tests/unit/analysis-runner.test.ts, tests/unit/analysis-state.test.ts, tests/unit/pbt-core.test.ts
+└── headless-params.ts   → tests/unit/headless.test.ts, tests/unit/pbt-core.test.ts
 
 src/app/
+├── state.ts             → tests/integration/ui-state.test.ts, tests/integration/init-dirty.test.ts, tests/unit/save-image.test.ts, tests/unit/summary.test.ts
 ├── charts.ts            → tests/unit/chart-helpers.test.ts, tests/integration/belowinit-charts.test.ts
 ├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/save-image.test.ts, tests/unit/simulation-expense-change.test.ts
 ├── actions-url-options.ts → tests/unit/actions-url-options.test.ts
@@ -89,7 +90,9 @@ Documentation & Repository Parity
 6. `tests/helpers/stub-worker.ts`
 7. `tests/helpers/async-utils.ts`
 
-The UI DOM layer (`analysis-ui.ts`, `app.ts`) is verified by integration tests.
+Enforced coverage thresholds (`vitest.config.ts`): `statements >= 99.0%`, `branches >= 88.0%`, `functions >= 97.0%`, `lines >= 99.0%`.
+
+The UI DOM layer (`src/app/*.ts`, `src/analysis-ui.ts`, `src/comparison-ui.ts`, `src/docs-app.ts`, `src/app.ts`) is verified by unit and integration tests.
 
 ### 1.3 Property-Based Testing (PBT)
 
@@ -214,7 +217,7 @@ They differ from actual simulation results (output from running with default par
 |------|---------------|--------------------------------|
 | Success rate | 93.23% | 93.10% |
 | Final total assets median | 538,074,816 JPY | 535,045,024 JPY |
-| final_p10_jpy | 39,342,408 JPY | 98,098,648 JPY |
+| final_p10_jpy | 39,342,408 JPY | 32,844,626 JPY |
 | worst10_max_dd | -0.8055 | -0.8076 |
 
 **Guidelines**:
@@ -247,17 +250,17 @@ Since CI environments may be slower than local environments, extend the `timeout
 
 ### 4.1 Unit Tests (`tests/unit/`)
 
-- Targets: Pure functions and state management modules under `src/core/`, plus some app helpers
-- Characteristics: Fast. Many cases are DOM-free pure functions. Some unit files use a jsdom DOM or a global `Worker` stub (`params-accessor`, `summary`, `ui-helpers-currency`, `simulation-engine`)
+- Targets: Pure functions and state management modules under `src/core/`, plus app helpers, docs security/render modules, and repository parity checks
+- Characteristics: Fast. Many cases are DOM-free pure functions running in `node`. 17 unit files opt into `@vitest-environment jsdom` (e.g., `actions-url-options`, `chart-helpers`, `comparison-ui`, `core-state`, `docs-render`, `i18n`, `lang-detect`, `params-accessor`, `save-image`, `summary`, `ui-helpers-*`, `url`), and `simulation-engine` uses a global `Worker` stub
 - Naming: `{module-name}.test.ts`
 - Examples: Correctness of parameter conversion, reproducibility of random seeds, percentile calculation
 
 ### 4.2 Integration Tests (`tests/integration/`)
 
-- Targets: DOM operations, UI state transitions, event delegation
-- Characteristics: Executed in a `jsdom` environment with fixture HTML injected into `document.body.innerHTML`
+- Targets: DOM operations, UI state transitions, event delegation, and CLI subprocess execution
+- Characteristics: 6 DOM integration files run in a `jsdom` environment with fixture HTML injected into `document.body.innerHTML`; `tests/integration/cli.test.ts` runs in the default `node` environment invoking `dist/cli.js` via `execFileSync`
 - Naming: `{feature-name}.test.ts`
-- Examples: Toggle behavior of the factor selection UI, state transitions of the analysis execution flow
+- Examples: Toggle behavior of the factor selection UI, state transitions of the analysis execution flow, CLI end-to-end JSON output
 
 ### 4.3 Reproducibility Tests (`tests/unit/simulation.test.ts`)
 
@@ -272,26 +275,25 @@ Since CI environments may be slower than local environments, extend the `timeout
 - **State management** (`comparison-state.ts`): Scenario addition, deletion, duplication, movement; clearing results when common settings change; movement processing when the array is empty, etc.
 - **Execution logic** (`comparison-runner.ts`): Parameter conversion (including fixed rate 100 yen = 1 dollar), sequential execution, error handling, preventing interference of progress callbacks.
 - **UI helpers** (`comparison-ui.ts`): Currency conversion (JPY ↔ USD), dynamic conversion of step/min/max in English mode, inverse conversion consistency, prevention of conversion of non-currency parameters.
-- **Integration tests**: Scenario addition/deletion (including confirmation cancel, which leaves the scenario count unchanged), reordering, conditional display (row hiding when CB/GR OFF), prevention of NaN when changing select boxes.
+- **Integration tests**: Scenario addition/deletion (including confirmation cancel, which leaves the scenario count unchanged), reordering, conditional disabling (inputs disabled and grayed out when CB/GR is OFF), prevention of NaN when changing select boxes.
 
-### 4.5 About E2E Tests (Reasons for Not Adopting)
+### 4.5 About Continuous CI E2E Tests (Scope Distinction)
 
-This project **intentionally does not adopt** End-to-End tests using Puppeteer/Playwright.
+This project **intentionally does not maintain a full-feature End-to-End (E2E) test suite in GitHub Actions CI** using Puppeteer/Playwright. Instead, Playwright is used exclusively by the lightweight local release-gate browser smoke tool (`<local-smoke-tool>`, see Section 2.5).
 
-**Reasons for not adopting**:
-1. **Testing pyramid principle**: Sufficient coverage is obtained from unit tests (calculation logic) and
+**Reasons for not adopting full CI E2E suites**:
+1. **Testing pyramid principle**: Sufficient regression coverage is obtained from unit tests (calculation logic) and
    integration tests (UI state transitions)
 2. **Characteristics as a SPA**: All logic is completed client-side,
-   and the additional verification value from real browser automation is limited
-3. **Maintenance cost**: Tests are broken every time the DOM structure or selectors change,
-   and the cost of fixing them exceeds the reliability improvement obtained
-4. **CI execution time**: Downloading and running browser binaries takes time and
-   slows down the feedback speed on each push
+   and the additional verification value from running full browser E2E suites on every push is limited
+3. **Maintenance cost**: Broad E2E suites break frequently when DOM structure or selectors change,
+   and maintenance cost exceeds the incremental reliability gain
+4. **CI execution time**: Downloading and running browser binaries slows down feedback on every push and PR
 
-**Alternative approaches**:
-- Ensure the correctness of logic and UI with unit tests + integration tests
-- Automated browser smoke testing via `<local-smoke-tool>` (supporting both headless CI execution and interactive headful visual inspection; see Section 2.5)
-- Use the "Smoke Test Manual" (below) for manual verification before release
+**Current verification layers**:
+- Ensure logic and UI correctness on every push/PR with unit tests + integration tests (CI)
+- Run the local Playwright browser smoke tool (`<local-smoke-tool>`) before releases (headless automated checks + optional headful visual inspection; see Section 2.5)
+- Follow the [Release Checklist](./release-checklist.md) for pre-release manual and smoke verification
 
 **Conditions for future reintroduction**:
 - When integration with a backend API occurs
@@ -335,21 +337,24 @@ const simResult = makeDummySimResult({ finalMedian: 500_000_000 });
 ### 5.3 DOM Test Patterns
 
 ```typescript
-import { readFileSync } from 'fs';
+import { readFileSync } from 'node:fs';
+import { vi } from 'vitest';
 
 // Read fixture HTML
 const fixtureHtml = readFileSync('tests/fixtures/analysis-dom-snippet.html', 'utf-8');
+const runSimulationMock = vi.fn();
 
 beforeEach(() => {
   document.body.innerHTML = fixtureHtml;
-  // Mock setup
   vi.resetAllMocks();
-  runSimulation.mockResolvedValue(makeDummySimResult());
+  runSimulationMock.mockResolvedValue(makeDummySimResult());
+  setupAnalysisEventDelegation();
 });
 
 it('toggles state on click', () => {
   renderAnalysisTab();
-  document.querySelector('[data-action="toggle-factor"]').click();
+  const card = document.querySelector<HTMLElement>('[data-action="toggle-factor"]');
+  card?.click();
   renderAnalysisTab();
   expect(document.querySelectorAll('.factor-select-card.selected').length).toBe(1);
 });

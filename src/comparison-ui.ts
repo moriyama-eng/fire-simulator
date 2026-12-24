@@ -80,7 +80,7 @@ const OUTPUT_ROWS: OutputRowDef[] = [
     { key: 'final_median', labelKey: 'summary.finalMedian', tooltipKey: 'comparison.finalMedian.tooltip', getValue: (r) => r?.finalMedian, format: (v) => v !== undefined ? formatCurrency(v, '\u5104\u5186') : null },
     { key: 'target_maintain_rate', labelKey: 'summary.targetMaintainRate', tooltipKey: 'summary.targetMaintainRate.tooltip', getValue: (r) => r?.targetAssetMaintainRate, format: (v) => v !== undefined ? v.toFixed(1) + '%' : null },
     { key: 'worst10_max_dd', labelKey: 'analysis.compare.headers.worst10MaxDd', tooltipKey: 'analysis.compare.headers.worst10MaxDd.tooltip', getValue: (r) => r?.worst10MaxDd, format: (v) => v !== undefined ? (v * 100).toFixed(1) + '%' : null },
-    { key: 'median_max_uw', labelKey: 'comparison.median_max_uw', tooltipKey: 'comparison.medianMaxUw.tooltip', getValue: (r) => r?.medianMaxUw, format: (v) => v !== undefined ? (v / 12).toFixed(1) + ' ' + t('unit.years') : null },
+    { key: 'median_max_uw', labelKey: 'comparison.medianMaxUw', tooltipKey: 'comparison.medianMaxUw.tooltip', getValue: (r) => r?.medianMaxUw, format: (v) => v !== undefined ? (v / 12).toFixed(1) + ' ' + t('unit.years') : null },
 ];
 
 // ----- Helper functions (currency conversion and boundary value conversion) -----
@@ -579,7 +579,7 @@ export function renderComparisonTab(): void {
 /**
  * Make thead th columns draggable using SortableJS
  * Skip in test environments (JSDOM) where Sortable is not defined
- * @param {HTMLElement} container - The comparisonTableContainer element
+ * @param container - The comparisonTableContainer element
  */
 function initSortable(container: HTMLElement): void {
     // Skip if in test environment or Sortable is not loaded
@@ -601,7 +601,7 @@ function initSortable(container: HTMLElement): void {
         filter: '.sticky-left, .add-column',   // Prohibit moving the leftmost "Parameter" column and the rightmost "Add" column
         ghostClass: 'sortable-ghost',
         onEnd: (evt: { oldIndex?: number; newIndex?: number }) => {
-            // Offset-correct the index by the amount of stickyLeft (the first column of thead is the parameter column)
+            // Offset-correct the index for `.sticky-left` (the first column of thead is the parameter column)
             const fromIndex = (evt.oldIndex ?? 0) - 1;
             const toIndex = (evt.newIndex ?? 0) - 1;
             if (fromIndex < 0 || toIndex < 0) return;
@@ -826,11 +826,11 @@ function setupEventDelegation(): void {
                 const isRunningNow = CS.getIsRunning();
                 const shouldDisable = isChecked || isRunningNow;
                 seedInput.disabled = shouldDisable;
-                // Immediately reflect the visual grayout by toggling classes
+                // Immediately reflect the visual grayed-out state by toggling classes
                 seedInput.classList.toggle('opacity-50', shouldDisable);
                 seedInput.classList.toggle('cursor-not-allowed', shouldDisable);
             }
-            // No re-rendering needed (state is updated immediately)
+            // No table re-render needed (toggle DOM state is updated directly)
             return;
         }
 

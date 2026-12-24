@@ -19,7 +19,7 @@ describe('i18n module', () => {
   });
 
   it('should replace placeholders', () => {
-    expect(t('summary.cb.triggerValue', [20])).toBe('ドローダウン 20%');
+    expect(t('summary.cb.triggerValue', [20])).toBe('ドローダウン 20%以下に悪化');
   });
 
   it('should format currency correctly', () => {
@@ -185,6 +185,7 @@ describe('i18n module', () => {
         'chart.tooltip.dead',
         'chart.tooltip.ddWorse',
         'chart.tooltip.uwLonger',
+        'comparison.median_max_uw',
       ];
       for (const key of removedKeys) {
         expect(TRANSLATIONS.ja).not.toHaveProperty(key);
