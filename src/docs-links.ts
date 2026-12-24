@@ -1,3 +1,8 @@
+// src/docs-links.ts
+// Link and image source confinement resolver for the docs viewer (`docs.html`).
+// Restricts internal documentation navigation to public categories under `docs/` and
+// blocks Windows ADS/8.3/path-parameter bypass patterns targeting `docs/internal/`.
+
 import { normalizeAndValidateUrl } from './url-utils.js';
 
 export type DocLinkResult =
@@ -21,6 +26,11 @@ function getExtension(pathname: string): string {
   return pathname.slice(lastDot).toLowerCase();
 }
 
+/**
+ * Resolves and validates a Markdown link `href` inside the docs viewer.
+ * Classifies links as `'external'` (`https:`/`mailto:`), `'hash'`, `'spa'` (public `.md` docs),
+ * `'asset'` (allowlisted static assets under `docs/`), or `'dangerous'` (fail-closed).
+ */
 export function resolveDocLink(
   rawHref: unknown,
   currentCategory: string,
@@ -61,6 +71,8 @@ export function resolveDocLink(
     const relPath = targetUrl.pathname.slice(docsRootUrl.pathname.length);
     const segments = relPath.split('/').filter(Boolean);
 
+    // Block access to `docs/internal/` including Windows ADS (`:`), 8.3 short names (`~`),
+    // trailing dots (`.`), and path parameters (`;`).
     if (segments.some(seg => {
       const s = seg.toLowerCase();
       return (
@@ -107,11 +119,17 @@ export function resolveDocLink(
   }
 }
 
+/**
+ * Resolves and validates a Markdown image `src` inside the docs viewer.
+ * Disallows external URLs (`allowExternalHttp: false`), blocks `docs/internal/` bypass forms,
+ * and allows only `IMAGE_EXTENSIONS` confined under `docs/`. Returns `''` when disallowed.
+ */
 export function resolveDocImageSrc(
   rawSrc: unknown,
   currentCategory: string,
   pageUrl: string | URL
 ): string {
+  // Enforce same-origin docs images only (no external hotlinking)
   const cleanSrc = normalizeAndValidateUrl(rawSrc, {
     allowExternalHttp: false,
     allowLeadingSlash: false,
@@ -138,6 +156,8 @@ export function resolveDocImageSrc(
     const relPath = targetUrl.pathname.slice(docsRootUrl.pathname.length);
     const segments = relPath.split('/').filter(Boolean);
 
+    // Block access to `docs/internal/` including Windows ADS (`:`), 8.3 short names (`~`),
+    // trailing dots (`.`), and path parameters (`;`).
     if (segments.some(seg => {
       const s = seg.toLowerCase();
       return (

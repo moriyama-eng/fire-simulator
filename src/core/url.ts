@@ -15,6 +15,10 @@ export interface BuildSimulationUrlOptions {
     lang?: string | null;
 }
 
+/**
+ * Serializes `SimulationParams` and sharing options into a reproducible simulation URL
+ * with language-appropriate monetary query units (`10,000 JPY` for JA, `K USD` for EN).
+ */
 export function buildSimulationUrl(
     params: SimulationParams,
     options: BuildSimulationUrlOptions = {}
@@ -30,9 +34,9 @@ export function buildSimulationUrl(
     const fallbackOrigin = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : 'http://localhost/';
     const url = new URL(baseUrl || fallbackOrigin);
     url.searchParams.set('asset', (params.initialRiskAsset / 100_000_000).toString());
-    // Switch the unit of cash and expense according to the language
+    // Switch the unit of cash, expense, and post-change expense (`expChgVal`) according to the language
     // Japanese mode (lang === 'ja' or lang unspecified): 10,000 yen unit (1 man-yen = 10,000 yen)
-    // English mode (lang === 'en'): K dollar unit (1K dollar = 1,000 dollars = 100,000 yen)
+    // English mode (lang === 'en'): K USD unit ($1K = 100,000 JPY display convention)
     const isEnglish = lang === 'en';
     let cashParam: string, expenseParam: string;
     if (isEnglish) {
@@ -89,6 +93,9 @@ export function buildSimulationUrl(
     return url;
 }
 
+/**
+ * Extracts recognized simulation query parameters (31 whitelisted keys) from a URL search string.
+ */
 export function parseQueryParams(searchString: string): Record<string, string> {
     const p = new URLSearchParams(searchString);
     const keys = [
@@ -105,6 +112,9 @@ export function parseQueryParams(searchString: string): Record<string, string> {
     return result;
 }
 
+/**
+ * Applies parsed URL query parameter strings to Simulation tab DOM inputs and dispatches change events.
+ */
 export function applyParsedParams(parsed: Record<string, string>): void {
     if (typeof document === 'undefined') return;
 
@@ -200,6 +210,9 @@ export function applyParsedParams(parsed: Record<string, string>): void {
     }
 }
 
+/**
+ * Parses `window.location.search`, populates the Simulation tab DOM, and triggers `runMainFn` when `auto=1`.
+ */
 export function applyQueryParams(runMainFn: () => void): void {
     if (typeof window === 'undefined') return;
     const parsed = parseQueryParams(window.location.search);

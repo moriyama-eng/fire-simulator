@@ -5,6 +5,19 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.5] - 2026-12-24
+
+### 修正
+- **公開・リファレンスドキュメントの誤記・抜け漏れ・不整合および KaTeX 描画の修正**: `README.md`・`README-ja.md`・`docs/guide/{overview,getting-started,cli-usage}.md`・`docs/reference/{parameter-reference,metrics-glossary,headless-api}.md`・`docs/explanation/{analysis-methodology,decision-timing,mathematical-model,reproducibility}.md`・`CHANGELOG*.md` を横断精査し、`calcAutoDf()` 境界式・AR-1 インフレのデフォルトと数式・各種クランプ仕様・`EPSILON` 破綻挙動・`docs/guide/overview.md` 見出し階層を実装実態へ同期しました。あわせて `docs/explanation/mathematical-model.md` で `marked` 構文解析により破損していた `\!` / `\%` / 未エスケープ `_` を修正し、全 39 個の KaTeX 数式がエラー 0・余分な `!` 表示 0 で描画されるようにしました。
+- **3:4 共有 PNG レイアウトおよび Docs モバイル 375px 横溢れの修正**: `index.html` の `#captureContainer` と `src/app/actions.ts` の `saveImage()` を改善し、心理的負荷見出しの余白拡張（`mb-3.5`）、上段 3 KPI カードの頭揃え統一（`pt-3.5`）、チャート一時出力サイズの `1400px × 540px` 比率調整（右余白解消・`try/finally` 完全復元）、および `#captureContainer` 内 `tabular-nums` 解除による `html2canvas` 日付・数値字間崩れ解消を実施しました。また `docs.html` のモバイル 375px 横溢れ（`scrollWidth` 760px → 375px）を `#docs-main { min-width: 0 }`・`.katex-display` 横スクロール・`@media (max-width: 768px)` のトップバー省略および表横スクロールで修正しました。
+- **UI ツールチップ・文言および初期 HTML フォールバックの同期**: `src/i18n.ts` の日英ツールチップ説明・サマリー文言・英語表記（`paths` / `10th percentile`）を整備し、`src/comparison-ui.ts` の内部キーを `comparison.median_max_uw` から `comparison.medianMaxUw` へ統一（`tests/unit/i18n.test.ts` 更新）、`index.html` の全 168 件の `data-i18n` / `data-i18n-html` 初期日本語フォールバック同期および `#autoDfDisplay` 初期値（`4.2`）更新を行いました。
+
+### 変更
+- **HTML アクセシビリティ・CSS・設定ファイルの整理**: `index.html` に 22 箇所の `<label for="...">` を追加し重複 `mb-3` を整理（`<head>` 内インライン `<script>` の CSP ハッシュおよび LF 改行コードは無変更維持）、`docs.html` の不要 `class="dark"` と冗長 `role="navigation"` を削除、`css/style.css` の未使用 5 ブロックと未到達 `.tooltip-*-align .tooltip-text` ルールを削除、分析タブ凡例スウォッチ色（`#ef4444` / `#818cf8`）を棒グラフと統一、`.comparison-table` の重複幅指定を統合、`tailwind.config.cjs` から `'./docs.html'` を除外（`css/tailwind.css` 再ビルド）、`tsconfig.app.json` の冗長な `"src/*"` を削除しました。
+- **コードコメント・JSDoc および内部ドキュメントの同期**: `src/`（`src/core/` は実行可能コード変更 0 行）・`scripts/`・`tests/`・`vitest.config.ts` の英語コメント・JSDoc を最新実装へ更新し、`docs/internal/{testing-guide,style-guide,release-checklist.template}.md` を最新テスト構成（53 ファイル / 554 ケース）・通貨表記仕様・バージョン非依存テンプレートへ同期しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.4 とビット単位で完全に一致します。**
+
 ## [v3.2.4] - 2026-12-19
 
 ### 修正
@@ -59,7 +72,7 @@
 - **画面間の月間取崩し額フォーマット統一・入力クランプ是正・防御ガード強化**: `src/i18n.ts` に非有限数ガード付き共通ヘルパー（`formatMonthlyManNumber` / `formatMonthlyUsdK` / `formatMonthlyWithdrawal`）を抽出し、サマリーカード・分析タブ基準カード（`src/analysis-ui.ts`）・3:4 共有 PNG（`saveImage()` ON/OFF）・X 投稿文（`buildXShareText()` ON/OFF）で JA 小数 1 桁保持と EN `$0` 統一（極小値 `$20` の `$0K` 化およびツールチップ `$0 K` の解消）を実現しました。さらに、`setupHybridInputs()` の空文字デフォルト復元＋`cashBufferToggle` 連動と `min`/`max` null 安全パース、`runMain()` の実行前 DOM クランプ対称化（`monthlyExpenseNum` 追加・トグル OFF 時の `postChangeMonthlyExpenseNum` 非改変・範囲内小数丸めのリング非発火）、`WeakMap` による `flashClampRing()` タイマー競合解消、`src/core/params.ts`・`src/params-accessor.ts` の EN 省略時ロケール安全フォールバック統一、`src/core/simulation.ts`・`src/analysis-runner.ts` の非負／整数防御ガード、`saveImage()` の `getIsResultDirty()` ガード、`#expenseChangeToggle` の `aria-controls` / `aria-expanded` 同期、比較タブ EN `expense_change_year` 行の表記改善（`Change from (Year)`＋単位非表示）を実装しました。
 
 ### 追加
-- **自動テスト網羅性の拡充（515 テスト）およびドキュメント・チェックリスト整合**: 新設 2 ファイル（`tests/unit/ui-helpers-expense-change.test.ts`・`tests/unit/save-image.test.ts`）および既存 13 ファイルに計 22 件の回帰・プロパティテストを追加し、全 51 ファイル / 515 ケース（カバレッジ Stmts 99.35% / Lines 99.87%）へ拡充しました。`docs/reference/metrics-glossary.md`・`docs/explanation/decision-timing.md`・`docs/reference/parameter-reference.md`・`docs/explanation/analysis-methodology.md`・`docs/guide/getting-started.md`・`docs/internal/testing-guide.md`・`docs/internal/release-checklist.template.md`（`getPackageVersion()` 修正）を完全同期しました。
+- **自動テスト網羅性の拡充（515 テスト）およびドキュメント・チェックリスト整合**: 新設 2 ファイル（`tests/unit/ui-helpers-expense-change.test.ts`・`tests/unit/save-image.test.ts`）および既存 13 ファイルに計 22 件の回帰・プロパティテストを追加し、全 51 ファイル / 515 ケース（カバレッジ Stmts 99.35% / Lines 99.87%）へ拡充しました（PBT 3/4 の途中変更不変量、高精度通貨往復変換、同一言語ボタン再クリック、`WeakMap` クランプリング競合、`saveImage()` ON/OFF 復元、分析／比較タブの途中変更経路、`runSinglePath` 直接呼出防御ガード、CLI T9 途中変更往復再現性を網羅）。`docs/reference/metrics-glossary.md`・`docs/explanation/decision-timing.md`・`docs/reference/parameter-reference.md`・`docs/explanation/analysis-methodology.md`・`docs/guide/getting-started.md`・`docs/internal/testing-guide.md`・`docs/internal/release-checklist.template.md`（`getPackageVersion()` 修正）を完全同期しました。
 
 > **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.0 とビット単位で完全に一致します。**
 
@@ -97,7 +110,7 @@
 ## [v3.0.4] - 2026-11-28
 
 ### 修正
-- **コアパラメータのクランプ整合・Worker 堅牢化・実行時型安全性の向上**: `getParamsFromInputs`（`src/core/params.ts`）のクランプ境界を `normalizeHeadlessParams` と統一し、`src/app/actions.ts` のランダムシード生成を `[1, 99999999]` 範囲内へ揃えるとともに、ガードレール解除閾値の DOM 書き戻し判定を `safeNumber` ベースへ更新しました。`simDf` / `usedDf` の下限クランプを `src/core/simulation.ts`・`src/simulation-engine.ts`・`src/headless.ts` で `2.5` に統一し、`src/core/aggregation.ts` の安全でない `as Float32Array` キャストを実行時変換へ置換、`src/simulation-engine.ts` に `simPaths <= 0` ガード・`worker.onmessageerror` 捕捉・`error.cause` 保持・完了時 100% 進捗通知・任意 `AbortSignal` 対応を追加、`normalizeHeadlessPercentiles` の真偽値/null/空文字除外を強化しました。
+- **コアパラメータのクランプ整合・Worker 堅牢化・実行時型安全性の向上**: `getParamsFromInputs`（`src/core/params.ts`）のクランプ境界（`initialRiskAsset`/`initialCashBuffer`/`monthlyExpense`/`volatility`/`replenishPace`/`infVol` `>= 0`、`expectedReturn`/`inflationRate` `>= -99.99`、`drawdown*`/`guardrailTrigger`/`guardrailRelease` `<= 0`、`guardrailReduction` `[-100, 0]`、`infAr` `[0, 1.0]`、`simYears` `>= 1`、`simPaths` `[5000, 50000]`、`seedNum` `[1, 99999999]`、`targetAssetRatio` `[0, 500]`、`simDfNum` `>= 2.5`）を `normalizeHeadlessParams` と統一し、`src/app/actions.ts` のランダムシード生成を `[1, 99999999]` 範囲内へ揃えるとともに、ガードレール解除閾値の DOM 書き戻し判定を `safeNumber` ベースへ更新しました。`simDf` / `usedDf` の下限クランプを `src/core/simulation.ts`・`src/simulation-engine.ts`・`src/headless.ts` で `2.5` に統一し、`src/core/aggregation.ts` の安全でない `as Float32Array` キャストを実行時変換へ置換、`src/simulation-engine.ts` に `simPaths <= 0` ガード・`worker.onmessageerror` 捕捉・`error.cause` 保持・完了時 100% 進捗通知・任意 `AbortSignal` 対応を追加、`normalizeHeadlessPercentiles` の真偽値/null/空文字除外を強化しました。
 - **UI 安全性・アクセシビリティ・i18n・ドキュメントリンクの改善**: `saveImage()`（`src/app/actions.ts`）のスタイル・チャート設定変更を外側 `try / finally` で保護し、`src/docs-links.ts` のクエリ付き `.md` リンクでの `?` 二重付与を修正、`index.html` の `#simPathsNum` 重複 `max="50000"` 属性削除および 3 タブ UI への ARIA ロール（`tablist`/`tab`/`tabpanel`）付与、`languageChanged` 時の `renderAnalysisTab()` 二重実行解消、`src/i18n.ts` の未使用 14 キー整理（日英）・`cb.ddReplenish.tooltip` 英語訳の開始条件補完・`formatCurrency()` の USD 境界丸め（`$1K`/`$1M`/`$1B`）修正、および不要コード・誤コメントの整理を行いました。
 - **セキュリティスクリプト・ビルド/CI・ドキュメントパリティの改善**: `scripts/lib/confinement.mjs` に中間ディレクトリ単位のシンボリックリンク検査と `internal;` の post-realpath / ENOENT チェックを追加し、`scripts/assert-client-bundle.mjs` と `scripts/smoke-subpath-server.mjs` で Worker URL 参照不一致時のサイレントパスを防止しつつ Vite 8 バッククォート出力に対応しました。`scripts/verify-cdn-sri.mjs` のタイマー解放を `finally` へ移動し、`scripts/copy-docs.mjs` のリトライを一時的 FS エラーに限定、CI（`test.yml` / `deploy.yml`）を `npm run test:coverage` 実行へ切替え（`pretest:coverage`・`timeout-minutes: 15` 追加、重複ステップ整理）、`vitest.config.ts` のデッド設定削除と `retry: 0` 化、未使用 `@types/sortablejs` と `tests/helpers/i18n-mock.ts` の削除、フィクスチャ生成スクリプト 3 件の Node 22+ 対応、および `README.md` / `README-ja.md` / `docs/guide/overview.md` への KaTeX 追記を含む各種ドキュメント整合性修正を実施しました。
 
@@ -117,7 +130,7 @@
 ### 追加
 - **回帰テストスイートの拡充（443 テスト）**: 破産後ドローダウン系列、Headless パラメータサニタイズ、未ソートパーセンタイル、CLI デフォルト実行、Dirty 状態同期、ツールチップ解放、HTML エスケープ、KaTeX 保持、実ストリーム開発ミドルウェア検証など 21 件の単体・統合テストを追加しました。
 
-> **シミュレーションの生存判定（`successRate`）、最終資産中央値（`finalMedian`）、最大ドローダウン（`maxDD`）、最長停滞期間（`maxUw`）、および乱数再現性は v2.x および v3.0.0〜v3.0.2 とビット単位で完全に一致します（破産翌月以降の月次 `ddPercentileData` のみ `0` から `-1.0` へ是正）。**
+> **シミュレーションの生存判定（`successRate`）、最終資産中央値（`finalMedian`）、最大ドローダウン（`maxDD`）、最長停滞期間（`maxUW`）、および乱数再現性は v2.x および v3.0.0〜v3.0.2 とビット単位で完全に一致します（破産翌月以降の月次 `ddPercentileData` のみ `0` から `-1.0` へ是正）。**
 
 ## [v3.0.2] - 2026-10-31
 
@@ -198,49 +211,47 @@
 - **エンジンとアプリ接着の自動テスト**: RNG 生成器、`js/worker.js` の `runWorkerBatch` export、通貨入力変換、破産後 remaining months と AR インフレ完走、UI と headless の既定パーセンタイル差、分析の `error.noBase` / `error.noFactors` とレベル別 params、分析 UI の高成功率・範囲外表示、比較タブの削除 confirm キャンセル、`params-accessor`、日本語 URL の現金・支出フルループ、simulation-engine の Worker スタブ分割、サマリカード、init の dirty 配線（表示トグル除外を含む）。
 
 ### 変更
-- **テストスイートの衛生**: 信号の薄い重複（i18n 全文スナップショットや analysis-full-flow の代替など）を削除・統合した。金カナリア JSON は再生成していない。
-- **testing-guide の現在形**: 件数とモジュール地図を Vitest 実測（28 ファイル / 263 件）に合わせた。大多数は `runSimulation` を mock し、engine スタブファイルを例外と明記。比較タブの削除 confirm キャンセルはカバー済みと記載。
-- **Worker バッチの export**: `js/worker.js` のパス処理を `runWorkerBatch` として export。`onmessage` は薄いラッパで、Worker グローバルでのみ付く。`progress` / `complete` のメッセージ契約は変えていない。
+- **テストスイートの衛生**: 信号の薄い重複（i18n 全文スナップショットや analysis-full-flow の代替など）を削除・統合しました。ゴールデンフィクスチャ JSON は再生成していません。
+- **testing-guide の現在形**: 件数とモジュール地図を Vitest 実測（28 ファイル / 263 件）に合わせました。大多数は `runSimulation` を mock し、engine スタブファイルを例外と明記しています。比較タブの削除 confirm キャンセルはカバー済みと記載しました。
+- **Worker バッチの export**: `js/worker.js` のパス処理を `runWorkerBatch` として export しました。`onmessage` は薄いラッパで、Worker グローバルでのみ付与されます。`progress` / `complete` のメッセージ契約は変えていません。
 
 > **シミュレーション計算アルゴリズムおよび計算結果に変更はありません**（100% 完全一致）。
 
 ## [v2.8.4]
 
 ### 変更
-- **公開リリースチェックリストの用語**: 正本 `docs/internal/release-checklist.template.md` から実装フロー専用の工程識別子を除き、公開向けの工程名に置き換えた。手順自体は変えない。リリース準備ではテンプレから作業票を上書きし、実施した項目だけ記入する（未実施行は残してよい）。リリースゲートで残チェックを実施し、追跡ファイルの最終更新のあとコミットする。pull request では追跡ファイルを編集せず、draft を1本にまとめる。GitHub のリリースドラフトは pull request のマージ後にだけ作る。過去の変更履歴項は書き換えない。
+- **公開リリースチェックリストの用語**: 正本 `docs/internal/release-checklist.template.md` から実装フロー専用の工程識別子を除き、公開向けの工程名に置き換えました。手順自体は変えていません。リリース準備ではテンプレートから作業票を上書きし、実施した項目だけ記入します（未実施行は残してよい）。リリースゲートで残チェックを実施し、追跡ファイルの最終更新のあとコミットします。pull request では追跡ファイルを編集せず、draft を1本にまとめます。GitHub のリリースドラフトは pull request のマージ後にのみ作成します。過去の変更履歴項は書き換えていません。
 
 > **シミュレーション計算アルゴリズムおよび計算結果に変更はありません**（100% 完全一致）。
 
 ## [v2.8.3]
 
 ### 修正
-- **Analysisタブ 因子全解除時のUI挙動とデッドコード整理**: 分析結果カード（`#cardTarget`, `#cardCompare`）内の到達不能な0因子分岐デッドコードおよび未使用の `analysis.noFactors` 翻訳キーを削除。因子を全解除した際に結果カードが適切に非表示となり、「分析を実行」ボタンが非活性となる仕様をテストで保証。
-- **CLIスモークテスト チェックリスト仕様文言の整合**: `docs/internal/release-checklist.template.md` のスカラーサマリー検証項目を現行の JSON フィールド仕様（`docs/guide/cli-usage.md` 準拠）に更新。
+- **Analysisタブ 因子全解除時のUI挙動とデッドコード整理**: 分析結果カード（`#cardTarget`, `#cardCompare`）内の到達不能な0因子分岐デッドコードおよび未使用の `analysis.noFactors` 翻訳キーを削除しました。因子を全解除した際に結果カードが適切に非表示となり、「分析を実行」ボタンが非活性となる仕様をテストで保証しています。
+- **CLIスモークテスト チェックリスト仕様文言の整合**: `docs/internal/release-checklist.template.md` のスカラーサマリー検証項目を現行の JSON フィールド仕様（`docs/guide/cli-usage.md` 準拠）に更新しました。
 
 > **シミュレーション計算アルゴリズムおよび計算結果に変更はありません**（100% 完全一致）。
 
 ## [v2.8.2]
 
 ### 追加
-- **GitHub Pages 向け Overview ドキュメント**（`docs/guide/overview.md`）: GitHub の README を開かずに `docs.html` へ流入した閲覧者向けの README 抜粋。Overview、Psychological Load、Privacy（Local Processing / External Resources / Explicit Sharing / Automatic Transmission）、Deliberate Scope（Taxation / Variable foreign-exchange modeling / Social security / pension systems）、Disclaimer を収録。`README.md` を single source of truth とする片方向同期。開発者向け README セクション（Features、CLI、License、Documentation など）は意図的に除外。
+- **GitHub Pages 向け Overview ドキュメント**（`docs/guide/overview.md`）: GitHub の README を開かずに `docs.html` へ流入した閲覧者向けの README 抜粋を追加しました。Overview、Psychological Load、Privacy（Local Processing / External Resources / Explicit Sharing / Automatic Transmission）、Deliberate Scope（Taxation / Variable foreign-exchange modeling / Social security / pension systems）、Disclaimer を収録しています。`README.md` を single source of truth とする片方向同期で、開発者向け README セクション（Features、CLI、License、Documentation など）は意図的に除外しています。
 
 ### 変更
-- **docs.html の既定ドキュメント**: `?doc=` なしで `docs.html` を開いたときの表示を `guide/getting-started` から `guide/overview` に変更。明示的な `?doc=guide/getting-started` は従来どおり。404 の戻り先も Overview。
-- **ドキュメント manifest**: Guide カテゴリ先頭を `overview` にし、Pages のナビを新しいランディングに合わせた。
-- **README ドキュメントゲートウェイ**: `README.md` と `README-ja.md` のドキュメント表に Overview を追加（宛先 10 件、英日パリティ維持）。
-- **リリースチェックリスト運用**: 各リリース準備の開始時に `docs/internal/release-checklist.template.md` を `docs/internal/release-checklist.md` へ上書きコピーする。記号は `[x]`（一行の結果必須）、`[N/A]`（構造的理由のみ）、`[ ]`（接尾辞 `<result or reason>` を残す）。前版の `[x]` や結果の持ち越しは禁止。残 `[ ]` をゼロにするのは Release Phase（追跡ファイルを更新する最後の工程。完了後にコミット）。Release Phase は PR 作成のみでリポジトリを編集しない。draft コミットは1本に squash し、コミットメッセージと PR タイトルを同一にする（`Release vX.Y.Z: A, B, and C`。直近のマージ済み Release PR から形式をコピー）。本文の中身は CHANGELOG、章立ては直近 Release PR（`Summary of Changes` / `Key Features & Updates` / `Verification Status`）。GitHub のリリースドラフトはマージ後の Release Phase。
+- **docs.html の既定ドキュメント**: `?doc=` なしで `docs.html` を開いたときの表示を `guide/getting-started` から `guide/overview` に変更しました。明示的な `?doc=guide/getting-started` は従来どおりで、404 の戻り先も Overview としています。
+- **ドキュメント manifest**: Guide カテゴリ先頭を `overview` にし、Pages のナビを新しいランディングに合わせました。
+- **README ドキュメントゲートウェイ**: `README.md` と `README-ja.md` のドキュメント表に Overview を追加しました（宛先 10 件、英日パリティ維持）。
+- **リリースチェックリスト運用**: 各リリース準備の開始時に `docs/internal/release-checklist.template.md` を `docs/internal/release-checklist.md` へ上書きコピーする運用としました。記号は `[x]`（一行の結果必須）、`[N/A]`（構造的理由のみ）、`[ ]`（接尾辞 `<result or reason>` を残す）とし、前版の `[x]` や結果の持ち越しは禁止しています。残 `[ ]` をゼロにするのは Release Phase（追跡ファイルを更新する最後の工程。完了後にコミット）です。Release Phase は PR 作成のみでリポジトリを編集せず、draft コミットを1本に squash し、コミットメッセージと PR タイトルを同一にします（`Release vX.Y.Z: A, B, and C`。直近のマージ済み Release PR から形式をコピー）。本文の中身は CHANGELOG、章立ては直近 Release PR（`Summary of Changes` / `Key Features & Updates` / `Verification Status`）に従い、GitHub のリリースドラフトはマージ後の Release Phase で作成します。
 
 > **シミュレーションアルゴリズム・計算結果はビット単位で不変**（100% ビット一致）です。
 
 ## [v2.8.1]
 
 ### 変更
-- **README 3.0**: `README.md` と `README-ja.md` をドキュメントゲートウェイとして再設計しました。13セクション構成: Hero、概要（心理的負荷サブセクション含む）、スクリーンショット、シミュレーションモデル（7コンセプトをひとつのモデルとして明示）、使い方（ブラウザUI / Analysis / Comparison / ヘッドレスCLI階層と `run` + `list-factors` サブコマンド）、主な機能（8項目固定タクソノミー）、プライバシー（4セクション: ローカル処理・外部リソース・明示的共有・自動送信）、意図的なスコープ制限（税制・為替変動・社会保障）、ドキュメント（9宛先）、バージョン/更新履歴、CLI、免責事項、ライセンス。英日パリティを全セクションで維持。
+- **README 3.0**: `README.md` と `README-ja.md` をドキュメントゲートウェイとして再設計しました。13セクション構成: Hero、概要（心理的負荷サブセクション含む）、スクリーンショット、シミュレーションモデル（7コンセプトをひとつのモデルとして明示）、使い方（ブラウザUI / Analysis / Comparison / ヘッドレスCLI階層と `run` + `list-factors` サブコマンド）、主な機能（8項目固定タクソノミー）、プライバシー（4セクション: ローカル処理・外部リソース・明示的共有・自動送信）、意図的なスコープ制限（税制・為替変動・社会保障）、ドキュメント（9宛先）、バージョン/更新履歴、CLI、免責事項、ライセンス。英日パリティを全セクションで維持しています。
 
 ### 追加
-- **スクリーンショットasset** (`docs/assets/readme/fire-simulator-overview.png`): 1400×869・Simulation タブ・固定シード 123456・HEADLESS_DEFAULTS パラメータ値・対数正規分布モデル・パーセンタイル [10, 30, 50, 70, 90] でキャプチャした製品指向スクリーンショット。FIRE成功率・最終資産（中央値）・目標資産維持率・総資産（パーセンタイル）チャートを表示。
-
-
+- **スクリーンショットアセット** (`docs/assets/readme/fire-simulator-overview.png`): 1400×869・Simulation タブ・固定シード 123456・HEADLESS_DEFAULTS パラメータ値・対数正規分布モデル・パーセンタイル [10, 30, 50, 70, 90] でキャプチャした製品指向スクリーンショットです。FIRE成功率・最終資産（中央値）・目標資産維持率・総資産（パーセンタイル）チャートを表示しています。
 
 > **シミュレーションアルゴリズム・計算結果はビット単位で不変**（100% ビット一致）です。
 > READMEのみの変更リリース: アプリケーションコード、シミュレーションエンジン、Worker、ヘッドレス実装、CLI、CSS、テスト、既存ドキュメント本文への変更はありません。
@@ -292,7 +303,7 @@
 
 ### 変更
 - **タイトル表記とデザインの統一**: 全ドキュメントのタイトルを「FIRE Monte Carlo Simulator Docs」系へ統一し、ヘッダータイトルのグラデーション文字切り抜きを廃止して単色化クラス `.app-title` へ共通化しました。
-- **数式導出の厳密化**: `docs/explanation/mathematical-model.md` の伊藤ドリフト調整の導出部を訂正し、12か月ホライズンの対数正規期待値公式 \(E[\exp(\mu_{\text{annual}} + \sigma_{\text{annual}} Z)] = 1 + \mu_{\text{arith}}\) および厳密な幾何成長率式を明記しました。
+- **数式導出の厳密化**: `docs/explanation/mathematical-model.md` の伊藤ドリフト調整の導出部を訂正し、12か月ホライズンの対数正規期待値公式 $E[\exp(\mu_{\text{annual}} + \sigma_{\text{annual}} Z)] = 1 + \mu_{\text{arith}}$ および厳密な幾何成長率式を明記しました。
 - **ドキュメント・コード整合性検証**: 全9本の公開ドキュメントをシミュレーションコアおよび乱数生成器 (`js/core/**`) と照合し、SoTファイル参照および Student-t アルゴリズムの表記を訂正しました。
 
 > **シミュレーションアルゴリズム・計算結果はビット単位で不変**（100% ビット一致）です。

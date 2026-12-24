@@ -266,7 +266,7 @@ describe('X share text formatting and weighted character limits', () => {
             initialRiskAsset: 1_000_000_000,
             initialCashBuffer: 100_000_000,
             cashBufferToggle: true,
-            monthlyExpense: 4_995_000, // 499.5万円 / $49.95K -> $50K
+            monthlyExpense: 4_995_000, // 4,995,000 JPY (499.5 man-yen)
             expectedReturn: 50.0,
             volatility: 80.0,
             inflationRate: 15.0,

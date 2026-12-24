@@ -2,6 +2,9 @@
 // src/core/random.ts
 // ====================================================================
 
+/**
+ * Creates a deterministic 32-bit SplitMix32 state generator yielding unsigned 32-bit integers (`uint32`).
+ */
 export function splitmix32(seed: number): () => number {
     let s = seed | 0;
     return function (): number {
@@ -14,6 +17,10 @@ export function splitmix32(seed: number): () => number {
     };
 }
 
+/**
+ * Creates a deterministic xoshiro128** uniform PRNG initialized via SplitMix32.
+ * Returns floats uniformly distributed in `[0, 1)`.
+ */
 export function xoshiro128ss(seed: number): () => number {
     const sm = splitmix32(seed);
     let s0 = sm(), s1 = sm(), s2 = sm(), s3 = sm();
@@ -31,6 +38,9 @@ export function xoshiro128ss(seed: number): () => number {
     };
 }
 
+/**
+ * Creates a standard normal N(0, 1) generator using the Box-Muller transform with 1-sample caching.
+ */
 export function createNormalGenerator(uniformRng: () => number): () => number {
     let hasCached = false;
     let cached = 0.0;
@@ -50,6 +60,10 @@ export function createNormalGenerator(uniformRng: () => number): () => number {
     };
 }
 
+/**
+ * Creates a Gamma(alpha, 1) generator using the Marsaglia-Tsang method
+ * (`d = a - 1/3`, squeeze constant `0.0331`, with shape boost for `0 < alpha < 1`).
+ */
 export function createGammaGenerator(
     uniformRng: () => number,
     normalGen: () => number
@@ -81,6 +95,9 @@ export function createGammaGenerator(
     };
 }
 
+/**
+ * Creates a Student-t(df) generator using `Z / sqrt(chi2 / df)` where `chi2 = 2 * Gamma(df / 2, 1)`.
+ */
 export function createTGenerator(
     normalGen: () => number,
     gammaRand: (alpha: number) => number

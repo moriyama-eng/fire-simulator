@@ -178,7 +178,7 @@ export function sanitizeSvgContent(rawSvg) {
     throw new Error(`XML parse error: ${parseError || 'Root element is not svg'}`);
   }
 
-  // Reject if document contains doctype or entity declarations
+  // Reject if document contains a DOCTYPE node (ENTITY declarations are checked earlier)
   if (doc.doctype) {
     throw new Error('SVG contains disallowed DOCTYPE node');
   }
@@ -225,7 +225,6 @@ export function sanitizeSvgContent(rawSvg) {
       const attrNameLc = attr.name.toLowerCase();
       const attrVal = attr.value;
 
-      // Check allowlist first: any non-allowlisted attribute (including event handlers onclick, onload, etc.) is dropped
       if (attrNameLc.startsWith('xmlns:')) {
         if (!ALLOWED_NAMESPACES.has(attrVal.trim())) {
           el.removeAttribute(attr.name);
@@ -240,6 +239,7 @@ export function sanitizeSvgContent(rawSvg) {
         continue;
       }
 
+      // Check attribute allowlist: any non-allowlisted attribute (including event handlers onclick, onload, etc.) is dropped
       if (!ALLOWED_ATTRIBUTES_LC.has(attrNameLc)) {
         el.removeAttribute(attr.name);
         continue;

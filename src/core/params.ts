@@ -11,6 +11,8 @@ function getLanguage(): string {
     return (typeof globalThis !== 'undefined' && globalThis.__currentLang) ? globalThis.__currentLang : 'ja';
 }
 
+// UI-unit defaults (Japanese mode: 100M JPY / 10K JPY; converted on EN switch).
+// Do NOT mix with base-currency HEADLESS_DEFAULTS in src/core/headless-params.ts.
 export const DEFAULTS: DefaultsConfig = Object.freeze({
     initialRiskAsset: 1.0,
     initialCashBuffer: 1000,
@@ -100,6 +102,10 @@ export function safeNumber(val: unknown, fallback: number): number {
     return fallback;
 }
 
+/**
+ * Derives Student-t degrees of freedom automatically from annual volatility (%):
+ * `vol <= 0 -> 30.0`, `0 < vol < 10 -> 5.0`, `10 <= vol <= 30 -> 5.0 - 0.1 * (vol - 10)`, `vol > 30 -> 3.0`.
+ */
 export function calcAutoDf(volatility: number): number {
     if (volatility <= 0) return 30.0;
     let df = 5.0 - 0.1 * (volatility - 10.0);
@@ -184,24 +190,22 @@ export function getParamsFromInputs(inputs: RawInputs): SimulationParams {
     };
 }
 
-// ---- Unit-independent clamp helpers (shared by normalizeHeadlessParams) ----
-// Source of truth: getParamsFromInputs (UI path) and comparison-runner.
-// NOTE: getParamsFromInputs rounds simPaths (Math.round), but comparison-runner /
-// analysis-runner do NOT round. clampSimPaths intentionally includes Math.round to
-// match the UI path, because normalizeHeadlessParams currently mirrors getParamsFromInputs.
-// If this helper is ever reused for comparison/analysis paths, review the rounding difference.
+// ---- Unit-independent clamp helpers (shared across UI, headless, comparison, analysis, and URL modules) ----
+// NOTE: getParamsFromInputs rounds simPaths (Math.round), while comparison-runner and
+// analysis-runner clamp without rounding. clampSimPaths includes Math.round to match
+// getParamsFromInputs and normalizeHeadlessParams.
 
 // simPaths: clamp to [5000, 50000] with rounding (matches getParamsFromInputs)
 export function clampSimPaths(v: unknown): number {
     return Math.max(5000, Math.min(50000, Math.round(Number(v))));
 }
 
-// Non-positive clamp: values must be <= 0 (drawdown*/guardrail* triggers)
+// Non-positive clamp: values must be <= 0 (drawdownTrigger, drawdownReplenish, guardrailTrigger, guardrailRelease)
 export function clampNonPositive(v: unknown): number {
     return Math.min(0, Number(v));
 }
 
-// Non-negative clamp: values must be >= min (default 0) (replenishPace, infVol)
+// Non-negative clamp: values must be >= min (default 0) (volatility, replenishPace, infVol, and monetary fields)
 export function clampNonNegative(v: unknown, min: number = 0): number {
     return Math.max(min, Number(v));
 }
@@ -218,8 +222,8 @@ export function clampMinDf(v: unknown): number {
 }
 
 // Guardrail cross-validation (PURE function -- no DOM side effects).
-// Source: app/actions.ts runMain UI path, but the DOM write-back (releaseInput.value=...)
-// is intentionally excluded; this returns only the resolved release value.
+// Canonical rule shared across UI (getParamsFromInputs) and headless (normalizeHeadlessParams);
+// callers in app/actions.ts separately sync the resolved value back to the DOM input.
 export function resolveGuardrailRelease(toggle: boolean, trigger: number, release: number): number {
     return (toggle && release < trigger) ? trigger : release;
 }

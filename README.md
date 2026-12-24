@@ -14,11 +14,11 @@ FIRE Monte Carlo Simulator is a browser-based tool that runs Monte Carlo simulat
 
 Users provide inputs including initial assets, monthly spending, expected return, volatility, inflation rate, and related strategy settings. The simulator produces probabilistic retirement-asset outcomes across thousands of simulated paths.
 
-The browser UI supports interactive exploration of results. The headless CLI provides reproducible single-run execution with JSON output. Detailed mathematics and operational rules are delegated to the existing documentation linked in the [Documentation](#documentation) section.
+The browser UI supports interactive exploration of results. The headless CLI provides reproducible single-run execution with JSON output. For detailed mathematics and operational rules, see the [Documentation](#documentation) section.
 
 ### Psychological Load
 
-This simulator is designed around the psychological burden of the drawdown phase — the anxiety of watching invested assets decline after retirement — rather than around maximizing returns. Features such as the cash buffer, spending guardrail, and tail-risk visualization (maximum drawdown / stagnation period) all exist to make this psychological risk tangible and manageable.
+This simulator is designed around the psychological burden of the drawdown phase — the anxiety of watching invested assets decline after retirement — rather than around maximizing returns. Features such as the cash buffer, spending guardrail, and tail-risk visualization (maximum drawdown / underwater period) all exist to make this psychological risk tangible and manageable.
 
 ---
 
@@ -36,9 +36,9 @@ The simulator uses **one simulation model** composed of the following seven conc
 - **Ito drift adjustment** — Reconciles arithmetic expected return with geometric return reduced by volatility drag (volatility drag correction per Ito's Lemma). See [`docs/explanation/mathematical-model.md`](./docs/explanation/mathematical-model.md).
 - **Log-t / Student-t return model** — Provides a heavier-tailed return distribution to capture fat-tail market risks that the log-normal model underestimates. See [`docs/explanation/mathematical-model.md`](./docs/explanation/mathematical-model.md).
 - **AR-1 inflation model** — Models inflation dynamics using a first-order autoregressive (AR-1) process, capturing mean-reversion observed in historical inflation data. See [`docs/explanation/mathematical-model.md`](./docs/explanation/mathematical-model.md).
-- **Cash-buffer dynamics** — Governs asset drawdown rules using a cash buffer: when total assets fall below a drawdown trigger threshold, spending is drawn from the cash buffer rather than directly from risk assets. See [`docs/explanation/decision-timing.md`](./docs/explanation/decision-timing.md).
-- **Spending guardrail mechanics** — Adjusts monthly spending in response to drawdown events: spending is reduced when total assets fall below the guardrail trigger and restored when recovery conditions are met. See [`docs/explanation/decision-timing.md`](./docs/explanation/decision-timing.md).
-- **Drawdown / stagnation measurement** — Measures and visualizes maximum drawdown from all-time highs and stagnation / recovery periods across simulated paths.
+- **Cash-buffer dynamics** — Governs asset drawdown rules using a cash buffer: when total-asset drawdown from the prior peak reaches or falls below the drawdown trigger threshold, spending is drawn from the cash buffer rather than directly from risk assets. See [`docs/explanation/decision-timing.md`](./docs/explanation/decision-timing.md).
+- **Spending guardrail mechanics** — Adjusts monthly spending in response to drawdown events: spending is reduced when total-asset drawdown from the prior peak reaches or falls below the guardrail trigger and restored when recovery conditions are met. See [`docs/explanation/decision-timing.md`](./docs/explanation/decision-timing.md).
+- **Drawdown / underwater measurement** — Measures and visualizes maximum drawdown from all-time highs, underwater / recovery periods, and below-initial-asset risk durations across simulated paths.
 
 ---
 
@@ -70,7 +70,7 @@ For complete CLI documentation and examples, see the [CLI](#cli) section below.
 
 | Execution Mode | Currency Conversion | Monetary Input/Output Units | Internal Calculation Unit |
 |---|---|---|---|
-| **Browser UI (English Mode)** | Display-only fixed rate ($1 = ¥100) | $1, ¥10K, ¥100M UI units | JPY |
+| **Browser UI (English Mode)** | Display-only fixed rate ($1 = ¥100) | M USD / K USD (UI inputs); $1–$B formatted outputs | JPY |
 | **CLI / Headless Mode** | None (label-only `currency` metadata) | Base currency units (JPY or USD as-is) | Base currency units |
 
 ### Local Development
@@ -79,15 +79,15 @@ For developers and contributors running or developing the application locally:
 
 - **Prerequisites**: Requires `Node.js >= 22`.
 - **Install dependencies**: Run `npm install` to install all tooling and project dependencies.
-- **Development Server**: Run `npm run dev` to launch the Vite local development server at `http://localhost:5173/` (or `localhost:5173`). Vite uses `strictPort: true`, which will immediately fail-fast with an error if port 5173 is already in use instead of silently picking an unexpected port.
-- **CSS Watcher**: In a separate terminal, run `npm run watch:css` if modifying styles in `css/tailwind.src.css`.
+- **Development Server**: Run `npm run dev` to launch the Vite local development server at `http://localhost:5173/`. Vite uses `strictPort: true`, which will immediately fail-fast with an error if port 5173 is already in use instead of silently picking an unexpected port.
+- **CSS Watcher**: In a separate terminal, run `npm run watch:css` when modifying styles or Tailwind utility classes in `css/tailwind.src.css`, `index.html`, or `src/`.
 - **Quality Gates**:
   - Run `npm run typecheck` (`tsc -b`) to verify TypeScript types across all subprojects.
   - Run `npm test` to execute the full unit and integration test suite.
 - **Production Build & Preview**:
   - Run `npm run build` to compile Tailwind CSS, bundle the client application with docs assets into `dist/client/`, build the CLI binary into `dist/cli.js`, and run bundle integrity assertions.
-  - Run `npm run preview` to serve the production build locally at `http://localhost:4173/` (or `localhost:4173`). Vite preview also configures `strictPort: true` to fail-fast on port conflict.
-  - Run `node scripts/smoke-subpath-server.mjs` (or `scripts/smoke-subpath-server.mjs`) to test ephemeral subpath hosting and confinement.
+  - Run `npm run preview` to serve the production build locally at `http://localhost:4173/`. Vite preview also configures `strictPort: true` to fail-fast on port conflict.
+  - Run `node scripts/smoke-subpath-server.mjs` to test ephemeral subpath hosting and confinement.
   - Run `node dist/cli.js` to execute the built headless CLI.
 
 ---
@@ -96,11 +96,11 @@ For developers and contributors running or developing the application locally:
 
 1. **Monte Carlo retirement sustainability simulation** — Probabilistically evaluates retirement asset sustainability by simulating thousands of market return and spending paths—including an optional single-step scheduled monthly withdrawal change in real terms—to estimate the distribution of long-term asset outcomes.
 2. **Log-normal and log-t return models** — Supports two return distribution models: a log-normal model for standard return variability and a log-t (Student-t) model for heavier-tailed distributions that better capture fat-tail market risks.
-3. **Cash-buffer management** — Controls asset drawdown using a cash buffer strategy: when total assets fall below a threshold, spending is drawn from the buffer rather than directly liquidating risk assets.
-4. **Spending guardrails** — Automatically reduces spending when drawdown exceeds the guardrail trigger threshold and restores spending when recovery conditions are met.
+3. **Cash-buffer management** — Controls asset drawdown using a cash buffer strategy: when total-asset drawdown from the prior peak reaches or falls below the configured threshold, spending is drawn from the buffer rather than directly liquidating risk assets.
+4. **Spending guardrails** — Automatically reduces spending when drawdown reaches or falls below the guardrail trigger threshold and restores spending when recovery conditions are met.
 5. **Ito drift adjustment** — Reconciles arithmetic expected return with the geometric return reduced by volatility drag, using Ito's Lemma to ensure mathematically consistent drift inside the simulation.
-6. **Drawdown and stagnation analysis** — Measures and visualizes maximum drawdown from all-time highs and stagnation / recovery periods using cumulative probability distribution charts (CDF/CCDF).
-7. **Tail-risk and AR-1 inflation modeling** — Captures fat-tail return risk via the log-t distribution and models inflation dynamics using a first-order autoregressive (AR-1) process referencing statistical inflation characteristics.
+6. **Drawdown and underwater analysis** — Measures and visualizes maximum drawdown from all-time highs, underwater / recovery periods, duration below initial total assets, and consecutive risk-asset sales while below initial total assets using cumulative probability distribution charts (CDF/CCDF).
+7. **Tail-risk and AR-1 inflation modeling** — Captures fat-tail return risk via the log-t distribution and models inflation dynamics using a mean-reverting first-order autoregressive (AR-1) process.
 8. **Headless CLI execution (single-run executor with JSON output)** — The CLI `run` subcommand executes a single simulation run in headless mode and outputs full results as JSON, enabling automation and downstream analysis without a browser.
 
 ---
@@ -109,7 +109,7 @@ For developers and contributors running or developing the application locally:
 
 ### Local Processing
 
-All simulation calculations are performed in the browser. No simulation inputs or results are sent to a server as part of normal simulation execution.
+All simulation calculations run entirely inside your browser via local JavaScript and Web Workers.
 
 ### External Resources
 
@@ -128,7 +128,7 @@ The Share URL feature encodes simulation settings — including parameter values
 
 ### Automatic Transmission
 
-Simulation inputs and results are not automatically uploaded to a server during normal simulation execution.
+No simulation inputs or results are automatically uploaded, logged, or transmitted to any server during normal simulation execution.
 
 ---
 
@@ -144,15 +144,20 @@ The following are intentional scope limitations, not planned future features:
 
 ## Documentation
 
+Browse the interactive [Documentation Viewer (GitHub Pages)](https://moriyama-eng.github.io/fire-simulator/docs.html) or open the source Markdown files directly:
+
 | Document | Description |
 |---|---|
 | [Overview](./docs/guide/overview.md) | Product overview: psychological load, privacy, deliberate scope, and disclaimer |
 | [Getting Started](./docs/guide/getting-started.md) | Local development setup and running the simulator |
 | [CLI Usage Guide](./docs/guide/cli-usage.md) | CLI subcommands, parameters, and examples |
+| [Parameter Reference](./docs/reference/parameter-reference.md) | Full parameter definitions, valid ranges, and URL query parameters |
+| [Metrics Glossary](./docs/reference/metrics-glossary.md) | Definitions of output metrics, psychological load KPIs, and analysis factors |
 | [Headless API Reference](./docs/reference/headless-api.md) | Headless API schema and output format |
-| [Parameter Reference](./docs/reference/parameter-reference.md) | Full parameter definitions and valid ranges |
 | [Mathematical Model](./docs/explanation/mathematical-model.md) | Return models, Ito drift, AR-1 inflation mathematics |
-| [Decision Timing](./docs/explanation/decision-timing.md) | Monthly processing order, cash buffer, and guardrail mechanics |
+| [Reproducibility](./docs/explanation/reproducibility.md) | Deterministic PRNG pipeline, per-path seeding, and reproducibility tests |
+| [Analysis Methodology](./docs/explanation/analysis-methodology.md) | Sensitivity analysis 5-level scale, target interpolation, and compare cards |
+| [Simulation Decision Timing](./docs/explanation/decision-timing.md) | Monthly processing order, cash buffer, and guardrail mechanics |
 | [Testing](./tests/README.md) | Testing documentation entry point |
 | [Changelog (EN)](./CHANGELOG.md) | Full English update history |
 | [Changelog (JA)](./CHANGELOG-ja.md) | Full Japanese update history |
@@ -161,7 +166,7 @@ The following are intentional scope limitations, not planned future features:
 
 ## Version / Update History
 
-**Current release: v3.2.4**
+**Current release: v3.2.5**
 
 For the full update history, see [CHANGELOG.md](./CHANGELOG.md).
 
@@ -181,7 +186,6 @@ node dist/cli.js run params.json --stdout
 # Specify a custom output path
 node dist/cli.js run params.json --out output/my-result.json
 
-
 # List factor definitions used by the Analysis UI
 node dist/cli.js list-factors
 ```
@@ -200,10 +204,10 @@ For complete documentation, parameter schema, and advanced options, see:
 
 ## Disclaimer
 
-This tool was created for personal learning and verification purposes, and does not guarantee future investment performance. The author cannot be held responsible for any damages arising from investment decisions or asset management based on simulation results. Make your final investment decisions at your own responsibility. This does not guarantee the optimal strategy for the type and period of invested assets or individual financial situations.
+This tool was created for personal learning and verification purposes, and does not guarantee future investment performance. The author cannot be held responsible for any damages arising from investment decisions or asset management based on simulation results. You are solely responsible for your final investment decisions. This does not guarantee the optimal strategy for the type and period of invested assets or individual financial situations.
 
 ---
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.

@@ -102,7 +102,7 @@ export async function runAllScenarios(
                 console.error(`Simulation failed for scenario "${scenario.name}":`, err);
             }
         }
-        // Do not call onProgress after the loop ends (prevents double execution)
+        // Do not call onProgress after the loop ends (prevents duplicate progress notification after completion)
     } finally {
         setIsRunning(false);
         releaseLangLock();

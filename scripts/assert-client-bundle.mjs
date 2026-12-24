@@ -154,7 +154,7 @@ export function assertClientBundle(clientDist = path.resolve(process.cwd(), 'dis
   const entryJsFile = path.resolve(clientDist, entryMatch[1].replace(/^\.\//, ''));
   const entryContent = fs.readFileSync(entryJsFile, 'utf-8');
 
-  // Look for worker constructor new Worker(new URL("..."|'...'|`...`, import.meta.url))
+  // Look for Vite module URL reference new URL("..."|'...'|`...`, import.meta.url)
   const workerUrlMatch = entryContent.match(/new\s+URL\((["'`])([^"'`]+)\1,\s*import\.meta\.url\)/);
   if (!workerUrlMatch) {
     throw new Error('Entry JS chunk does not contain expected Worker URL constructor (new URL(..., import.meta.url))');

@@ -172,7 +172,7 @@ describe('Scheduled single-step monthly withdrawal change (runSinglePath)', () =
         // Month 13 (after year 1, guardrail still active): 500k * 0.8 = 400k
         expect(resActive.totals[12] - resActive.totals[13]).toBeCloseTo(400_000, -1);
 
-        // Phase 2: Guardrail activates before year 1, then recovers above release threshold (-5%) after year 1 due to positive return
+        // Phase 2: Guardrail activates during year 1, then recovers above release threshold (-5%) after year 1 due to positive return
         // With 100M, expectedReturn=30% (~2.2%/mo), high initial withdrawal 4M/mo drives DD below -10% by month 12;
         // after switching to 500k/mo at month 13, assets recover above -5% DD -> guardrail releases and spending returns to post-change base (500k)
         const releaseParams = makeBaseParams({

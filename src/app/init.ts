@@ -462,7 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 21. Comparison tab button event
+    // 21. Open same conditions in new browser tab button event
     const compareTabBtn = document.getElementById('openCompareTabBtn');
     if (compareTabBtn) {
         compareTabBtn.addEventListener('click', openCompareTab);
@@ -523,7 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (comparisonTabBtn) {
         comparisonTabBtn.addEventListener('click', () => {
             switchTab(comparisonTabBtn, comparisonTabContent);
-            // When first opening the comparison tab, or if already initialized, re-render
+            // Initialize on first open, or re-render if already initialized
             import('../comparison-ui.js').then(CUI => {
                 if (comparisonTabContent && !comparisonTabContent.dataset.initialized) {
                     // First time: initialize with the current simulation parameters

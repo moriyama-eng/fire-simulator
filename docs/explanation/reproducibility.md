@@ -85,18 +85,29 @@ This is then scaled in `src/core/simulation.ts` to unit variance:
 Z = tRand / Math.sqrt(simDf / (simDf - 2));   // requires df > 2
 ```
 
+## Per-Path Seed Derivation & Worker Independence
+
+Each path `p` (`0 <= p < simPaths`) initializes its own independent RNG pipeline from a deterministic per-path seed:
+
+- **Headless (`src/headless.ts`)**: `xoshiro128ss(seedNum + p)`
+- **Web Worker pool (`src/simulation-engine.ts` + `src/worker.ts`)**: Each worker (`1..8` workers) receives a contiguous chunk of `pathsCount` paths starting at `seedOffset`, and initializes each local path `p` with `xoshiro128ss(params.seedNum + seedOffset + p)`.
+
+Within each path, generators are constructed in the exact same order (`rng` → `normalGen` → `gammaRand(rng, normalGen)` → `tRand(normalGen, gammaRand)`), sharing the cached Box-Muller state identically. Because every path's RNG stream depends solely on its global path index, parallel Worker execution (for any worker count) produces **bit-for-bit identical** results to single-process headless execution.
+
 ## Why Bit-Identical Results Are Guaranteed
 
-1. **Deterministic seed expansion**: `splitmix32` is a pure function; same seed → same xoshiro128** state.
-2. **No floating-point non-determinism**: All arithmetic uses standard IEEE 754 double-precision operations. No `Math.random()` is used anywhere in the simulation.
-3. **Fixed call order**: The RNG is called in a strict, deterministic sequence each month (one normal draw for AR-1 inflation if enabled, followed by one normal draw or one Student-t draw using normal + gamma generators for market return).
+1. **Deterministic seed expansion**: `splitmix32` is a deterministic generator; same seed → same `xoshiro128**` state.
+2. **Deterministic floating-point pipeline**: Per-month calculations use standard IEEE 754 double-precision arithmetic, and monthly series (`totals`, `cashes`, `dds`) plus per-path risk arrays are stored deterministically into `Float32Array` (IEEE 754 single-precision) buffers before aggregation. No `Math.random()` is used anywhere in the simulation.
+3. **Fixed per-path seed & call order**: Each path derives its seed from `seedNum + globalPathIndex` and consumes draws in a strict monthly sequence (one normal draw for AR-1 inflation if enabled, followed by one normal draw or one Student-t draw using normal + gamma generators for market return).
 4. **Clamp idempotency**: `normalizeHeadlessParams()` is idempotent — applying it twice to already-clamped values produces the same result. This is what makes round-trip CLI reproducibility work.
 
 ## Reproducibility Test
 
-`tests/unit/simulation.test.ts` compares the simulator's current output against a golden reference (`tests/fixtures/reference-results.json`) generated at v1.8.3. Any change to the core RNG or simulation loop would break this test.
+`tests/unit/simulation.test.ts` compares the simulator's current output against two golden fixtures:
+- `tests/fixtures/reference-results.json` (generated at v1.8.3; verified via `toBeCloseTo` for `successRate` and `finalMedian`).
+- `tests/fixtures/reference-belowinit-results.json` (verified for exact matches on below-initial and consecutive-sell indicators).
 
 For the headless API, `tests/unit/headless.test.ts` (T1, T2, T8) verifies:
-- Bit-for-bit match against `tests/fixtures/headless-reference-results.json`.
-- Two runs with identical params produce identical results.
-- Worker-based and headless execution produce identical output.
+- **T1**: Rounded match (`successRate` to 1 decimal place, `finalMedian` to nearest integer) against `tests/fixtures/headless-reference-results.json`.
+- **T2**: Identical results across two consecutive runs with the same parameters.
+- **T8**: Bit-for-bit identical output between Worker-based (`runWorkerBatch` for `numWorkers` in `[1, 3, 8]`) and headless execution.

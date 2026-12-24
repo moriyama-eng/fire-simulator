@@ -32,6 +32,12 @@ export interface WorkerCompleteMessage {
 
 export type WorkerOutputMessage = WorkerProgressMessage | WorkerCompleteMessage;
 
+/**
+ * Executes a contiguous batch of simulation paths inside a Worker (or test stub).
+ * KEEP-IN-SYNC with `src/headless.ts`: per-path seed derivation (`seedNum + seedOffset + p`),
+ * RNG generator creation order, and progress cadence (`p % 100 === 0`) must match exactly
+ * to guarantee bit-identical results between Worker and headless execution.
+ */
 export function runWorkerBatch(
   params: SimulationParams,
   pathsCount: number,
@@ -49,6 +55,7 @@ export function runWorkerBatch(
   let bankruptCount = 0;
 
   for (let p = 0; p < pathsCount; p++) {
+    // KEEP-IN-SYNC: Generator creation order must exactly match src/headless.ts
     const rng = xoshiro128ss(params.seedNum + seedOffset + p);
     const normalGen = createNormalGenerator(rng);
     const gammaRand = createGammaGenerator(rng, normalGen);
@@ -66,6 +73,7 @@ export function runWorkerBatch(
     consecutiveSellPeriods[p] = result.maxConsecutiveSellPeriod;
     if (result.bankrupt) bankruptCount++;
 
+    // KEEP-IN-SYNC: Progress notification cadence matches src/headless.ts (every 100 paths)
     if (p % 100 === 0 && typeof onProgress === 'function') {
       onProgress(p);
     }
@@ -90,6 +98,7 @@ interface WorkerScope {
   postMessage(message: WorkerOutputMessage, transfer?: Transferable[]): void;
 }
 
+// Guard Worker global wiring so `runWorkerBatch` can be safely imported in Node/Vitest unit tests
 const isWorkerGlobal =
   typeof WorkerGlobalScope !== 'undefined' &&
   (self as unknown) instanceof (WorkerGlobalScope as unknown as { new (): unknown });
@@ -118,6 +127,7 @@ if (isWorkerGlobal) {
       bankruptCount: batch.bankruptCount,
     };
 
+    // Transfer underlying ArrayBuffers zero-copy back to the main thread
     workerScope.postMessage(completeMsg, [
       batch.totals.buffer as ArrayBuffer,
       batch.cashes.buffer as ArrayBuffer,

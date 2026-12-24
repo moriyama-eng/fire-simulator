@@ -71,7 +71,7 @@ interface TooltipItem {
     dataIndex: number;
 }
 
-// Tooltip title (always show elapsed years)
+// Tooltip title (shows elapsed years, or years and months when month !== 0)
 function tooltipTitleCallback(tooltipItems: TooltipItem[]): string {
     const item = tooltipItems[0];
     if (!item) return '';
@@ -168,7 +168,7 @@ export function applyDownsideFocus(chart: ChartInstance | null | undefined, enab
 }
 
 // ====================================================================
-// Common CCDF point generation helper (with thinning for reduced UI load)
+// Common CDF / CCDF point generation helper (deduplicates repeated X values)
 // ====================================================================
 export function buildCdfPoints(
     sortedData: ArrayLike<number>,
@@ -254,7 +254,7 @@ export function renderAssetChart(result: AggregatedMetrics, isLogScale?: boolean
             data = Array.from(totalPercentileData[origIdx]);
         }
 
-        // Fan chart: all lines except the topmost (highest percentile) are filled with a gradient up to the line above
+        // Fan chart: all lines except the lowest-index line are filled with a uniform semi-transparent color up to the previous dataset
         const fillMode = (idx === 0) ? false : '-1';
 
         return {
@@ -343,7 +343,7 @@ export function renderAssetChart(result: AggregatedMetrics, isLogScale?: boolean
                         font: { size: 13 },
                         callback: function (this: unknown, value: unknown) {
                             const numVal = Number(value);
-                            // Logarithmic scale: dynamic thinning algorithm based on display digit width (order) of the Y-axis
+                            // Logarithmic scale: dynamic thinning based on the Y-axis span in orders of magnitude
                             const tickCtx = this as {
                                 chart: {
                                     options: { scales: { y: { type: string } } };
@@ -353,7 +353,7 @@ export function renderAssetChart(result: AggregatedMetrics, isLogScale?: boolean
                             const chart = tickCtx.chart;
                             const isLog = chart.options.scales.y.type === 'logarithmic';
                             if (isLog) {
-                                // Calculate the display digit width from the current Y-axis min/max values
+                                // Calculate the number of orders of magnitude spanned by the current Y-axis min/max values
                                 const yMin = chart.scales.y.min || 10_000_000;
                                 const yMax = chart.scales.y.max || 1_000_000_000;
                                 const minOrder = Math.floor(Math.log10(yMin / 100000000));
@@ -363,11 +363,11 @@ export function renderAssetChart(result: AggregatedMetrics, isLogScale?: boolean
                                 const exponent = Math.floor(Math.log10(numVal));
                                 const mantissa = numVal / Math.pow(10, exponent);
 
-                                // If there are 4 or more types of digit widths, strengthen thinning to show only powers of 10 (mantissa=1)
+                                // When spanning 4 or more orders of magnitude, show only powers of 10 (mantissa = 1)
                                 if (orderRange >= 4) {
                                     if (Math.abs(mantissa - 1) > 0.05) return null;
                                 } else {
-                                    // Change to 1, 2, 4, 6 to resolve overlapping
+                                    // Show only mantissas 1, 2, 4, 6 to prevent label overlap
                                     const allowed = [1, 2, 4, 6];
                                     const isAllowed = allowed.some(a => Math.abs(mantissa - a) < 0.05);
                                     if (!isAllowed) return null;
@@ -537,7 +537,7 @@ export function renderDdCdfChart(result: AggregatedMetrics): void {
 
     // Generate points with buildCdfPoints
     const rawPoints = buildCdfPoints(sortedDd, simPaths, 'cdf');
-    // The x-axis has negative values, so re-sort in ascending order of X (to move the { x: 0, y: 100 } point added at the beginning to the end)
+    // Ensure ascending X order across non-positive drawdowns (buildCdfPoints already sorts by x)
     const points = rawPoints.sort((a, b) => a.x - b.x);
 
     const canvas = document.getElementById('ddHistCanvas') as HTMLCanvasElement | null;
@@ -631,7 +631,7 @@ export function renderUwCdfChart(result: AggregatedMetrics): void {
 
     const { maxUwPerPath, params } = result;
 
-    // Sort the array of longest stagnation periods (positive values) in ascending order
+    // Sort the array of longest underwater periods (non-negative values) in ascending order
     const sortedUw = Float32Array.from(maxUwPerPath).sort();
     const simPaths = params.simPaths;
 
@@ -786,7 +786,7 @@ export function renderBelowInitCdfChart(result: AggregatedMetrics): void {
                     ticks: {
                         color: '#94a3b8',
                         font: { size: 13 },
-                        stepSize: 60, // 5 years (60 months) intervals
+                        stepSize: 60, // 5-year (60-month) intervals
                         callback: function (value: unknown) {
                             return formatYears(Number(value) / 12);
                         }
@@ -877,7 +877,7 @@ export function renderConsecutiveSellCdfChart(result: AggregatedMetrics): void {
                     ticks: {
                         color: '#94a3b8',
                         font: { size: 13 },
-                        stepSize: 60, // 5 years (60 months) intervals
+                        stepSize: 60, // 5-year (60-month) intervals
                         callback: function (value: unknown) {
                             return formatYears(Number(value) / 12);
                         }

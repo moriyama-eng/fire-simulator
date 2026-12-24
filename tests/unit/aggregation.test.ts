@@ -52,7 +52,7 @@ describe('aggregateResultsProduction - targetAssetMaintainRate', () => {
         expect(result.targetAssetMaintainRate).toBe(expectedRate);
     });
 
-    // Test case 4: targetAssetRatio=0.5 (threshold halved) -> all paths exceed = 100%
+    // Test case 4: targetAssetRatio=50 (50%, threshold halved) -> all paths exceed = 100%
     it('targetAssetRatio=0.5 -> threshold halved, all paths exceed', () => {
         const simPaths = 10;
         const dataLen = 361;
@@ -73,7 +73,7 @@ describe('aggregateResultsProduction - targetAssetMaintainRate', () => {
         expect(result.targetAssetMaintainRate).toBe(100);
     });
 
-    // Test case 5: targetAssetRatio=2.0 (threshold doubled) -> all paths below = 0%
+    // Test case 5: targetAssetRatio=200 (200%, threshold doubled) -> all paths below = 0%
     it('targetAssetRatio=2.0 -> threshold doubled, all paths below', () => {
         const simPaths = 10;
         const dataLen = 361;

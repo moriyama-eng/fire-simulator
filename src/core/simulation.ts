@@ -1,6 +1,6 @@
 // ====================================================================
 // src/core/simulation.ts
-// Single-path simulation logic. Called from Workers.
+// Single-path simulation logic. Called from Web Workers and headless execution.
 // ====================================================================
 
 import { calcAutoDf } from './params.js';
@@ -13,8 +13,14 @@ import type {
     SinglePathResult
 } from '../types/simulation.js';
 
+/** Bankruptcy threshold in base currency units (assets <= EPSILON are treated as depleted). */
 const EPSILON = 1.0;
 
+/**
+ * Evaluates end-of-month threshold rules (cash buffer, guardrail, underwater duration,
+ * replenishment mode, and high-water mark) based on post-spending total assets.
+ * Decisions apply starting in the following month.
+ */
 export function evaluateMonthEnd(
     eomAsset: number,
     highWaterMark: number,
@@ -67,6 +73,11 @@ export function evaluateMonthEnd(
     };
 }
 
+/**
+ * Executes a single Monte Carlo simulation path over `simYears * 12` monthly steps.
+ * Records monthly total assets, cash buffer, and drawdowns in Float32Arrays alongside
+ * per-path tail-risk indicators.
+ */
 export function runSinglePath(rngs: RngGenerators, params: SimulationParams): SinglePathResult {
     const {
         initialRiskAsset, initialCashBuffer, monthlyExpense,
@@ -80,7 +91,7 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
 
     const totalMonths = simYears * 12;
     const dataLen = totalMonths + 1;
-    // Defensive guards for direct runSinglePath callers (no-op for normalized non-negative integer inputs)
+    // Defensive guards for direct runSinglePath callers (no-op for non-negative expense values and integer expenseChangeYear >= 2)
     const safeMonthlyExpense = Math.max(0, monthlyExpense);
     const safePostChangeExpense = Math.max(0, postChangeMonthlyExpense);
     // 1-indexed start year: e.g., Year 16 switches after 15 full years (month 180 -> applies from month 181)
@@ -210,7 +221,7 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
             cashes[t] = 0;
             dds.fill(-1.0, t);
             maxDD = -1.0;
-            // Existing stagnation period: add remaining months after bankruptcy
+            // Existing underwater period: add remaining months including the bankruptcy month
             currentUwMonths += (totalMonths - t) + 1;
             if (currentUwMonths > maxUwMonths) maxUwMonths = currentUwMonths;
 
@@ -229,7 +240,7 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
             break;
         }
 
-        // If the withdrawal amount is 0 yen or less in a month, it is treated as no selling (reset condition (2))
+        // If the withdrawal amount is 0 or less in a month, it is treated as no selling (reset condition)
         if (currentExpense <= 0) {
             soldFromRisk = false;
         }
@@ -252,7 +263,7 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
 
         // Post-spending total assets
         const eomAsset = currentRiskAsset + currentCash;
-        // Calculate end-of-month assets (post-spending total assets)
+        // Calculate end-of-month drawdown relative to high-water mark (post-spending total assets)
         const safeHWM = Math.max(highWaterMark, EPSILON);
         const eomDD = Math.min(0, (eomAsset - safeHWM) / safeHWM);
 
@@ -289,8 +300,8 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
         }
 
         // Indicator (2): Consecutive risk asset sell period (counted only when below initial assets AND selling)
-        // During replenishment mode, soldFromRisk = true is maintained,
-        // so the else block (reset) is effectively not executed during replenishment mode (as per requirements)
+        // During replenishment mode, soldFromRisk = true is maintained unless currentExpense <= 0 (handled above),
+        // so positive withdrawals during replenishment continue counting while zero withdrawals reset the streak.
         if (isBelowInit && soldFromRisk) {
             currentConsecutiveSellPeriod++;
         } else {
@@ -311,7 +322,7 @@ export function runSinglePath(rngs: RngGenerators, params: SimulationParams): Si
         totals, cashes, dds,
         maxDD, maxUW: maxUwMonths,
         maxBelowInitPeriod,      // Longest consecutive period below initial total assets (months)
-        maxConsecutiveSellPeriod, // Longest consecutive risk asset sell period (months)
+        maxConsecutiveSellPeriod, // Longest consecutive risk asset sell period while below initial total assets (months)
         bankrupt
     };
 }

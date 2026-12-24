@@ -54,7 +54,7 @@ export interface BaseEffectiveParams {
 
 /**
  * Generate base metrics (results of the base scenario).
- * final_p10_jpy is the final 10% percentile asset value (arbitrary value for test data).
+ * final_p10_jpy is the final 10th percentile asset value (arbitrary value for test data).
  */
 export function makeBaseMetrics(overrides: Partial<BaseMetrics> = {}): BaseMetrics {
   return {

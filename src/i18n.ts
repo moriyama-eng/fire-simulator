@@ -1,3 +1,5 @@
+// Internationalization dictionary (JA / EN) and currency/number formatters.
+
 const translations: { ja: Record<string, string>; en: Record<string, string> } = {
   ja: {
     "header.title": "FIRE モンテカルロ・シミュレータ",
@@ -5,11 +7,11 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "header.docs": "Docs",
     "asset.title": "資産設定",
     "asset.riskAsset": "初期リスク資産",
-    "asset.riskAsset.tooltip": "シミュレーション開始時点でのリスク資産（株式や投資資産など）の総額です。<br>総資産下落（ドローダウン）がドローダウン閾値（取崩し判定）未満ならば、月間取崩し額をリスク資産から取崩します。",
+    "asset.riskAsset.tooltip": "シミュレーション開始時点でのリスク資産（株式や投資資産など）の総額です。<br>総資産のドローダウンがドローダウン閾値（取崩し判定）より悪化していない（上回っている）場合、月間取崩し額をリスク資産から取崩します。",
     "asset.cashBuffer": "初期現金バッファ",
-    "asset.cashBuffer.tooltip": "シミュレーション開始時点での現金（無リスク資産）の総額です。<br>総資産下落（ドローダウン）がドローダウン閾値以上の場合には、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>総資産が最高値を超えた時にリスク資産から補充されます。<br>インフレ率の設定に応じて将来の現金バッファ上限（開始時点は初期現金バッファと同額）が計算されます。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>",
+    "asset.cashBuffer.tooltip": "シミュレーション開始時点での現金（無リスク資産）の総額です。<br>総資産のドローダウンがドローダウン閾値以下に悪化した場合には、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>総資産が過去最高値以上になった時にリスク資産から補充されます。<br>インフレ率の設定に応じて将来の現金バッファ上限（開始時点は初期現金バッファと同額）が計算されます。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>",
     "asset.expense": "初期月間取崩し額",
-    "asset.expense.tooltip": "シミュレーション開始時点での月間取崩し額です。<br>※税金や社会保険料等を含んだ、資産から減少する総額を入力してください。<br>インフレ率の設定に応じて将来の取崩し額が計算されます。<br>",
+    "asset.expense.tooltip": "シミュレーション開始時点での月間取崩し額です。<br>※税金や社会保険料等を含んだ、資産から減少する総額を入力してください。<br>インフレ率の設定に応じて将来の取崩し額が計算されます。",
     "asset.expenseChange.toggle": "途中で取崩し額を変更",
     "asset.expenseChange.tooltip": "指定した年目から、月間取崩し額を途中で1回変更します。<br>※変更後の金額も、シミュレーション開始時点の購買力（実質額基準）で入力してください。<br>インフレ調整は既存のインフレ率設定に従って自動計算されます。",
     "asset.expenseChange.year": "変更開始",
@@ -36,7 +38,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "market.expectedReturn": "期待リターン",
     "market.expectedReturn.tooltip": "リスク資産の年平均成長率（算術平均）です。<br>過去の市場平均などを参考に設定します。",
     "market.volatility": "ボラティリティ",
-    "market.volatility.tooltip": "リスク資産のリターンのばらつき（標準偏差）です。<br>この数値が大きいほど、毎年リターンが上下に大きく振れるリスクが高くなります。<br>",
+    "market.volatility.tooltip": "リスク資産のリターンのばらつき（標準偏差）です。<br>この数値が大きいほど、毎年リターンが上下に大きく振れるリスクが高くなります。",
     "market.inflation": "期待インフレ率",
     "market.inflation.tooltip": "長期的な平均インフレ率です。<br>（AR-1モデルではこの値を中心にしてインフレ率が変動します）",
     "market.modelLabel": "リスク資産変動モデル",
@@ -51,35 +53,35 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "market.inflationFixed": "固定",
     "market.inflationVariable": "変動",
     "market.inflationVol": "インフレ・ボラティリティ",
-    "market.inflationVol.tooltip": "毎年のインフレ率の「ブレ幅（標準偏差）」です。<br>米国の過去実績に合わせて 2.0% 程度に設定すると現実的です。<br>この値が大きいほど、想定外のインフレ高騰リスクが高まります。<br>",
+    "market.inflationVol.tooltip": "毎年のインフレ率の「ブレ幅（標準偏差）」です。<br>米国の過去実績に合わせて 2.0% 程度に設定すると現実的です。<br>この値が大きいほど、想定外のインフレ高騰リスクが高まります。",
     "market.inflationAr": "インフレ粘着性 (AR係数)",
-    "market.inflationAr.tooltip": "インフレの「長引きやすさ」を設定します。<br>0.0 (ランダム): 毎月完全にランダム。<br>0.5 (標準値): 実際の月次データに近い設定。<br>高インフレが継続しやすくなります（スタグフレーション・リスクの再現）。<br>0.9 (極めて強い): 一度上がった物価が長期間下がらなくなります。<br>",
+    "market.inflationAr.tooltip": "インフレの「長引きやすさ」を設定します。<br>0.0 (ランダム): 毎月完全にランダム。<br>0.5 (標準値): 実際の月次データに近い設定。<br>高インフレが継続しやすくなります（スタグフレーション・リスクの再現）。<br>0.9 (極めて強い): 一度上がったインフレ率が長期間下がりにくくなります。",
     "market.inflationModelTooltip": "インフレ率の変動モデルを選択します。<br>固定：常に一定のインフレ率を使用します。<br>変動(AR-1)：平均回帰型の確率モデルでインフレ率が毎月変動します。",
     "sim.title": "シミュレーション設定",
     "sim.years": "シミュレーション年数",
-    "sim.years.tooltip": "資産運用と取崩しを継続する期間（年数）です。<br>",
+    "sim.years.tooltip": "資産運用と取崩しを継続する期間（年数）です。",
     "sim.paths": "シミュレーション回数",
     "sim.paths.tooltip": "モンテカルロ・シミュレーションを試行する回数です。<br>回数が多いほど確率の精度が増しますが、計算に時間がかかります。",
     "sim.percentile": "パーセンタイル",
-    "sim.percentile.tooltip": "グラフに表示するパーセンタイル線をカンマ区切りで指定します（例: 10, 25, 50, 75, 90）。<br>設定できるのは最大5本です。数字以外の文字や範囲外の値（0・100など）は自動で除去され、昇順に並び替えて整形されます。<br>色は昇順で 赤→橙→黄→黄緑→緑 のグラデーションで表示されます。",
+    "sim.percentile.tooltip": "グラフに表示するパーセンタイル線をカンマ区切りで指定します（例: 10, 30, 50, 70, 90）。<br>設定できるのは最大5本です。数字以外の文字や範囲外の値（0・100など）は自動で除去され、昇順に並び替えて整形されます。<br>色は昇順で 赤→橙→黄→黄緑→緑 のグラデーションで表示されます。",
     "cb.title": "現金バッファ設定",
     "cb.off": "OFF",
     "cb.on": "ON",
     "cb.ddTrigger": "ドローダウン閾値（取崩し判定）",
-    "cb.ddTrigger.tooltip": "総資産の過去最高値からの下落（ドローダウン）がこの割合を下回り悪化した場合、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>",
+    "cb.ddTrigger.tooltip": "総資産の過去最高値からの下落（ドローダウン）がこの割合以下に悪化した場合、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>",
     "cb.ddReplenish": "ドローダウン閾値（補充終了）",
-    "cb.ddReplenish.tooltip": "ドローダウンが改善し総資産の過去最高値を更新すると、現金バッファ不足分をリスク資産から毎月補充する「補充モード」に入ります。<br>再びこの割合を下回り悪化した場合、補充モードを終了します。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われます。</span>",
+    "cb.ddReplenish.tooltip": "ドローダウンが改善し総資産が過去最高値以上になると、現金バッファ不足分をリスク資産から毎月補充する「補充モード」に入ります。<br>再びこの割合以下に悪化した場合、補充モードを終了します。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われます。</span>",
     "cb.replenishPace": "補充ペース（月間取崩し額比）",
-    "cb.replenishPace.tooltip": "補充モード中、毎月リスク資産から現金バッファへ補填する額を指定します。「月間取崩し額」に対する倍率です。<br>",
+    "cb.replenishPace.tooltip": "補充モード中、毎月リスク資産から現金バッファへ補填する額を指定します。「月間取崩し額」に対する倍率です。",
     "gr.title": "支出ガードレール設定",
     "gr.off": "OFF",
     "gr.on": "ON",
     "gr.trigger": "ドローダウン閾値（ガードレール発動）",
-    "gr.trigger.tooltip": "総資産の過去最高値からの下落（ドローダウン）がこの割合を下回り悪化した場合、支出の自動削減（ガードレール）が発動します。<br>例：-20% = 資産が過去ピーク比20%以上下落したとき発動。<br>ガードレールの解除条件は「ドローダウン閾値（ガードレール終了）」にて設定します。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、発動は翌月から適用されます。</span>",
+    "gr.trigger.tooltip": "総資産の過去最高値からの下落（ドローダウン）がこの割合以下に悪化した場合、支出の自動削減（ガードレール）が発動します。<br>例：-20% = 資産が過去ピーク比20%以上下落したとき発動。<br>ガードレールの解除条件は「ドローダウン閾値（ガードレール終了）」にて設定します。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、発動は翌月から適用されます。</span>",
     "gr.release": "ドローダウン閾値（ガードレール終了）",
-    "gr.release.tooltip": "ガードレール発動中、ドローダウンが改善しこの割合を上回るとガードレールが自動解除され、元の取崩し額に戻ります。<br>例：-15% = ドローダウンが-15%より改善したとき解除。<br>設定可能範囲：0%（完全回復）から「ドローダウン閾値（ガードレール発動）」の設定値まで。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、発動は翌月から適用されます。</span>",
+    "gr.release.tooltip": "ガードレール発動中、ドローダウンが改善しこの割合以上になるとガードレールが自動解除され、元の取崩し額に戻ります。<br>例：-15% = ドローダウンが-15%以上に改善したとき解除。<br>設定可能範囲：0%（完全回復）から「ドローダウン閾値（ガードレール発動）」の設定値まで。<br><span class=\"text-amber-300\">※判定は月末（支出後）の総資産を基準に行われ、解除は翌月から適用されます。</span>",
     "gr.reduction": "発動時の支出調整率",
-    "gr.reduction.tooltip": "ガードレール発動中、月間取崩し額にこの割合を掛けて支出を自動調整します。<br>例：-20% = 取崩し額を20%削減して支出を抑制。<br>「ドローダウン閾値（ガードレール終了）」を上回るまで回復すると自動解除され、元の取崩し額に戻ります。",
+    "gr.reduction.tooltip": "ガードレール発動中、月間取崩し額をこの割合分だけ調整（削減）します。<br>例：-20% = 取崩し額を20%削減して支出を抑制。<br>「ドローダウン閾値（ガードレール終了）」以上に回復すると自動解除され、元の取崩し額に戻ります。",
     "seed.label": "乱数シード値",
     "seed.fixed": "固定",
     "seed.random": "ランダム",
@@ -142,7 +144,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "summary.grSettings": "支出ガードレール設定",
     "summary.off": "OFF",
     "summary.cb.triggerLabel": "取崩し判定",
-    "summary.cb.triggerValue": "ドローダウン {0}%",
+    "summary.cb.triggerValue": "ドローダウン {0}%以下に悪化",
     "summary.cb.replenishStart": "補充開始",
     "summary.cb.replenishStartValue": "総資産最高値更新",
     "summary.cb.replenishEnd": "補充終了",
@@ -170,16 +172,16 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "chart.dd.title": "最大ドローダウン 発生確率",
     "chart.dd.axisTitle": "最大ドローダウン",
     "chart.dd.tooltipTitle": "最大ドローダウン 発生確率",
-    "chart.dd.tooltip": "最大ドローダウン（総資産の過去最高値からの最大下落率）が、特定の値よりも悪化する（下回る）確率を表します。<br>例えばグラフ上で横軸が-50%、縦軸が30%の場合、「最大ドローダウンが-50%より悪化する確率が30%ある」ことを意味します。",
+    "chart.dd.tooltip": "最大ドローダウン（総資産の過去最高値からの最大下落率）が、特定の値以下に悪化する確率を表します。<br>例えばグラフ上で横軸が-50%、縦軸が30%の場合、「最大ドローダウンが-50%以下に悪化する確率が30%ある」ことを意味します。",
     "chart.uw.title": "最長停滞期間 発生確率",
     "chart.uw.axisTitle": "最長停滞期間",
     "chart.uw.tooltipTitle": "最長停滞期間 発生確率",
     "chart.uw.tooltip": "総資産が過去最高値を更新できずに停滞し続ける期間（最長停滞期間）が、特定の年数以上長引く確率を表します。<br>例えばグラフ上で横軸が5年、縦軸が20%の場合、「最高値の回復までに5年以上かかる確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで停滞が継続したものとしてカウントされます。",
     "chart.tooltip.year": "経過 {0}年",
-    "chart.tooltip.yearMonth": "経過 {0}年{1}ヶ月",
-    "chart.tooltip.uwPeriod": "{0}年{1}ヶ月",
+    "chart.tooltip.yearMonth": "経過 {0}年{1}か月",
+    "chart.tooltip.uwPeriod": "{0}年{1}か月",
     "chart.tooltip.deadLabel": "総資産の枯渇",
-    "chart.tooltip.ddWorseLabel": "最大ドローダウンが {0}% より悪化",
+    "chart.tooltip.ddWorseLabel": "最大ドローダウンが {0}% 以下に悪化",
     "chart.tooltip.uwLongerLabel": "最長停滞期間が {0} 以上",
     "chart.tooltip.probabilityLabel": "発生確率: {0}%",
     "analysis.baseScenario": "基準シナリオ",
@@ -214,7 +216,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "analysis.target.metric.finalP10": "最終総資産 10%タイル +2,000万円",
     "analysis.target.metric.worst10MaxDd": "最大DD 10%タイル 改善 5%pt",
     "analysis.target.metric.successRateInitial": "FIRE成功率 改善 +X%pt",
-    "analysis.target.metricTooltip": "<b>FIRE成功率 改善 +X%pt</b>: FIRE成功率を現在値から指定幅改善するのに必要な因子変動を計算します。<br><b>最終総資産 10%タイル +2,000万円</b>: 全シミュレーション結果の下位10%の最終総資産を2,000万円改善するのに必要な因子変動を計算します。<br><b>最大DD 10%タイル 改善 5%pt</b>: 最大ドローダウンの悪化を5%pt改善（落ち幅を小さく）するのに必要な因子変動を計算します。",
+    "analysis.target.metricTooltip": "<b>FIRE成功率 改善 +X%pt</b>: FIRE成功率を現在値から指定幅改善するのに必要な因子変動を計算します。<br><b>最終総資産 10%タイル +2,000万円</b>: 全シミュレーション結果の10%タイル点（下位10%境界）の最終総資産を2,000万円改善するのに必要な因子変動を計算します。<br><b>最大DD 10%タイル 改善 5%pt</b>: 最大ドローダウンの悪化を5%pt改善（落ち幅を小さく）するのに必要な因子変動を計算します。",
     "analysis.target.currentPrefix": "現在の",
     "analysis.target.currentColon": ": ",
     "analysis.target.factorCol": "因子",
@@ -232,7 +234,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "analysis.compare.headers.successRate": "FIRE成功率",
     "analysis.compare.headers.finalP10": "最終総資産<br>10%タイル",
     "analysis.compare.headers.worst10MaxDd": "最大DD<br>10%タイル",
-    "error.noBase": "Base条件が設定されていません。",
+    "error.noBase": "基準シナリオが設定されていません。",
     "error.noFactors": "因子が選択されていません。",
     "error.simFailed": "シミュレーション中にエラーが発生しました。",
     "error.imageFailed": "画像の生成に失敗しました。シミュレーション完了後に実行してください。\n\n詳細: {0}",
@@ -243,7 +245,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "capture.expense": "月間取崩し:",
     "capture.expenseScheduled": "月間取崩し:",
     "capture.model": "変動モデル:",
-    "capture.returnVol": "ﾘﾀｰﾝ / ﾎﾞﾗ:",
+    "capture.returnVol": "リターン / ボラ:",
     "capture.inflation": "インフレ率:",
     "capture.years": "期間:",
     "capture.guardrail": "支出ガードレール:",
@@ -269,10 +271,10 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "unit.paths": "回",
     "chart.probability": "発生確率",
     "chart.belowInit.title": "初期総資産割れ 継続期間 発生確率",
-    "chart.belowInit.tooltip": "総資産がシミュレーション開始時の初期総資産（リスク資産＋現金バッファ）を下回っている状態が、最長で何ヶ月継続するかの確率を表します。<br>初期総資産はインフレ調整を行わない名目値です。<br>例えばグラフ上で横軸が5年、縦軸が30%の場合、「初期総資産割れが5年以上継続する確率が30%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで割れ状態が継続したものとしてカウントされます。<br>初期総資産と同額（===）になった月は「割れ状態が解消された」ものとみなし、カウントをリセットします。<br>※判定は月末（支出後）の総資産を基準に行われます。",
+    "chart.belowInit.tooltip": "総資産がシミュレーション開始時の初期総資産（リスク資産＋現金バッファ）を下回っている状態が、最長で何か月継続するかの確率を表します。<br>初期総資産はインフレ調整を行わない名目値です。<br>例えばグラフ上で横軸が5年、縦軸が30%の場合、「初期総資産割れが5年以上継続する確率が30%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで割れ状態が継続したものとしてカウントされます。<br>初期総資産と同額以上に回復した月は「割れ状態が解消された」ものとみなし、カウントをリセットします。<br>※判定は月末（支出後）の総資産を基準に行われます。",
     "chart.belowInit.axisTitle": "初期総資産割れ 継続期間",
     "chart.sell.title": "初期総資産割れ時 リスク資産連続売却期間 発生確率",
-    "chart.sell.tooltip": "初期総資産割れが発生している期間中に、取崩し元としてリスク資産が連続して何ヶ月使われたかの確率を表します。<br>「リスク資産売却」とは、当月の取崩し（生活費の引き出し）においてリスク資産から資金を引き出したことを指します（市場変動による減少は含みません）。<br>補充モード中の取崩しも、実質的にはリスク資産の売却に該当するものとして扱います。<br>カウントは以下のいずれかが発生した月にリセットされます：① 総資産が初期総資産以上に回復した ② 現金バッファから取崩しを行った（または取崩し額が0円だった）<br>※ 補充モード中は、上記②の条件を適用せず、カウントを継続します。<br>例えばグラフ上で横軸が3年、縦軸が20%の場合、「リスク資産の連続売却が3年以上続く確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで売却が継続したものとしてカウントされます。<br>※判定は月末（支出後）の総資産を基準に行われます。",
+    "chart.sell.tooltip": "初期総資産割れが発生している期間中に、取崩し元としてリスク資産が連続して何か月使われたかの確率を表します。<br>「リスク資産売却」とは、当月の取崩し（生活費の引き出し）においてリスク資産から資金を引き出したことを指します（市場変動による減少は含みません）。<br>補充モード中の取崩しも、実質的にはリスク資産の売却に該当するものとして扱います。<br>カウントは以下のいずれかが発生した月にリセットされます：① 総資産が初期総資産以上に回復した ② 当月の取崩し額が0円だった ③ 現金バッファから取崩しを行った<br>※ 補充モード中は上記③を適用せずカウントを継続しますが、①または②（取崩し額0円）の場合は補充モード中でもリセットされます。<br>例えばグラフ上で横軸が3年、縦軸が20%の場合、「リスク資産の連続売却が3年以上続く確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで売却が継続したものとしてカウントされます。<br>※判定は月末（支出後）の総資産を基準に行われます。",
     "chart.sell.axisTitle": "リスク資産連続売却期間",
     "chart.tooltip.belowInitLongerLabel": "初期総資産割れが {0} 以上継続",
     "chart.tooltip.sellLongerLabel": "リスク資産売却が {0} 以上継続",
@@ -296,7 +298,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "comparison.fixed": "固定",
     "comparison.variable": "変動(AR-1)",
     "comparison.finalMedian.tooltip": "シミュレーション終了時の総資産の中央値（50%タイル）です。",
-    "comparison.median_max_uw": "最長停滞期間 中央値",
+    "comparison.medianMaxUw": "最長停滞期間 中央値",
     "comparison.medianMaxUw.tooltip": "全シミュレーションパスの最長停滞期間（最高値を更新できない期間）の中央値です。",
     "comparison.confirmDelete": "このシナリオを削除してもよろしいですか？",
     "comparison.overwriteSuccess": "シナリオを上書きしました",
@@ -332,14 +334,14 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "market.volatility.tooltip": "Standard deviation of risk asset returns. Higher values mean larger annual fluctuations.",
     "market.inflation.tooltip": "Long-term average inflation rate. (For AR-1 model, inflation fluctuates around this value.)",
     "sim.years.tooltip": "Number of years to simulate asset growth and withdrawals.",
-    "sim.paths.tooltip": "Number of Monte Carlo trials. More paths increase accuracy but take longer.",
-    "sim.percentile.tooltip": "Comma-separated percentiles to display (max 5). Example: 10, 25, 50, 75, 90.<br>Invalid values are removed and sorted ascending. Colors gradient from red (low) to green (high).",
-    "cb.ddTrigger.tooltip": "If drawdown falls below this level, withdraw from cash buffer instead of risk assets.<br><span class=\"text-amber-300\">※ Decision based on end-of-month total assets (after withdrawal) and applied next month.</span>",
-    "cb.ddReplenish.tooltip": "When total assets reach a new high, replenishment mode begins and replenishes the cash buffer from risk assets each month.<br>When drawdown worsens past this level again, replenishment mode ends.<br><span class=\"text-amber-300\">※ Decision based on end-of-month total assets (after withdrawal).</span>",
+    "sim.paths.tooltip": "Number of Monte Carlo simulation paths. More paths increase accuracy but take longer.",
+    "sim.percentile.tooltip": "Comma-separated percentiles to display (max 5). Example: 10, 30, 50, 70, 90.<br>Invalid values are removed and sorted ascending. Colors gradient from red (low) to green (high).",
+    "cb.ddTrigger.tooltip": "If drawdown reaches or falls below this level, withdraw from cash buffer instead of risk assets.<br><span class=\"text-amber-300\">*Decision based on end-of-month total assets (after withdrawal) and applied next month.</span>",
+    "cb.ddReplenish.tooltip": "When total assets reach a new high, replenishment mode begins and replenishes the cash buffer from risk assets each month.<br>When drawdown reaches or worsens past this level again, replenishment mode ends.<br><span class=\"text-amber-300\">*Decision based on end-of-month total assets (after withdrawal).</span>",
     "cb.replenishPace.tooltip": "Each month during replenishment mode, transfer this multiple of the monthly withdrawal from risk assets to cash buffer.",
-    "gr.trigger.tooltip": "If drawdown falls below this level, spending is automatically reduced next month.<br>Example: -20% triggers when assets drop 20% from peak.<br><span class=\"text-amber-300\">※ Decision based on end-of-month total assets (after withdrawal).</span>",
-    "gr.release.tooltip": "When drawdown recovers above this level, guardrail deactivates and spending returns to normal.<br>Example: -15% deactivates when drawdown is better than -15%.<br><span class=\"text-amber-300\">※ Decision based on end-of-month total assets (after withdrawal).</span>",
-    "gr.reduction.tooltip": "When guardrail is active, monthly withdrawal is multiplied by this percentage.<br>Example: -20% reduces spending by 20%.",
+    "gr.trigger.tooltip": "If drawdown reaches or falls below this level, spending is automatically reduced next month.<br>Example: -20% triggers when assets drop 20% or more from peak.<br><span class=\"text-amber-300\">*Decision based on end-of-month total assets (after withdrawal).</span>",
+    "gr.release.tooltip": "When drawdown recovers to or above this level, guardrail deactivates and spending returns to normal.<br>Example: -15% deactivates when drawdown is -15% or better.<br><span class=\"text-amber-300\">*Decision based on end-of-month total assets (after withdrawal) and applied next month.</span>",
+    "gr.reduction.tooltip": "When guardrail is active, monthly withdrawal is adjusted by this percentage.<br>Example: -20% reduces spending by 20%.",
     "seed.tooltip": "Seed for random number generation. Fixed seed ensures reproducible results.<br>Shared URLs include the seed for exact comparison.",
     "url.tooltipOpenCompare": "Opens a new tab with the same input conditions and fixed seed.<br>Change parameters in the new tab to compare effects using identical random sequences.",
     "url.tooltipCopy": "Copies a URL containing all current inputs, seed, and auto-run flag.<br>Opening the URL runs the simulation automatically.",
@@ -361,7 +363,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "asset.riskAsset": "Initial risk assets",
     "asset.riskAsset.tooltip": "Total amount of risk assets (stocks, investments) at the start of the simulation.<br>While the total asset drawdown remains above (milder than) the drawdown threshold, monthly withdrawals are taken from risk assets.",
     "asset.cashBuffer": "Initial cash buffer",
-    "asset.cashBuffer.tooltip": "Total amount of cash (risk-free assets) at the start of the simulation.<br>When drawdown reaches the threshold, withdrawals are taken from the cash buffer instead of selling risk assets.<br>When total assets reach a new high, the cash buffer is replenished from risk assets.<br><span class=\"text-amber-300\">※ Monthly decisions are based on end-of-month total assets (after withdrawal) and applied the following month.</span>",
+    "asset.cashBuffer.tooltip": "Total amount of cash (risk-free assets) at the start of the simulation.<br>When drawdown reaches or falls below the threshold, withdrawals are taken from the cash buffer instead of selling risk assets.<br>When total assets reach a new high, the cash buffer is replenished from risk assets.<br>The future cash buffer cap (initially equal to the initial cash buffer) adjusts according to your inflation settings.<br><span class=\"text-amber-300\">*Monthly decisions are based on end-of-month total assets (after withdrawal) and applied the following month.</span>",
     "asset.expense": "Initial monthly withdrawal",
     "asset.expense.tooltip": "Monthly withdrawal amount at the start of simulation (including taxes, social insurance, etc.).<br>Future withdrawals are adjusted for inflation.",
     "asset.expenseChange.toggle": "Scheduled change",
@@ -469,18 +471,18 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "summary.cbSettings": "Cash buffer",
     "summary.grSettings": "Guardrail",
     "summary.off": "OFF",
-    "summary.cb.triggerLabel": "Use buffer when drawdown below",
-    "summary.cb.triggerValue": "< {0}%",
-    "summary.cb.replenishStart": "Replenish when new high",
-    "summary.cb.replenishStartValue": "after new high",
-    "summary.cb.replenishEnd": "Stop replenish when drawdown below",
-    "summary.cb.replenishEndValue": "< {0}%",
+    "summary.cb.triggerLabel": "Use buffer at drawdown",
+    "summary.cb.triggerValue": "≤ {0}%",
+    "summary.cb.replenishStart": "Replenish starts",
+    "summary.cb.replenishStartValue": "at new high",
+    "summary.cb.replenishEnd": "Stop replenish at drawdown",
+    "summary.cb.replenishEndValue": "≤ {0}%",
     "summary.cb.replenishPace": "Replenishment pace",
     "summary.cb.replenishPaceValue": "{0}x monthly withdrawal",
-    "summary.gr.triggerLabel": "Guardrail triggers when drawdown below",
-    "summary.gr.triggerValue": "< {0}%",
-    "summary.gr.releaseLabel": "Guardrail releases when drawdown above",
-    "summary.gr.releaseValue": "> {0}%",
+    "summary.gr.triggerLabel": "Guardrail activates at drawdown",
+    "summary.gr.triggerValue": "≤ {0}%",
+    "summary.gr.releaseLabel": "Guardrail deactivates at drawdown",
+    "summary.gr.releaseValue": "≥ {0}%",
     "summary.gr.reductionLabel": "Spending adjustment",
     "summary.gr.reductionValue": "{0}%",
     "summary.inflation.fixed": "Fixed ({0}%)",
@@ -498,17 +500,17 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "chart.dd.title": "Max Drawdown Probability",
     "chart.dd.axisTitle": "Max Drawdown",
     "chart.dd.tooltipTitle": "Max Drawdown Probability",
-    "chart.dd.tooltip": "Probability that the maximum drawdown is worse than a given level.<br>Example: x=-50%, y=30% → 30% chance of dropping more than 50%.",
+    "chart.dd.tooltip": "Probability that the maximum drawdown reaches or is worse than a given level.<br>Example: x=-50%, y=30% → 30% chance of dropping 50% or more.",
     "chart.uw.title": "Longest Underwater Period Probability",
     "chart.uw.axisTitle": "Longest Underwater Period",
     "chart.uw.tooltipTitle": "Underwater Period Probability",
-    "chart.uw.tooltip": "Probability that the longest period without reaching a new high exceeds a given length.<br>Example: x=5 years, y=20% → 20% chance of taking more than 5 years to recover.<br>Paths that go bankrupt are counted as if the stagnation persists until the end of the simulation.",
+    "chart.uw.tooltip": "Probability that the longest period without reaching a new high lasts at least a given length.<br>Example: x=5 years, y=20% → 20% chance of taking 5 years or longer to recover.<br>Paths that go bankrupt are counted as if remaining underwater until the end of the simulation.",
     "chart.tooltip.year": "Year {0}",
     "chart.tooltip.yearMonth": "Year {0}, Month {1}",
     "chart.tooltip.uwPeriod": "{0}y {1}m",
     "chart.tooltip.deadLabel": "Total assets depletion",
-    "chart.tooltip.ddWorseLabel": "Drawdown worse than {0}%",
-    "chart.tooltip.uwLongerLabel": "Underwater period longer than {0}",
+    "chart.tooltip.ddWorseLabel": "Drawdown {0}% or worse",
+    "chart.tooltip.uwLongerLabel": "Underwater period {0} or longer",
     "chart.tooltip.probabilityLabel": "Probability: {0}%",
     "analysis.baseScenario": "Base Scenario",
     "analysis.editBase": "Edit conditions in Simulation tab",
@@ -532,12 +534,12 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "analysis.factors.guardrail_trigger_pct": "Drawdown threshold<br>(guardrail trigger)",
     "analysis.factors.guardrail_reduction_pct": "Spending adjustment",
     "analysis.target.title": "Factor Change Needed to Improve Metric",
-    "analysis.target.tooltip": "Based on 5‑level simulation results, required factor change is calculated via <b>linear interpolation</b> between adjacent levels.<br>If target is outside the range, 'unreachable' is shown.<br>Success rate improvement target is automatically adjusted based on current rate.<br><b class=\"text-amber-300\">⚠️ Linear interpolation is an approximation; actual results may be non‑linear.</b>",
+    "analysis.target.tooltip": "Based on 5-level simulation results, required factor change is calculated via <b>linear interpolation</b> between adjacent levels.<br>If the target is outside the factor's range, \"Improvement target unreachable within this factor's range.\" is shown.<br>Success rate improvement target is automatically adjusted based on current rate.<br><b class=\"text-amber-300\">⚠️ Linear interpolation is an approximation; actual results may be non-linear.</b>",
     "analysis.target.metric.successRate": "Improve FIRE success rate by +{0}%pt",
-    "analysis.target.metric.finalP10": "Increase final assets (10th percentile) by $200k",
+    "analysis.target.metric.finalP10": "Increase final assets (10th percentile) by $200K",
     "analysis.target.metric.worst10MaxDd": "Improve worst 10% max drawdown by 5%pt",
     "analysis.target.metric.successRateInitial": "Improve FIRE success rate by +X%pt",
-    "analysis.target.metricTooltip": "<b>Improve success rate</b>: Calculate factor change needed to raise success rate by a target amount (auto-adjusted based on current rate).<br><b>Final assets 10th percentile +$200k</b>: Increase the 10th percentile final assets by $200,000 USD.<br><b>Improve max drawdown 10th percentile by 5%pt</b>: Reduce the severity of worst 10% drawdowns by 5 percentage points.",
+    "analysis.target.metricTooltip": "<b>Improve success rate</b>: Calculate factor change needed to raise success rate by a target amount (auto-adjusted based on current rate).<br><b>Final assets 10th percentile +$200K</b>: Increase the 10th percentile final assets by $200,000 USD.<br><b>Improve max drawdown 10th percentile by 5%pt</b>: Reduce the severity of worst 10% drawdowns by 5 percentage points.",
     "analysis.target.currentPrefix": "Current ",
     "analysis.target.currentColon": ": ",
     "analysis.target.factorCol": "Factor",
@@ -546,12 +548,13 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "analysis.target.after": "After change",
     "analysis.target.metricLabels.successRate": "FIRE Success Rate",
     "analysis.target.metricLabels.finalP10": "Final assets (10th percentile)",
-    "analysis.target.metricLabels.worst10MaxDd": "Max DD (10th %ile)",
+    "analysis.target.metricLabels.worst10MaxDd": "Max DD (10th percentile)",
     "analysis.compare.title": "Factor Comparison",
     "analysis.compare.legend.positive": "Improving direction",
     "analysis.compare.legend.base": "Base",
     "analysis.compare.legend.negative": "Worsening direction",
     "analysis.compare.headers.successRate": "Success Rate",
+    // Intentionally abbreviated as "10th %ile" to prevent multi-line wrapping in narrow 2-column factor comparison cards.
     "analysis.compare.headers.finalP10": "Final Assets<br>10th %ile",
     "analysis.compare.headers.worst10MaxDd": "Max DD<br>10th %ile",
     "error.noBase": "Base condition not set.",
@@ -581,16 +584,16 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "tab.simulation": "Simulation",
     "tab.analysis": "Analysis",
     "footer.title": "FIRE Monte Carlo Simulator",
-    "unit.paths": "trials",
+    "unit.paths": "paths",
     "chart.probability": "Probability",
     "chart.belowInit.title": "Duration Below Initial Assets Probability",
-    "chart.belowInit.tooltip": "Probability that the total assets remain below the initial total assets (risk assets + cash buffer) for a given number of months.<br>Initial total assets are nominal values and are <strong>not</strong> adjusted for inflation.<br>For example, if the x-axis is 5 years and the y-axis is 30%, it means there is a 30% chance that the assets will stay below the initial level for more than 5 years.<br>Paths that go bankrupt are counted as if the condition persists until the end of the simulation.<br>A month in which total assets are <strong>equal to</strong> the initial level (===) is considered a recovery, and the count is reset.<br>※ Decisions are based on end-of-month total assets (after withdrawal).",
+    "chart.belowInit.tooltip": "Probability that total assets remain below initial total assets (risk assets + cash buffer) for at least a given duration.<br>Initial total assets are nominal values and are <strong>not</strong> adjusted for inflation.<br>For example, if the x-axis is 5 years and the y-axis is 30%, it means there is a 30% chance that assets stay below the initial level for 5 years or longer.<br>Paths that go bankrupt are counted as if the condition persists until the end of the simulation.<br>A month in which total assets recover to or above the initial level resets the count.<br>*Decisions are based on end-of-month total assets (after withdrawal).",
     "chart.belowInit.axisTitle": "Duration Below Initial Assets",
     "chart.sell.title": "Consecutive Risk-Asset Sales While Below Initial Assets Probability",
-    "chart.sell.tooltip": "Probability that risk assets are used as the withdrawal source for a consecutive number of months while total assets are below the initial level.<br>\"Risk-asset sale\" means that the monthly withdrawal was funded by selling risk assets (market-driven decreases are not counted).<br>Withdrawals during replenishment mode are also treated as risk-asset sales for the purpose of this metric.<br>The count resets in any month when: ① Total assets recover to or above the initial level, or ② Withdrawal is taken from the cash buffer (or the withdrawal amount is zero).<br>※ During replenishment mode, condition ② is <strong>not applied</strong>, and the count continues.<br>For example, if the x-axis is 3 years and the y-axis is 20%, it means there is a 20% chance that risk assets will be sold for more than 3 consecutive years.<br>Paths that go bankrupt are counted as if sales continue until the end of the simulation.<br>※ Decisions are based on end-of-month total assets (after withdrawal).",
+    "chart.sell.tooltip": "Probability that risk assets are used as the withdrawal source for at least a given consecutive duration while total assets are below the initial level.<br>\"Risk-asset sale\" means that the monthly withdrawal was funded by selling risk assets (market-driven decreases are not counted).<br>Withdrawals during replenishment mode are also treated as risk-asset sales for the purpose of this metric.<br>The count resets in any month when: ① Total assets recover to or above the initial level, ② The monthly withdrawal amount is zero, or ③ Withdrawal is taken from the cash buffer.<br>*During replenishment mode, condition ③ is <strong>not applied</strong> and the count continues, while ① or ② (zero withdrawal) still resets the count.<br>For example, if the x-axis is 3 years and the y-axis is 20%, it means there is a 20% chance that risk assets are sold for 3 consecutive years or longer.<br>Paths that go bankrupt are counted as if sales continue until the end of the simulation.<br>*Decisions are based on end-of-month total assets (after withdrawal).",
     "chart.sell.axisTitle": "Consecutive Risk-Asset Sales Duration",
-    "chart.tooltip.belowInitLongerLabel": "Below-initial period longer than {0}",
-    "chart.tooltip.sellLongerLabel": "Risk-asset sales longer than {0}",
+    "chart.tooltip.belowInitLongerLabel": "Below-initial period {0} or longer",
+    "chart.tooltip.sellLongerLabel": "Risk-asset sales {0} or longer",
     "capture.emptyValue": "-",
     "capture.emptyModel": "-",
     "summary.successRate.tooltip": "Percentage of simulation paths that did not deplete assets during the entire period.",
@@ -611,7 +614,7 @@ const translations: { ja: Record<string, string>; en: Record<string, string> } =
     "comparison.fixed": "Fixed",
     "comparison.variable": "Variable (AR-1)",
     "comparison.finalMedian.tooltip": "Median total assets (50th percentile) at the end of the simulation.",
-    "comparison.median_max_uw": "Median Longest Underwater",
+    "comparison.medianMaxUw": "Median Longest Underwater",
     "comparison.medianMaxUw.tooltip": "Median of the longest underwater period (time unable to reach a new high) across all simulation paths.",
     "comparison.confirmDelete": "Are you sure you want to delete this scenario?",
     "comparison.overwriteSuccess": "Scenario overwritten",
@@ -642,7 +645,7 @@ function getAppVersion(): string {
       }
     }
   } catch (_e) { /* In test environments, document may be special */ }
-  return '3.2.4'; // Fallback (sync with the actual latest version)
+  return '3.2.5'; // Fallback (sync with the actual latest version)
 }
 const APP_VERSION: string = getAppVersion();
 
@@ -659,6 +662,12 @@ function getCurrentLang(): 'ja' | 'en' {
   return 'ja';
 }
 
+/**
+ * Translates an i18n key for the active language, substituting `{VERSION}` and positional/named placeholders.
+ * @param key - Translation key in `TRANSLATIONS`.
+ * @param placeholders - Positional array (`{0}`, `{1}`, ...) or named map of substitution values.
+ * @returns Localized string (falls back to `[EN] <ja value or key>` when missing).
+ */
 export function t(key: string, placeholders: (string | number)[] | Record<string, string | number> = []): string {
   const lang = getCurrentLang();
   let text = translations[lang]?.[key];
@@ -682,6 +691,11 @@ export function t(key: string, placeholders: (string | number)[] | Record<string
   return text;
 }
 
+/**
+ * Switches the active UI language (`'ja'` or `'en'`), persists it to `localStorage`,
+ * and dispatches a `languageChanged` event on `document` when the language changes.
+ * @param lang - Target language code (`'ja'` or `'en'`).
+ */
 export function setLanguage(lang: string): void {
   if (lang !== 'ja' && lang !== 'en') return;
   const prevLang = getCurrentLang();
@@ -697,9 +711,22 @@ export function setLanguage(lang: string): void {
   }
 }
 
+/**
+ * Returns the currently active UI language code (`'ja'` or `'en'`).
+ */
 export function getLanguage(): string { return getCurrentLang(); }
+
+/**
+ * Returns the list of supported UI language codes.
+ */
 export function getSupportedLanguages(): string[] { return ['ja', 'en']; }
 
+/**
+ * Formats a JPY amount for the active UI language (`億円`/`万円` in JA, fixed-rate `$1 = 100 JPY` in EN).
+ * @param valueInJPY - Monetary amount in JPY base units.
+ * @param displayUnit - Optional Japanese display unit (`'億円'` or `'万円'`); ignored in EN mode.
+ * @returns Formatted currency string.
+ */
 export function formatCurrency(valueInJPY: number, displayUnit?: string): string {
   if (!isFinite(valueInJPY)) return getCurrentLang() === 'ja' ? '－' : 'N/A';
   if (valueInJPY < 0) return '-' + formatCurrency(-valueInJPY, displayUnit);
@@ -715,8 +742,9 @@ export function formatCurrency(valueInJPY: number, displayUnit?: string): string
   }
 
   // English mode: USD display (fixed rate $1 = 100 JPY)
-  // Display rules: 0 -> $0, 1-999 -> integer, 1,000-999,999 -> $X.XK, 1,000,000-999,999,999 -> $X.XM, 1e9 or more -> $X.XB
-  // Rounding policy: Fractions less than 1 USD are rounded to the nearest integer dollar (e.g., 99 JPY -> $1)
+  // Display rules: 0 -> $0, <1,000 -> rounded integer ($X), 1,000+ -> $X.XK / $X.XM / $X.XB
+  // Trailing `.0` is omitted on scaled values (e.g., $1K, $1M), and rounding boundary rollovers promote units
+  // (e.g., $999.6 -> $1K, $999,950 -> $1M, $999,950,000 -> $1B). Fractions below $1,000 round to nearest dollar.
   const usd = valueInJPY / 100;
   if (usd === 0) return '$0';
   const absUsd = Math.abs(usd);
@@ -765,18 +793,31 @@ export function formatMonthlyWithdrawal(amountJpy: number, options?: { spacedEn?
   return formatMonthlyUsdK(amountJpy, Boolean(options?.spacedEn));
 }
 
+/**
+ * Formats a decimal ratio as a percentage string with 1 decimal place (e.g., `0.85` -> `"85.0%"`).
+ * @param value - Decimal fraction (not pre-multiplied by 100).
+ */
 export function formatPercent(value: number): string {
   return (value * 100).toFixed(1) + '%';
 }
 
+/**
+ * Formats a Date in the active locale (`ja-JP` or `en-US`).
+ */
 export function formatDate(date: Date): string {
   return date.toLocaleString(getCurrentLang() === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
+/**
+ * Formats a year count with the localized unit (`30年` or `30 years`).
+ */
 export function formatYears(years: number): string {
   return getCurrentLang() === 'ja' ? years + '年' : years + ' years';
 }
 
+/**
+ * Formats a number with locale separators and an optional translated unit suffix.
+ */
 export function formatNumber(value: number, unitKey?: string): string {
   const formatted = getCurrentLang() === 'ja' ? value.toLocaleString('ja-JP') : value.toLocaleString('en-US');
   if (!unitKey) return formatted;

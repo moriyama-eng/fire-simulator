@@ -68,7 +68,7 @@ export function renderDocTokens(
   function renderToken(token: Token, parent: Node): void {
     switch (token.type) {
       case 'html':
-        // Dropped: Drop all raw HTML tokens recursively
+        // Drop raw HTML tokens (including those encountered while walking nested tokens)
         break;
 
       case 'heading': {
@@ -368,7 +368,7 @@ export function renderMath(container: HTMLElement): void {
       throwOnError: false
     });
   } catch {
-    // Graceful degradation: raw text already visible
+    // Graceful degradation: raw text is already populated in container before mounting
   }
 
   // Mark math elements as non-translatable

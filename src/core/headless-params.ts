@@ -56,6 +56,8 @@ export const HEADLESS_DEFAULTS: Readonly<HeadlessParams> = Object.freeze({
  * - Sorted ascending
  * - Maximum 5 entries
  * - Returns default [10,30,50,70,90] when input is empty or invalid
+ * @param arr - Raw percentiles input (typically from JSON).
+ * @returns Normalized ascending array of 1–5 integer percentiles.
  */
 export function normalizeHeadlessPercentiles(arr: unknown): number[] {
     const DEFAULT_PERCENTILES = [10, 30, 50, 70, 90];
@@ -77,10 +79,11 @@ export function normalizeHeadlessPercentiles(arr: unknown): number[] {
 // ----- Parameter normalization (single clamp aggregation layer) -----
 /**
  * Accept raw input (flat JSON in base currency units), fill missing fields with
- * HEADLESS_DEFAULTS, and apply the same clamps/corrections used by
- * getParamsFromInputs and comparison-runner.
- * This function is the sole clamp aggregation layer;
- * runSimulationHeadless itself does NOT clamp.
+ * HEADLESS_DEFAULTS, and apply input clamps/corrections aligned with getParamsFromInputs.
+ * This function is the primary input clamp layer; runSimulationHeadless does not clamp
+ * input fields (aside from deriving `usedDf` with `Math.max(2.5, ...)`).
+ * @param raw - Optional partial or unvalidated input parameter object.
+ * @returns Fully normalized HeadlessParams ready for `runSimulationHeadless`.
  */
 export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<HeadlessParams>): HeadlessParams {
     // Fill missing fields with HEADLESS_DEFAULTS
@@ -113,7 +116,7 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     // simPaths: clamp to [5000, 50000] and round (matches getParamsFromInputs)
     p.simPaths = clampSimPaths(safeFloat('simPaths'));
 
-    // simYears: minimum 1 (prevents negative dataLen)
+    // simYears: minimum 1 (prevents zero-month or negative dataLen)
     p.simYears = Math.max(1, Math.round(safeFloat('simYears')));
 
     // seedNum: clamp to [1, 99999999] (preserve 0 -> default fallback for backwards compatibility)
@@ -127,14 +130,14 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     p.expenseChangeYear        = clampExpenseChangeYear(safeFloat('expenseChangeYear'), p.simYears);
     p.postChangeMonthlyExpense = Math.max(0, safeFloat('postChangeMonthlyExpense'));
 
-    // Negative-clamp (matches getParamsFromInputs / comparison-runner)
+    // Non-positive and range clamps (matches getParamsFromInputs)
     p.drawdownTrigger    = clampNonPositive(safeFloat('drawdownTrigger'));
     p.drawdownReplenish  = clampNonPositive(safeFloat('drawdownReplenish'));
     p.guardrailTrigger   = clampNonPositive(safeFloat('guardrailTrigger'));
     p.guardrailReduction = clampRange(safeFloat('guardrailReduction'), -100, 0);
     p.guardrailRelease   = clampNonPositive(safeFloat('guardrailRelease'));
 
-    // Positive-clamp (matches getParamsFromInputs)
+    // Non-negative clamp (matches getParamsFromInputs)
     p.replenishPace = clampNonNegative(safeFloat('replenishPace'));
 
     // infVol: minimum 0 (matches comparison-runner)
@@ -151,7 +154,7 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
 
     // ----- Guardrail cross-validation -----
     // When guardrailToggle is true and guardrailRelease < guardrailTrigger,
-    // snap guardrailRelease to guardrailTrigger (matches actions.ts in the UI path).
+    // snap guardrailRelease to guardrailTrigger (shared with core/params.ts).
     p.guardrailRelease = resolveGuardrailRelease(p.guardrailToggle, p.guardrailTrigger, p.guardrailRelease);
 
     // currency: accept only 'JPY' or 'USD' (label-only, no conversion)

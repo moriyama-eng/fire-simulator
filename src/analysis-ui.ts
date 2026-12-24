@@ -449,7 +449,7 @@ function renderCompareCards(): void {
         if (baseVal === null) continue;
         // Add the base level (level:0) manually with explicit modifiedValue so baseVal is preserved as-is
         const augmentedRes: AS.ScenarioPoint[] = [...res, { level: 0, metrics: baseMetrics, modifiedValue: baseVal }];
-        // Get H2 / L2 level metrics (for trend determination)
+        // Get level +2 / -2 endpoint metrics (for global trend determination)
         const rPlus2 = augmentedRes.find(r => r.level === 2)?.metrics;
         const rMinus2 = augmentedRes.find(r => r.level === -2)?.metrics;
 

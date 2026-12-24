@@ -2,11 +2,11 @@
 
 This document explains how the Sensitivity Analysis tab computes and displays results.
 
-Source files: `src/analysis-runner.ts`, `src/analysis-ui.ts`.
+Source files: `src/analysis-runner.ts`, `src/analysis-state.ts`, `src/analysis-ui.ts`, `src/core/factors.ts`.
 
 ## Overview
 
-The Analysis tab runs a one-factor-at-a-time (OAT) sensitivity analysis. For each selected factor, it runs up to 4 additional simulations (all other factors held constant), then displays how each metric changes across the factor range.
+The Analysis tab runs a one-factor-at-a-time (OAT) sensitivity analysis. For each selected factor, it runs a total of 4 additional simulations (all other factors held constant), then displays how each metric changes across the factor range.
 
 ## Factor Levels and the 5-Level Scale
 
@@ -46,7 +46,11 @@ The 10 factors and their steps are listed in [Metrics Glossary](../reference/met
 
 ## Linear Interpolation for the Target Table
 
-The "Target Table" shows how much each factor must change to move a chosen metric (e.g., success rate) by a target improvement (e.g., +5 percentage points).
+The "Target Table" shows how much each factor must change to move a chosen metric by a fixed or auto-adjusted improvement target (`src/analysis-state.ts` `getSuccessRateTargetDelta()` and `src/analysis-ui.ts`):
+
+- **`success_rate_pct`**: Auto-adjusted from current base success rate — `>= 95%` hides the table (`delta = 0`, already high), `90%–<95%` uses `+1%pt`, `85%–<90%` uses `+2%pt`, and `<85%` uses `+5%pt`.
+- **`final_p10_jpy`**: `+20,000,000 JPY` (`+$200K` in EN display units).
+- **`worst10_max_dd`**: `+0.05` (`+5%pt` reduction in drawdown severity).
 
 The calculation sorts the 5 scenario points (base + 4 clamped variants) in ascending order of **`factorValue`** and scans all adjacent intervals `[a, b]` that bracket `targetValue` (`Math.min(a.metricValue, b.metricValue) <= targetValue <= Math.max(a.metricValue, b.metricValue)`):
 
@@ -64,14 +68,19 @@ const candidate = denom === 0
     : a.factorValue + ((targetValue - a.metricValue) / denom) * (b.factorValue - a.factorValue);
 ```
 
-If no adjacent interval brackets `targetValue` (strictly outside all scenario metric ranges), the row shows "Out of range."
+If no adjacent interval brackets `targetValue` (strictly outside all scenario metric ranges), the row shows `"Improvement target unreachable within this factor's range."` (`analysis.outOfRange`).
 
 ## Trend Judgment (Compare Cards)
 
-The per-factor comparison cards show the direction and magnitude of each factor's effect.
-The displayed values are the raw metric readings at each of the 4 non-baseline levels;
-no additional trend-fitting is applied — the sign of the change relative to the base is used directly to color the delta (green = improvement, red = degradation based on the metric direction).
+The per-factor comparison cards display all **5 levels** (`[+2, +1, 0 (base), -1, -2]`) across the three tracked metrics (`success_rate_pct`, `final_p10_jpy`, `worst10_max_dd`, where larger values are always better).
+
+Bar colors (`positive` = green, `negative` = red, `base` = indigo) are assigned via a **global endpoint trend** (`src/analysis-ui.ts`):
+
+- Compute `trend = metric(+2) - metric(-2)`.
+- Level `0` always uses `'base'`.
+- For non-baseline levels, if either endpoint is missing or `|trend| < 1e-12`, `level > 0` maps to `'positive'` and `level < 0` to `'negative'`.
+- Otherwise, `level * trend > 0` maps to `'positive'` (improving direction) and `level * trend <= 0` maps to `'negative'` (worsening direction).
 
 ## Progress Reporting
 
-Total scenarios = 1 (base) + Σ(4 per selected factor). Progress is reported via `onProgress({ done, total })` after each simulation completes, allowing the UI to update a progress bar in real time.
+Total scenarios = 1 (base) + Σ(4 per selected factor). `runAnalysis()` invokes `onProgress({ done: 0, total })` before the base simulation, runs the base scenario without emitting `done: 1`, and then calls `onProgress({ done, total })` after each factor-level simulation completes (reporting `done: 2..total`), allowing the UI to update the Run Analysis button's progress indicator in real time.

@@ -6,7 +6,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     testTimeout: 15000,
     retry: 0,
-    // Simplify symbols in output to avoid mojibake in Windows console
+    // Use Vitest's standard default reporter
     reporters: ['default'],
     setupFiles: ['./tests/setup.ts'],
     coverage: {
