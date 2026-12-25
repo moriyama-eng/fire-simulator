@@ -11,8 +11,8 @@ function getTooltipDirty(): string {
     }
     const lang = (typeof globalThis !== 'undefined' && globalThis.__currentLang) ? globalThis.__currentLang : 'ja';
     return lang === 'en'
-        ? 'Simulation has not been run (recalculation required)'
-        : '\u30b7\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u672a\u5b9f\u884c\uff08\u518d\u8a08\u7b97\u304c\u5fc5\u8981\u3067\u3059\uff09';
+        ? 'Input changed. Run simulation again.'
+        : '\u5165\u529b\u6761\u4ef6\u304c\u5909\u66f4\u3055\u308c\u307e\u3057\u305f\u3002\u518d\u5ea6\u30b7\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u3092\u5b9f\u884c\u3057\u3066\u304f\u3060\u3055\u3044\u3002';
 }
 
 let isResultDirty = false;

@@ -216,7 +216,7 @@ function fmtFactorVal(factor: FactorDefinition, value: number | null | undefined
 }
 
 // ====================================================================
-// Target table (improvement factor variation amount)
+// Target table (factor change needed to improve metric)
 // ====================================================================
 function renderTargetTable(): void {
     const card = document.getElementById('cardTarget');

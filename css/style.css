@@ -87,21 +87,6 @@ input[type="number"]::-webkit-inner-spin-button {
     margin: 0;
 }
 
-.spinner {
-    border: 3px solid rgba(99, 102, 241, 0.2);
-    border-top-color: #6366f1;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 .toggle-bg {
     transition: background-color 0.3s ease;
 }
@@ -646,7 +631,7 @@ input[type="number"]::-webkit-inner-spin-button {
     color: #a5b4fc;
 }
 
-/* Image saving template (#captureContainer) support for English mode */
+/* Image saving template (#captureContainer) heading typography (JA/EN) */
 #captureContainer h1,
 #captureContainer h2,
 #captureContainer h3 {
@@ -716,15 +701,11 @@ input[type="number"]::-webkit-inner-spin-button {
     border-right: 1px solid rgba(100, 116, 139, 0.4);
     width: 140px !important;
     min-width: 140px !important;
-    max-width: 160px !important;
-    /* Allow some variability */
-    white-space: normal;
-    /* Allow word wrapping */
+    max-width: 160px !important; /* Allow some variability */
+    white-space: normal; /* Allow word wrapping */
     word-break: break-word;
-    font-size: 0.7rem;
-    /* Fine-tune to fit on mobile screens */
-    padding: 0.5rem 0.4rem;
-    /* Reduce padding */
+    font-size: 0.7rem; /* Fine-tune to fit on mobile screens */
+    padding: 0.5rem 0.4rem; /* Reduce padding */
 }
 
 /* Display tooltip icons inline with the text */
@@ -751,14 +732,10 @@ input[type="number"]::-webkit-inner-spin-button {
     border-radius: 3px;
     border: 1px solid transparent;
     outline: none;
-    white-space: normal;
-    /* Allow word wrapping */
-    word-break: break-word;
-    /* Wrap long words as well */
+    white-space: normal; /* Allow word wrapping */
+    word-break: break-word; /* Wrap long words as well */
     overflow: visible;
-    /* Remove ellipsis */
-    text-overflow: clip;
-    /* Remove ellipsis */
+    text-overflow: clip; /* Remove ellipsis */
     line-height: 1.4;
 }
 
@@ -872,10 +849,8 @@ input[type="number"]::-webkit-inner-spin-button {
 .comparison-table tr.section-header-row td {
     position: sticky;
     left: 0;
-    z-index: 15;
-    /* Display in front of normal fixed cells (z-index: 10) */
-    background: rgba(30, 41, 59, 1) !important;
-    /* Make background opaque to hide overlapping elements */
+    z-index: 15; /* Display in front of normal fixed cells (z-index: 10) */
+    background: rgba(30, 41, 59, 1) !important; /* Make background opaque to hide overlapping elements */
     border-right: 1px solid rgba(100, 116, 139, 0.2);
     color: rgba(165, 180, 252, 0.95) !important;
     font-weight: 700 !important;
@@ -884,14 +859,12 @@ input[type="number"]::-webkit-inner-spin-button {
     text-transform: uppercase;
     padding: 0.5rem 0.75rem !important;
     border-bottom: 1px solid rgba(100, 116, 139, 0.2) !important;
-    text-align: left;
-    /* Achieve fixed display with left-aligned text */
+    text-align: left; /* Achieve fixed display with left-aligned text */
 }
 
 .comparison-table tr.section-header-row td .section-header-title {
     position: sticky;
-    left: 0.75rem;
-    /* Fix at the same position as the td padding-left (0.75rem) */
+    left: 0.75rem; /* Fix at the same position as the td padding-left (0.75rem) */
     display: inline-block;
 }
 
@@ -944,8 +917,7 @@ input[type="number"]::-webkit-inner-spin-button {
     font-size: 0.8rem;
     cursor: pointer;
     transition: background 0.15s;
-    min-height: 44px;
-    /* Ensure touch area on mobile */
+    min-height: 44px; /* Ensure touch area on mobile */
     display: flex;
     align-items: center;
     gap: 8px;

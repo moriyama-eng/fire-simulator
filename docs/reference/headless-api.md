@@ -74,7 +74,7 @@ import { normalizeHeadlessParams, normalizeHeadlessPercentiles } from './src/cor
 
 Accepts a raw input object (flat JSON in base currency units), fills missing fields with
 `HEADLESS_DEFAULTS`, and applies the input clamps and corrections aligned with `getParamsFromInputs`
-(note: `comparison-runner` differs slightly by not rounding `simPaths` and zeroing `initialCashBuffer` when `cashBufferToggle` is `false`). Returns a fully normalized `HeadlessParams` object.
+(note: `comparison-runner` and `analysis-runner` differ slightly by not rounding `simPaths` and zeroing `initialCashBuffer` when `cashBufferToggle` is `false`; the Comparison tab also clamps seed `0` to `1` via `setCommonSeed`). Returns a fully normalized `HeadlessParams` object.
 
 **Input clamp layer**: `runSimulationHeadless` does not clamp input fields (aside from clamping derived `usedDf` with `Math.max(2.5, ...)`). Always call `normalizeHeadlessParams()` first.
 

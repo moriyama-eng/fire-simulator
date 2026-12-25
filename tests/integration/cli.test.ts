@@ -243,6 +243,9 @@ describe('CLI Options', () => {
     const stdout = runCli(['--help']);
     expect(stdout).toContain('fire-sim');
     expect(stdout).toContain('run');
+    expect(stdout).toContain('-h');
+    expect(stdout).toContain('-v');
+    expect(stdout).toContain('--compact');
   });
 
   it('--compact outputs single line JSON without indentation', () => {

@@ -144,7 +144,7 @@ CLIはブラウザを開かずに同一シミュレーションモデルへア�
 
 ## ドキュメント
 
-インタラクティブな [ドキュメントビューア（GitHub Pages）](https://moriyama-eng.github.io/fire-simulator/docs.html) から閲覧するか、以下の Markdown ファイルを直接参照してください。
+インタラクティブな [ドキュメントビューア（GitHub Pages）](https://moriyama-eng.github.io/fire-simulator/docs.html) から閲覧するか、以下の Markdown ファイルを直接参照してください。数式を含む解説ドキュメント（数理モデルなど）は、数式が適切にレンダリングされるドキュメントビューアでの閲覧を推奨します。
 
 | ドキュメント | 内容 |
 |---|---|
@@ -166,7 +166,7 @@ CLIはブラウザを開かずに同一シミュレーションモデルへア�
 
 ## バージョン / 更新履歴
 
-**現行リリース: v3.2.5**
+**現行リリース: v3.2.6**
 
 全更新履歴は [CHANGELOG-ja.md](./CHANGELOG-ja.md) を参照してください。
 

@@ -16,12 +16,12 @@ A more comprehensive guide may be added in a future release as needed.
 - Use ATX headings (`#`, `##`, `###`). One `#` per document.
 - Use fenced code blocks with a language tag: ` ```typescript ` or ` ```bash `.
 - Use tables for structured comparisons.
-- Use `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` GitHub-style alerts sparingly.
+- Use `> **Note**:` and `> **Important**:` blockquotes sparingly (compatible with `docs.html` `marked` rendering; avoid GitHub-only `[!NOTE]` alert syntax in `docs/` files).
 
 ## Language
 
 All repository documentation, source code, comments, JSDoc, commit messages, and PR bodies are written in English.
-Exceptions: `README-ja.md` (Japanese README), `CHANGELOG-ja.md` (Japanese changelog), and the `TRANSLATIONS.ja` values in `src/i18n.ts` (Japanese UI strings).
+Exceptions: `README-ja.md` (Japanese README), `CHANGELOG-ja.md` (Japanese changelog), the `TRANSLATIONS.ja` values in `src/i18n.ts` (Japanese UI strings), and `index.html` (`<html lang="ja">` initial Japanese fallback text and `<meta name="description">`).
 
 ## CSS Architecture & Build Pipeline
 
@@ -29,8 +29,8 @@ Exceptions: `README-ja.md` (Japanese README), `CHANGELOG-ja.md` (Japanese change
 - **Source Files**: `css/tailwind.src.css` (Tailwind directives) and `tailwind.config.cjs` (content scanner: `./index.html`, `./src/**/*.{ts,js}`).
 - **Generated Bundle**: `css/tailwind.css` (minified bundle, committed to repository).
 - **Custom App Styles**: `css/style.css` (custom CSS rules, `@font-face` definitions, animations, and non-utility CSS).
-- **Cascade Order in `index.html`**: `<link rel="stylesheet" href="css/tailwind.css?v=3.2.5">` followed by `<link rel="stylesheet" href="css/style.css?v=3.2.5">`.
-- **Styling in `docs.html`**: `docs.html` markup does not use Tailwind utility classes and defines its Inter `@font-face` rules and custom docs viewer styles inside an inline `<style>` block; its entry script (`src/docs-app.ts`) imports `../css/tailwind.css` so Vite bundles Tailwind Preflight/base resets alongside the viewer.
+- **Cascade Order in `index.html`**: `<link rel="stylesheet" href="css/tailwind.css?v=3.2.6">` followed by `<link rel="stylesheet" href="css/style.css?v=3.2.6">`.
+- **Styling in `docs.html`**: `docs.html` markup does not use Tailwind utility classes and defines its Inter `@font-face` rules and custom docs viewer styles inside an inline `<style>` block; its entry script (`src/docs-app.ts`) imports the full pre-built `../css/tailwind.css` bundle, which in `docs.html` acts primarily as Tailwind Preflight/base resets alongside the viewer.
 
 ## Code References
 

@@ -144,7 +144,7 @@ The following are intentional scope limitations, not planned future features:
 
 ## Documentation
 
-Browse the interactive [Documentation Viewer (GitHub Pages)](https://moriyama-eng.github.io/fire-simulator/docs.html) or open the source Markdown files directly:
+Browse the interactive [Documentation Viewer (GitHub Pages)](https://moriyama-eng.github.io/fire-simulator/docs.html) or open the source Markdown files directly. For explanation documents containing mathematical formulas (such as the Mathematical Model), the Documentation Viewer is recommended for rendered equations:
 
 | Document | Description |
 |---|---|
@@ -166,7 +166,7 @@ Browse the interactive [Documentation Viewer (GitHub Pages)](https://moriyama-en
 
 ## Version / Update History
 
-**Current release: v3.2.5**
+**Current release: v3.2.6**
 
 For the full update history, see [CHANGELOG.md](./CHANGELOG.md).
 

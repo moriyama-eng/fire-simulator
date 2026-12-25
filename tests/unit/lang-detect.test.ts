@@ -137,15 +137,15 @@ describe('Boot inline vs Pure resolveInitialLang consistency (KEEP-IN-SYNC)', ()
         });
     }
 
-    testCase('Case 4 (Fixed discrepancy case): navigator.languages=[], navigator.language="en-US"', {
+    testCase('Case 1 (Fixed discrepancy case): navigator.languages=[], navigator.language="en-US"', {
         search: '', stored: null, navLangs: [], navLang: 'en-US'
     });
 
-    testCase('Case 5: navigator.languages=[], navigator.language=undefined', {
+    testCase('Case 2: navigator.languages=[], navigator.language=undefined', {
         search: '', stored: null, navLangs: [], navLang: undefined
     });
 
-    testCase('Case 6: ?lang=en URL overrides stored ja and navigator ja-JP', {
+    testCase('Case 3: ?lang=en URL overrides stored ja and navigator ja-JP', {
         search: '?lang=en', stored: 'ja', navLangs: ['ja-JP'], navLang: 'ja-JP'
     });
 });

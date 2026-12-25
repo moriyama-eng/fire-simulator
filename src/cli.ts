@@ -27,7 +27,7 @@ function getPackageVersion(): string {
       // Continue to next candidate
     }
   }
-  return '3.2.5';
+  return '3.2.6';
 }
 
 const VERSION = getPackageVersion();
@@ -103,7 +103,7 @@ fire-sim v${VERSION} - FIRE Monte Carlo Simulator CLI
 
 Usage:
   node dist/cli.js run [<params.json>] [options]
-  node dist/cli.js list-factors
+  node dist/cli.js list-factors [--compact]
   node dist/cli.js --help
   node dist/cli.js --version
 
@@ -111,13 +111,13 @@ Subcommands:
   run              Run simulation (default)
   list-factors     Output factor definitions as JSON
 
-Options (run subcommand):
-  --stdout         Output full result to stdout (no file write)
-  --out <path>     Specify output file path (default: output/fire-sim/run-<timestamp>-seed<seed>.json)
-  --no-file        Skip file write; output summary to stdout only
-  --compact        Output JSON without indentation (single line)
-  --help           Show this help
-  --version        Show version
+Options:
+  --stdout         Output full result to stdout (run; no file write)
+  --out <path>     Specify output file path (run; default: output/fire-sim/run-<timestamp>-seed<seed>.json)
+  --no-file        Skip file write; output summary to stdout only (run)
+  --compact        Output JSON without indentation (single line; run and list-factors)
+  -h, --help       Show this help
+  -v, --version    Show version
 
 Input JSON (base currency units):
   All monetary values must be in base currency units (JPY or USD).

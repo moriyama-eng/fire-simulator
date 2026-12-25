@@ -28,7 +28,7 @@ describe('copyDocs module', () => {
         }
         if (dir.endsWith('guide')) {
           return [
-            { name: 'getting-started.md', isDirectory: () => true, isFile: () => true },
+            { name: 'getting-started.md', isDirectory: () => false, isFile: () => true },
             { name: 'internal.draft.md', isDirectory: () => false, isFile: () => true }
           ];
         }

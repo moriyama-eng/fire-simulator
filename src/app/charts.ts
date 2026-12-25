@@ -85,7 +85,7 @@ function tooltipTitleCallback(tooltipItems: TooltipItem[]): string {
 }
 
 // ====================================================================
-// Custom tooltip positioner (for CCDF charts)
+// Custom tooltip positioner (for CDF/CCDF charts)
 // Placed directly above the point (below if space is insufficient) to avoid covering the point
 // ====================================================================
 interface TooltipPositionItem {
@@ -254,7 +254,7 @@ export function renderAssetChart(result: AggregatedMetrics, isLogScale?: boolean
             data = Array.from(totalPercentileData[origIdx]);
         }
 
-        // Fan chart: all lines except the lowest-index line are filled with a uniform semi-transparent color up to the previous dataset
+        // Fan chart: all lines except the first (highest-percentile) line are filled with a uniform semi-transparent color up to the previous dataset
         const fillMode = (idx === 0) ? false : '-1';
 
         return {

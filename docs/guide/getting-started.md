@@ -76,7 +76,7 @@ The Analysis tab runs sensitivity analysis over up to 10 pre-defined factors (se
 
 ## Comparison Tab
 
-The Comparison tab lets you place up to 10 scenarios side by side, edit parameters per column (sharing common path count and optional common seed), reorder or duplicate columns, and run all scenarios sequentially to compare outcomes directly.
+The Comparison tab lets you place up to 10 scenarios side by side, edit parameters per column (sharing a common path count and a shared seed (fixed or randomized per run)), reorder or duplicate columns, and run all scenarios sequentially to compare outcomes directly.
 
 ## Cash Buffer and Guardrail Features
 

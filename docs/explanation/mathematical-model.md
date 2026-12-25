@@ -116,7 +116,7 @@ infMultiplier *= Math.exp(currentInfRate / 12);
 
 $$W_t = W_{\text{base},t} \times M_{\inf,t} \times \left(1 + \frac{\texttt{guardrailReduction}}{100}\right)$$
 
-- **Cash-buffer target cap & monthly replenishment** (where \\(R\_t\\) is the monthly replenishment transfer from risk assets to the cash buffer):
+- **Cash-buffer target cap & monthly replenishment** (executed only outside the cash-buffer withdrawal branch `!(cashBufferToggle && useCashNextMonth)`, when `cashBufferToggle === true`, replenishment mode is active, and \\(B\_t < B\_{\max,t}\\), where \\(B\_0 = \texttt{cashBufferToggle} \text{ ? } \texttt{initialCashBuffer} : 0\\) and \\(R\_t\\) is the monthly replenishment transfer from risk assets to the cash buffer):
 
 $$B_{\max,t} = B_0 \times M_{\inf,t}, \qquad R_t = \min\left(B_{\max,t} - B_t,\quad W_t \times \texttt{replenishPace},\quad S_t\right)$$
 

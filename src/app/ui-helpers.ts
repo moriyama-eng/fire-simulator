@@ -388,12 +388,12 @@ export function initTooltips(): void {
         const tooltip = trigger.querySelector('.tooltip-text') as HTMLElement | null;
         if (!tooltip) return;
 
-        // Move the tooltip body to the dedicated area directly under body (only if not already moved)
+        // Defensive guard if a fresh `.tooltip-text` is re-inserted into an existing trigger:
+        // relocate it under `#tooltip-container` and clear any prior handlers before binding.
         if (tooltip.parentElement !== tooltipContainer) {
             tooltipContainer.appendChild(tooltip);
         }
 
-        // Remove existing listeners before re-setting (prevents duplicates)
         const removeListeners = (): void => {
             if (trigger._mouseEnterHandler) trigger.removeEventListener('mouseenter', trigger._mouseEnterHandler);
             if (trigger._mouseLeaveHandler) trigger.removeEventListener('mouseleave', trigger._mouseLeaveHandler);

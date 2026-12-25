@@ -224,10 +224,7 @@ export async function runMain(): Promise<void> {
 
     } catch (error: unknown) {
         console.error("Simulation error:", error);
-        const err = error as { message?: string };
-        const msg = err.message || String(error);
-        const reason = msg.startsWith('error.') ? t(msg) : msg;
-        alert(t('error.simulationFailed') + ": " + reason);
+        alert(formatSimulationAlertMessage(error));
     } finally {
         // Ensure the button is reset to the default state reliably
         if (runBtn) {
@@ -612,8 +609,22 @@ export function showSaveImageToast(): void {
 }
 
 /**
+ * Formats a simulation error into a localized alert message without duplicating the generic prefix
+ * when the error already resolves to `error.simFailed` or starts with `error.simulationFailed`.
+ */
+export function formatSimulationAlertMessage(error: unknown): string {
+    const msg = error instanceof Error ? error.message : String(error);
+    const reason = msg.startsWith('error.') ? t(msg) : msg;
+    const prefix = t('error.simulationFailed');
+    if (msg === 'error.simFailed' || !reason || reason === prefix || reason.startsWith(prefix)) {
+        return reason || prefix;
+    }
+    return `${prefix}: ${reason}`;
+}
+
+/**
  * Builds the standalone X share text from simulation parameters, result metrics, and share URL.
- * Uses the active global i18n language state consistently via t(), formatCurrency(), and formatYears().
+ * Uses the active global i18n language state via `src/i18n.ts` formatters and `formatMonthsAsYears()`.
  */
 export function buildXShareText(
     p: Pick<

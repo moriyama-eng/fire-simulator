@@ -72,7 +72,7 @@ describe('src/core/state.ts', () => {
       (globalThis as unknown as { __currentLang: string }).__currentLang = 'en';
       markInputChanged();
       const btn = document.getElementById('shareXBtn') as HTMLButtonElement;
-      expect(btn.title).toBe('Simulation has not been run (recalculation required)');
+      expect(btn.title).toBe('Input changed. Run simulation again.');
     } finally {
       if (prevLang !== undefined) {
         (globalThis as unknown as { __currentLang: string }).__currentLang = prevLang;

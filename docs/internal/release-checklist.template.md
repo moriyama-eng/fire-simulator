@@ -11,6 +11,7 @@ When releasing a new version, please perform manual verification using the follo
 - The token `<result or reason>` is literal. Do not translate or abbreviate it.
 - Placeholder detection applies only to checkbox lines (`- [ ] ` / `- [x] ` / `- [N/A] `). Occurrences of `<result or reason>` in this Legend, How to start release preparation, and Release Scope are not residual.
 - For `npm test`, the result must be transcribed from the raw vitest log: `Test Files N passed` / `Tests M passed`. Do not reconstruct or estimate.
+- When citing an automated test file as verification evidence, confirm that the cited test file directly asserts the specific behavior described in the check item.
 
 ## How to start release preparation
 
@@ -111,14 +112,14 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] "Open same conditions in new tab" works — <result or reason>
 - [ ] "Copy result URL" works — <result or reason>
 
-## Simulation Tab (New Risk Indicator Graphs)
+## Simulation Tab (Below-Initial & Consecutive-Sell Risk Charts)
 - [ ] The "Duration Below Initial Assets Probability" graph is rendered correctly — <result or reason>
 - [ ] The "Consecutive Risk-Asset Sales While Below Initial Assets Probability" graph is rendered correctly — <result or reason>
-- [ ] The tooltip (ℹ️ icon) for the new graphs is displayed correctly in both Japanese and English — <result or reason>
-- [ ] The X-axis and Y-axis labels for the new graphs are displayed in the correct units (years/%) — <result or reason>
-- [ ] The period and probability are displayed correctly when hovering the tooltip on the new graphs — <result or reason>
-- [ ] Confirm that the downside focus toggle does **not exist** on the new graphs (this is the intended specification) — <result or reason>
-- [ ] Language switching (Japanese ⇔ English) correctly switches the title, tooltip, and axis labels of the new graphs — <result or reason>
+- [ ] The tooltip (ℹ️ icon) for these risk charts is displayed correctly in both Japanese and English — <result or reason>
+- [ ] The X-axis and Y-axis labels for these risk charts are displayed in the correct units (years/%) — <result or reason>
+- [ ] The period and probability are displayed correctly when hovering the tooltip on these risk charts — <result or reason>
+- [ ] Confirm that the downside focus toggle does **not exist** on these risk charts (this is the intended specification) — <result or reason>
+- [ ] Language switching (Japanese ⇔ English) correctly switches the title, tooltip, and axis labels of these risk charts — <result or reason>
 
 ## Analysis Tab
 - [ ] Opening the Analysis tab displays the base scenario card — <result or reason>

@@ -10,13 +10,13 @@
 
 ## 1. Test Overview
 
-This project uses two layers of automated testing with Vitest + jsdom across 53 TypeScript test files.
+This project uses two layers of automated testing with Vitest + jsdom across 54 TypeScript test files.
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default; 17 files opt into jsdom) | Pure functions, core logic, state management, headless runner, docs parity | 46 files (473 test cases) |
+| Unit tests | `tests/unit/` | Vitest (node default; 17 files opt into jsdom) | Pure functions, core logic, state management, headless runner, docs parity | 47 files (477 test cases) |
 | Integration tests | `tests/integration/` | Vitest (jsdom; cli.test.ts uses node) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (81 test cases) |
-| **Total** | `tests/` | Vitest | Full test suite coverage | **53 files (554 test cases)** |
+| **Total** | `tests/` | Vitest | Full test suite coverage | **54 files (558 test cases)** |
 
 ### 1.1 Test Target Module Map
 
@@ -36,7 +36,7 @@ src/core/
 src/app/
 ├── state.ts             → tests/integration/ui-state.test.ts, tests/integration/init-dirty.test.ts, tests/unit/save-image.test.ts, tests/unit/summary.test.ts
 ├── charts.ts            → tests/unit/chart-helpers.test.ts, tests/integration/belowinit-charts.test.ts
-├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/save-image.test.ts, tests/unit/simulation-expense-change.test.ts
+├── actions.ts           → tests/unit/share-x.test.ts, tests/unit/save-image.test.ts, tests/unit/simulation-expense-change.test.ts, tests/unit/actions-error.test.ts
 ├── actions-url-options.ts → tests/unit/actions-url-options.test.ts
 ├── ui-helpers.ts        → tests/unit/ui-helpers-currency.test.ts, tests/unit/ui-helpers-expense-change.test.ts, tests/unit/ui-helpers-lang-lock.test.ts, tests/unit/ui-helpers-stepper.test.ts, tests/unit/ui-helpers-tooltip.test.ts
 ├── summary.ts           → tests/unit/summary.test.ts
@@ -251,14 +251,14 @@ Since CI environments may be slower than local environments, extend the `timeout
 ### 4.1 Unit Tests (`tests/unit/`)
 
 - Targets: Pure functions and state management modules under `src/core/`, plus app helpers, docs security/render modules, and repository parity checks
-- Characteristics: Fast. Many cases are DOM-free pure functions running in `node`. 17 unit files opt into `@vitest-environment jsdom` (e.g., `actions-url-options`, `chart-helpers`, `comparison-ui`, `core-state`, `docs-render`, `i18n`, `lang-detect`, `params-accessor`, `save-image`, `summary`, `ui-helpers-*`, `url`), and `simulation-engine` uses a global `Worker` stub
+- Characteristics: Fast. Many cases are DOM-free pure functions running in `node`. 17 unit files opt into `@vitest-environment jsdom` (`actions-url-options`, `chart-helpers`, `comparison-ui`, `core-state`, `docs-render`, `i18n`, `lang-detect`, `params-accessor`, `save-image`, `simulation-engine` [also stubs global `Worker`], `summary`, the 5 `ui-helpers-*` files, and `url`)
 - Naming: `{module-name}.test.ts`
 - Examples: Correctness of parameter conversion, reproducibility of random seeds, percentile calculation
 
 ### 4.2 Integration Tests (`tests/integration/`)
 
 - Targets: DOM operations, UI state transitions, event delegation, and CLI subprocess execution
-- Characteristics: 6 DOM integration files run in a `jsdom` environment with fixture HTML injected into `document.body.innerHTML`; `tests/integration/cli.test.ts` runs in the default `node` environment invoking `dist/cli.js` via `execFileSync`
+- Characteristics: 6 DOM integration files run in a `jsdom` environment (5 DOM integration files load fixture HTML files and `comparison-ui.test.ts` injects inline container HTML into `document.body.innerHTML`); `tests/integration/cli.test.ts` runs in the default `node` environment invoking `dist/cli.js` via `execFileSync`
 - Naming: `{feature-name}.test.ts`
 - Examples: Toggle behavior of the factor selection UI, state transitions of the analysis execution flow, CLI end-to-end JSON output
 
@@ -273,7 +273,7 @@ Since CI environments may be slower than local environments, extend the `timeout
 ### 4.4 Comparison Tab Tests (`tests/unit/comparison-*.test.ts`, `tests/integration/comparison-ui.test.ts`)
 
 - **State management** (`comparison-state.ts`): Scenario addition, deletion, duplication, movement; clearing results when common settings change; movement processing when the array is empty, etc.
-- **Execution logic** (`comparison-runner.ts`): Parameter conversion (including fixed rate 100 yen = 1 dollar), sequential execution, error handling, preventing interference of progress callbacks.
+- **Execution logic** (`comparison-runner.ts`): Parameter conversion, sequential execution, error handling, preventing interference of progress callbacks.
 - **UI helpers** (`comparison-ui.ts`): Currency conversion (JPY ↔ USD), dynamic conversion of step/min/max in English mode, inverse conversion consistency, prevention of conversion of non-currency parameters.
 - **Integration tests**: Scenario addition/deletion (including confirmation cancel, which leaves the scenario count unchanged), reordering, conditional disabling (inputs disabled and grayed out when CB/GR is OFF), prevention of NaN when changing select boxes.
 
@@ -319,7 +319,7 @@ Start each release-prep cycle from `release-checklist.template.md` (overwrite th
 ### 5.2 How to Create Fixtures
 
 ```typescript
-import { makeBaseMetrics, makeScenarioPoint, makeDummySimResult } from '../helpers/analysis-fixtures.ts';
+import { makeBaseMetrics, makeScenarioPoint, makeDummySimResult } from '../helpers/analysis-fixtures.js';
 
 // Basic metrics (default values)
 const metrics = makeBaseMetrics();
@@ -338,15 +338,24 @@ const simResult = makeDummySimResult({ finalMedian: 500_000_000 });
 
 ```typescript
 import { readFileSync } from 'node:fs';
-import { vi } from 'vitest';
+import { vi, beforeEach, it, expect } from 'vitest';
+import { renderAnalysisTab, setupAnalysisEventDelegation, _resetDelegationForTest } from '../../src/analysis-ui.js';
+import * as AS from '../../src/analysis-state.js';
+import { runSimulation } from '../../src/simulation-engine.js';
+import { makeBaseEffectiveParams, makeDummySimResult, makeBaseMetrics } from '../helpers/analysis-fixtures.js';
+
+vi.mock('../../src/simulation-engine.js');
+const runSimulationMock = runSimulation as unknown as ReturnType<typeof vi.fn>;
 
 // Read fixture HTML
 const fixtureHtml = readFileSync('tests/fixtures/analysis-dom-snippet.html', 'utf-8');
-const runSimulationMock = vi.fn();
 
 beforeEach(() => {
   document.body.innerHTML = fixtureHtml;
   vi.resetAllMocks();
+  _resetDelegationForTest();
+  AS._resetStateForTest();
+  AS.setBaseContext({ summary: makeBaseMetrics() }, makeBaseEffectiveParams());
   runSimulationMock.mockResolvedValue(makeDummySimResult());
   setupAnalysisEventDelegation();
 });
@@ -379,7 +388,7 @@ it('toggles state on click', () => {
 | T3 | tests/integration/cli.test.ts | CLI integration: `node dist/cli.js run <file>` scalar key validation, file generation, `--out` auto directory creation |
 | T4 | tests/integration/cli.test.ts | Float32Array conversion: `--stdout` output `totalPercentileData[0]` is a plain array |
 | T5 | tests/integration/cli.test.ts | list-factors: Output `factors` count and `paramKey` values match `FACTORS` |
-| T6 | tests/unit/headless.test.ts | currency=USD: `result.currency === 'USD'`, no rate conversion applied |
+| T6 | tests/unit/headless.test.ts | currency=USD: verifies `result.currency === 'USD'` with USD base-unit inputs |
 | T7 | tests/unit/headless.test.ts | normalizeHeadlessParams: HEADLESS_DEFAULTS fallback, clamp boundaries, guardrail cross-validation, boolean defaults, simDfManual=false |
 | T8 | tests/unit/headless.test.ts | Worker vs Headless equivalence: Bit-for-bit output match for numWorkers in [1, 3, 8]. Path work calls production `runWorkerBatch` from `src/worker.ts`. Split/merge orchestration stays in the test. Does not start `new Worker`. |
 | T9 | tests/integration/cli.test.ts | CLI round-trip: re-running with output `params` + `percentiles` produces identical results |
