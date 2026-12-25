@@ -111,7 +111,7 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     p.volatility     = clampNonNegative(safeFloat('volatility'));
     p.inflationRate  = Math.max(-99.99, safeFloat('inflationRate'));
 
-    // ----- Clamps (sources: getParamsFromInputs / comparison-runner / new guards) -----
+    // ----- Clamps (aligned across getParamsFromInputs, comparison-runner, and analysis-runner) -----
 
     // simPaths: clamp to [5000, 50000] and round (matches getParamsFromInputs)
     p.simPaths = clampSimPaths(safeFloat('simPaths'));
@@ -140,16 +140,16 @@ export function normalizeHeadlessParams(raw?: Record<string, unknown> | Partial<
     // Non-negative clamp (matches getParamsFromInputs)
     p.replenishPace = clampNonNegative(safeFloat('replenishPace'));
 
-    // infVol: minimum 0 (matches comparison-runner)
+    // infVol: minimum 0 (matches getParamsFromInputs and comparison-runner)
     p.infVol = clampNonNegative(safeFloat('infVol'));
 
-    // infAr: clamp to [0, 1.0] (matches comparison-runner)
+    // infAr: clamp to [0, 1.0] (matches getParamsFromInputs and comparison-runner)
     p.infAr = clampRange(safeFloat('infAr'), 0, 1.0);
 
     // simDfNum: minimum 2.5 (matches getParamsFromInputs)
     p.simDfNum = clampMinDf(safeFloat('simDfNum'));
 
-    // targetAssetRatio: clamp to [0, 500] (matches comparison-runner)
+    // targetAssetRatio: clamp to [0, 500] (matches getParamsFromInputs and comparison-runner)
     p.targetAssetRatio = clampRange(safeFloat('targetAssetRatio'), 0, 500);
 
     // ----- Guardrail cross-validation -----

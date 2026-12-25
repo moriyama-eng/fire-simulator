@@ -5,6 +5,22 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.6] - 2026-12-25
+
+### 修正
+- **シミュレーションエラーアラートの接頭辞二重表示防止**: `src/app/actions.ts` に `formatSimulationAlertMessage()` を抽出し `runMain()` から利用するよう修正しました。`error.simFailed` や既に接頭辞を含むエラーメッセージで日英アラートの失敗接頭辞が二重表示されないようにしつつ、別種の例外や非 `Error` 値の詳細理由は維持されます。
+- **公開・解説ドキュメントの正確性向上**: `README.md`・`README-ja.md`（数式を含む解説文書のドキュメントビューア閲覧推奨）、`docs/guide/getting-started.md`（比較タブの共通シード仕様）、`docs/reference/parameter-reference.md`（`expectedReturnNum`・`inflationRateNum` の UI 下限差分）、`docs/reference/headless-api.md`（`analysis-runner` との差分および比較タブ `setCommonSeed` のシード `0` クランプ）、`docs/explanation/analysis-methodology.md`（`guardrailRelease` 連動調整・`modifiedEp` 複製・`>= 95%` 時の `analysis.successRateHigh` メッセージ置換・`if (denom === 0)` 構文一致）、および `docs/explanation/mathematical-model.md`（現金バッファ補充の前提条件追記、KaTeX 全 41 数式エラー 0 描画確認済み）を実装実態へ同期しました。
+- **CLI ヘルプ出力の整合**: `src/cli.ts` の `printHelp()` を更新し、`list-factors [--compact]`、`-h, --help`、`-v, --version`、および `--compact` の適用対象を実装と一致させました。
+
+### 変更
+- **UI 文言・ツールチップおよび初期 HTML フォールバック同期**: `src/i18n.ts` の日英ツールチップ・句読点・表記統一（`FIRE成功率`、`資産設定` / `Asset Settings`、`Expected inflation rate`、`Longest Underwater Period Probability`、`シミュレーション結果のURLリンクをコピー`、現金バッファ／ガードレール／分析／比較タブ各ツールチップ）を実施し、`src/core/state.ts` の dirty ツールチップフォールバック文字列を `button.tooltipDirty` と一致させました。あわせて `index.html` の `<meta name="description">` 日本語化と実在 12 キーの初期日本語フォールバック同期（`<head>` 内インライン `<script>` の CSP SHA-256 ハッシュおよび LF 改行コードは無変更維持）および `tests/fixtures/dom-snippet.html` の同期を行いました。
+- **未定義クラス／未使用 CSS 清掃・コードコメント／JSDoc・内部ドキュメント同期**: 未定義残骸クラス `tooltip-{right,center,left}-align` 計 43 箇所（`index.html` 38 箇所、`src/app/summary.ts` 5 箇所）および未使用 `.spinner` / `@keyframes spin`（`css/style.css`）を削除し、`src/` 全 18 ファイル（計算コア 8 ファイルは 0 行変更）と単体テスト 6 ファイルのコメント・JSDoc・衛生項目を整備しました。あわせて `docs/internal/{testing-guide,style-guide,release-checklist.template}.md`（54 ファイル / 558 ケース同期および実行可能な Section 5.3 DOM テストパターン含む）を更新しました。
+
+### 追加
+- **エラー整形・CLI ヘルプ回帰テスト追加（558 テスト）**: 新設 `tests/unit/actions-error.test.ts`（日英 `error.simFailed`、別種 `Error` / `error.*`、接頭辞重複防止、非 `Error` 入力を検証する 4 ケース）および `tests/integration/cli.test.ts` の `--help` アサーション拡充（`-h`, `-v`, `--compact`）を追加し、全 54 ファイル / 558 ケース（カバレッジ Stmts 99.36% / Branch 96.55% / Funcs 100% / Lines 99.87%）へ拡充しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.5 とビット単位で完全に一致します。**
+
 ## [v3.2.5] - 2026-12-24
 
 ### 修正

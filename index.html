@@ -5,16 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="header.title">FIRE モンテカルロ・シミュレータ</title>
-    <meta name="app-version" content="3.2.5">
+    <meta name="app-version" content="3.2.6">
     <meta name="description"
-        content="Using Monte Carlo simulation with risk assets and a cash buffer, calculate the probability of achieving FIRE.">
+        content="リスク資産と現金バッファを組み合わせたモンテカルロ・シミュレーションで、FIRE後の資産持続性を統計的に検証します。">
     <!-- FOUC Prevention Gate -->
     <style>
         html.app-loading body { visibility: hidden; }
     </style>
     <!-- Boot-time language resolution -->
     <!-- KEEP-IN-SYNC: This logic must match resolveInitialLang() in src/lang-detect.ts. -->
-    <!-- Priority: URL ?lang= (exact 'ja'/'en', single occurrence) > localStorage > navigator > 'ja' -->
+    <!-- Priority: URL ?lang= (case-insensitive 'ja'/'en', single occurrence) > localStorage > navigator > 'ja' -->
     <script>
         (function () {
             var resolved = (function () {
@@ -59,6 +59,7 @@
     <link rel="preload" as="font" type="font/woff2" href="css/fonts/Inter-400.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="css/fonts/Inter-700.woff2" crossorigin>
 
+    <!-- html2canvas - for in-browser screenshot export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 
     <!-- SortableJS - for drag & drop column reordering in the Comparison tab -->
@@ -69,8 +70,8 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- App CSS -->
-    <link rel="stylesheet" href="css/tailwind.css?v=3.2.5">
-    <link rel="stylesheet" href="css/style.css?v=3.2.5">
+    <link rel="stylesheet" href="css/tailwind.css?v=3.2.6">
+    <link rel="stylesheet" href="css/style.css?v=3.2.6">
 </head>
 
 <body class="text-slate-100 min-h-screen">
@@ -133,7 +134,7 @@
                                     <label for="initialRiskAssetNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="asset.riskAsset">初期リスク資産</span> <span
                                             class="text-indigo-300 ml-1" data-i18n="unit.oku">億円</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.riskAsset.tooltip">
@@ -157,11 +158,11 @@
                                     <label for="initialCashBufferNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="asset.cashBuffer">初期現金バッファ</span> <span
                                             class="text-indigo-300 ml-1" data-i18n="unit.man">万円</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.cashBuffer.tooltip">
-                                            シミュレーション開始時点での現金（無リスク資産）の総額です。<br>総資産のドローダウンがドローダウン閾値以下に悪化した場合には、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>総資産が過去最高値以上になった時にリスク資産から補充されます。<br>インフレ率の設定に応じて将来の現金バッファ上限（開始時点は初期現金バッファと同額）が計算されます。<br><span
+                                            シミュレーション開始時点での現金（無リスク資産）の総額です。<br>総資産のドローダウンがドローダウン閾値以下に悪化した場合には、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>総資産が過去最高値以上になった時に補充モードに入り、翌月以降にリスク資産から設定ペースで段階的に補充されます。<br>インフレ率の設定に応じて将来の現金バッファ上限（開始時点は初期現金バッファと同額）が計算されます。<br><span
                                                 class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>
                                         </div>
                                     </div>
@@ -183,7 +184,7 @@
                                     <label for="monthlyExpenseNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="asset.expense">初期月間取崩し額</span> <span class="text-indigo-300 ml-1"
                                             data-i18n="unit.man">万円</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.expense.tooltip">
@@ -208,7 +209,7 @@
                                         <div class="flex items-center gap-1.5 min-w-0">
                                             <span id="expenseChangeToggleLabel" class="text-xs text-slate-300 font-medium truncate"
                                                 data-i18n="asset.expenseChange.toggle">途中で取崩し額を変更</span>
-                                            <div class="tooltip-container tooltip-right-align shrink-0" tabindex="0">
+                                            <div class="tooltip-container shrink-0" tabindex="0">
                                                 <span
                                                     class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                 <div class="tooltip-text" data-i18n-html="asset.expenseChange.tooltip">
@@ -242,7 +243,7 @@
                                                         data-i18n="asset.expenseChange.year">変更開始</span> <span
                                                         class="text-indigo-300 ml-1"
                                                         data-i18n="unit.yearFrom">年目から</span></label>
-                                                <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                                <div class="tooltip-container" tabindex="0">
                                                     <span
                                                         class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                     <div class="tooltip-text" data-i18n-html="asset.expenseChange.year.tooltip">
@@ -273,11 +274,11 @@
                                                         data-i18n="asset.expenseChange.postExpense">変更後の月間取崩し額</span> <span
                                                         class="text-indigo-300 ml-1"
                                                         data-i18n="unit.man">万円</span></label>
-                                                <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                                <div class="tooltip-container" tabindex="0">
                                                     <span
                                                         class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                     <div class="tooltip-text" data-i18n-html="asset.expenseChange.postExpense.tooltip">
-                                                        変更開始年目以降に適用される月間取崩し額です。<br>※シミュレーション開始時点の実質額（購買力基準）で入力してください。<br>0万円を設定すると、変更開始年目以降は資産からの取崩しを停止します。
+                                                        変更開始年目以降に適用される月間取崩し額です。<br>※シミュレーション開始時点の実質額（購買力基準）で入力してください。<br>0万円を設定すると、変更開始年目以降は資産からの取崩し（および補充モード中の現金バッファ補充）を停止します。
                                                     </div>
                                                 </div>
                                             </div>
@@ -340,11 +341,11 @@
                                         <span data-i18n="asset.targetAsset">終了時目標資産</span>
                                         <span class="text-indigo-300 ml-1">%</span>
                                     </label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="asset.targetAsset.tooltip">
-                                            シミュレーション終了時に、初期総資産（リスク資産+現金バッファ）のこの割合以上の資産を維持できる確率を計算します。<br>
+                                            シミュレーション終了時に、初期総資産（リスク資産＋現金バッファ）のこの割合以上の資産を維持できる確率を計算します。<br>
                                             100%の場合は元本維持確率に相当します。<br>
                                             ※インフレ調整は行いません。
                                         </div>
@@ -378,7 +379,7 @@
                                     <label for="expectedReturnNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="market.expectedReturn">期待リターン</span> <span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="market.expectedReturn.tooltip">
@@ -401,7 +402,7 @@
                                     <label for="volatilityNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="market.volatility">ボラティリティ</span> <span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="market.volatility.tooltip">
@@ -425,7 +426,7 @@
                                     <label for="inflationRateNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="market.inflation">期待インフレ率</span> <span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="market.inflation.tooltip">
@@ -449,7 +450,7 @@
                                 <div class="flex justify-between items-center mb-3">
                                     <label for="returnModelSelect" class="text-xs font-medium text-slate-300"
                                         data-i18n="market.modelLabel">リスク資産変動モデル</label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="market.modelTooltip">
@@ -485,7 +486,7 @@
                                                 </label>
                                                 <span class="text-[10px] text-slate-300 font-medium"
                                                     data-i18n="market.dfAuto">自動</span>
-                                                <div class="tooltip-container tooltip-right-align ml-1" tabindex="0">
+                                                <div class="tooltip-container ml-1" tabindex="0">
                                                     <span
                                                         class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                     <div class="tooltip-text" data-i18n-html="market.dfTooltip">
@@ -535,7 +536,7 @@
                                         </label>
                                         <span class="text-xs text-slate-300 font-medium"
                                             data-i18n="market.inflationVariable">変動</span>
-                                        <div class="tooltip-container tooltip-right-align ml-1" tabindex="0">
+                                        <div class="tooltip-container ml-1" tabindex="0">
                                             <span
                                                 class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                             <div class="tooltip-text" data-i18n-html="market.inflationModelTooltip">
@@ -552,7 +553,7 @@
                                             <label for="infVolNum" class="text-xs text-slate-300 font-medium"><span
                                                     data-i18n="market.inflationVol">インフレ・ボラティリティ</span> <span
                                                     class="text-indigo-300 ml-1">%</span></label>
-                                            <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                            <div class="tooltip-container" tabindex="0">
                                                 <span
                                                     class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                 <div class="tooltip-text" data-i18n-html="market.inflationVol.tooltip">
@@ -576,12 +577,12 @@
                                             <label for="infArNum" class="text-xs text-slate-300 font-medium"
                                                 data-i18n="market.inflationAr">インフレ粘着性 (AR係数)
                                             </label>
-                                            <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                            <div class="tooltip-container" tabindex="0">
                                                 <span
                                                     class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                                 <div class="tooltip-text" data-i18n-html="market.inflationAr.tooltip">
                                                     インフレの「長引きやすさ」を設定します。<br>0.0 (ランダム): 毎月完全にランダム。<br>0.5 (標準値):
-                                                    実際の月次データに近い設定。<br>高インフレが継続しやすくなります（スタグフレーション・リスクの再現）。<br>0.9
+                                                    実際の月次データに近い設定。高インフレが継続しやすくなります（スタグフレーション・リスクの再現）。<br>0.9
                                                     (極めて強い):
                                                     一度上がったインフレ率が長期間下がりにくくなります。</div>
                                             </div>
@@ -612,7 +613,7 @@
                                     <label for="simYearsNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="sim.years">シミュレーション年数</span> <span class="text-indigo-300 ml-1"
                                             data-i18n="unit.years">年</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="sim.years.tooltip">
@@ -635,7 +636,7 @@
                                     <label for="simPathsNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="sim.paths">シミュレーション回数</span> <span class="text-indigo-300 ml-1"
                                             data-i18n="unit.paths">回</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="sim.paths.tooltip">
@@ -647,7 +648,7 @@
                                     <button type="button" class="stepper-btn decrement"
                                         data-target="simPathsNum">−</button>
                                     <div class="stepper-value-container">
-                                        <!-- Custom min/max/step attributes are read/updated directly by src/app/ui-helpers.ts -->
+                                        <!-- Custom min/max/step attributes are read directly by src/app/ui-helpers.ts -->
                                         <input type="text" inputmode="numeric" id="simPathsNum" min="5000" max="50000"
                                             step="5000" value="10,000" data-integer-only="true"
                                             class="stepper-input formatted-number">
@@ -660,12 +661,12 @@
                                 <div class="flex justify-between items-center mb-2">
                                     <label for="percentileInput" class="text-xs text-slate-300 font-medium"
                                         data-i18n="sim.percentile">パーセンタイル</label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="sim.percentile.tooltip">
                                             グラフに表示するパーセンタイル線をカンマ区切りで指定します（例: 10, 30, 50, 70,
-                                            90）。<br>設定できるのは最大5本です。数字以外の文字や範囲外の値（0・100など）は自動で除去され、昇順に並び替えて整形されます。<br>色は昇順で
+                                            90）。<br>設定できるのは最大5本です。数字以外の文字・小数・範囲外の値（0・100など）・重複は自動で除去され、昇順に並び替えて整形されます。<br>色は昇順で
                                             赤→橙→黄→黄緑→緑 のグラデーションで表示されます。</div>
                                     </div>
                                 </div>
@@ -700,11 +701,11 @@
                                     <label for="drawdownTriggerNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="cb.ddTrigger">ドローダウン閾値（取崩し判定）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="cb.ddTrigger.tooltip">
-                                            総資産の過去最高値からの下落（ドローダウン）がこの割合以下に悪化した場合、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br><span
+                                            総資産の過去最高値からの下落（ドローダウン）がこの割合以下に悪化した場合、リスク資産の売却を避け、現金バッファを取崩し対象とします。<br>例：-20% = 資産が過去ピーク比20%以上下落したとき現金バッファを使用。<br><span
                                                 class="text-amber-300">※判定は月末（支出後）の総資産を基準に行われ、実際の現金使用は翌月から適用されます。</span>
                                         </div>
                                     </div>
@@ -725,7 +726,7 @@
                                     <label for="drawdownReplenishNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="cb.ddReplenish">ドローダウン閾値（補充終了）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="cb.ddReplenish.tooltip">
@@ -750,7 +751,7 @@
                                     <label for="replenishPaceNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="cb.replenishPace">補充ペース（月間取崩し額比）</span><span
                                             class="text-indigo-300 ml-1" data-i18n="unit.multiplier">倍</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="cb.replenishPace.tooltip">
@@ -799,7 +800,7 @@
                                     <label for="guardrailTriggerNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="gr.trigger">ドローダウン閾値（ガードレール発動）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="gr.trigger.tooltip">
@@ -826,7 +827,7 @@
                                     <label for="guardrailReleaseNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="gr.release">ドローダウン閾値（ガードレール終了）</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="gr.release.tooltip">
@@ -853,7 +854,7 @@
                                     <label for="guardrailReductionNum" class="text-xs text-slate-300 font-medium"><span
                                             data-i18n="gr.reduction">発動時の支出調整率</span><span
                                             class="text-indigo-300 ml-1">%</span></label>
-                                    <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="gr.reduction.tooltip">
@@ -894,11 +895,11 @@
                                         </div>
                                     </label>
                                     <span class="text-xs text-slate-300 font-medium" data-i18n="seed.random">ランダム</span>
-                                    <div class="tooltip-container tooltip-right-align ml-1" tabindex="0">
+                                    <div class="tooltip-container ml-1" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="seed.tooltip">
-                                            乱数の生成元となるシード値です。<br>固定にすると同一条件で完全に再現されたシミュレーション結果が得られます。<br>「Xにポスト」、「同条件の別タブを開く」、「解析結果のURLリンクをコピー」で共有されるURLには、実行時のシード値が自動的に含まれます。シード値を揃えることで、条件変更による差分を純粋に比較できます。
+                                            乱数の生成元となるシード値です。<br>固定にすると同一条件で完全に再現されたシミュレーション結果が得られます。<br>「Xにポスト」、「同条件の別タブを開く（比較用）」、「シミュレーション結果のURLリンクをコピー」で共有されるURLには、実行時のシード値が自動的に含まれます。シード値を揃えることで、条件変更による差分を純粋に比較できます。
                                         </div>
                                     </div>
                                 </div>
@@ -954,7 +955,7 @@
                             </svg>
                             <span data-i18n="button.openCompare">同条件の別タブを開く（比較用）</span>
                         </button>
-                        <div class="tooltip-container tooltip-right-align flex-shrink-0" tabindex="0">
+                        <div class="tooltip-container flex-shrink-0" tabindex="0">
                             <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                             <div class="tooltip-text" data-i18n-html="url.tooltipOpenCompare">
                                 現在の入力条件と同じ乱数シード値に固定したURLを別タブで開きます。<br>別タブ側で一部の条件を変えてシミュレーションすることで、条件変更による影響を同じ乱数で比較できます。<br>別タブを開いた後は、入力値を変更して「シミュレーション実行」ボタンを押してください。
@@ -971,9 +972,9 @@
                                 <path
                                     d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z" />
                             </svg>
-                            <span data-i18n="button.copyUrl">解析結果のURLリンクをコピー</span>
+                            <span data-i18n="button.copyUrl">シミュレーション結果のURLリンクをコピー</span>
                         </button>
-                        <div class="tooltip-container tooltip-right-align flex-shrink-0" tabindex="0">
+                        <div class="tooltip-container flex-shrink-0" tabindex="0">
                             <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                             <div class="tooltip-text" data-i18n-html="url.tooltipCopy">
                                 現在の入力条件・シード値・自動実行フラグ（auto=1）を含むURLをクリップボードにコピーします。<br>このURLをブラウザで開くと、同じ条件でシミュレーションが自動的に実行されます。<br>シミュレーション結果の保存や共有に活用できます。
@@ -998,7 +999,7 @@
                                     data-i18n="chart.asset.title">
                                     総資産推移（パーセンタイル）
                                 </h2>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.asset.tooltip">
                                         各経過年数時点における総資産額の分布をパーセンタイル（データを昇順（小さい順）に並べた際、下から数えてどの割合の位置にいるかを示す指標）で表したグラフです。<br>上に行くほど強気な相場、下に行くほど弱気な相場のシナリオを反映しています。
@@ -1021,7 +1022,7 @@
                                     </label>
                                     <span class="text-xs text-slate-300 font-medium"
                                         data-i18n="chart.asset.downsideOnly">50%以下のみ</span>
-                                    <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                    <div class="tooltip-container" tabindex="0">
                                         <span
                                             class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                         <div class="tooltip-text" data-i18n-html="chart.asset.downsideTooltip">
@@ -1049,7 +1050,7 @@
                                     data-i18n="chart.cash.title">
                                     現金バッファ推移（パーセンタイル）
                                 </h2>
-                                <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.cash.tooltip">
                                         各経過年数時点における現金バッファの残高分布をパーセンタイル（データを昇順（小さい順）に並べた際、下から数えてどの割合の位置にいるかを示す指標）で表したグラフです。<br>現金バッファが取崩され、資産が回復した際にリスク資産から現金バッファが補充される挙動を可視化しています。
@@ -1070,7 +1071,7 @@
                                 </label>
                                 <span class="text-xs text-slate-300 font-medium"
                                     data-i18n="chart.asset.downsideOnly">50%以下のみ</span>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.cash.downsideTooltip">
                                         ONにすると50%以下のパーセンタイル線（悲観〜中央値シナリオ）のみを表示します。<br>現金バッファが尽きやすい悪い状況に絞って確認できます。<br>OFFにすると楽観シナリオを含む全パーセンタイル線を表示します。
@@ -1090,7 +1091,7 @@
                                     data-i18n="chart.dd.title">最大ドローダウン
                                     発生確率
                                 </h2>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.dd.tooltip">
                                         最大ドローダウン（総資産の過去最高値からの最大下落率）が、特定の値以下に悪化する確率を表します。<br>例えばグラフ上で横軸が-50%、縦軸が30%の場合、「最大ドローダウンが-50%以下に悪化する確率が30%ある」ことを意味します。
@@ -1108,7 +1109,7 @@
                                     data-i18n="chart.uw.title">最長停滞期間
                                     発生確率
                                 </h2>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="chart.uw.tooltip">
                                         総資産が過去最高値を更新できずに停滞し続ける期間（最長停滞期間）が、特定の年数以上長引く確率を表します。<br>例えばグラフ上で横軸が5年、縦軸が20%の場合、「最高値の回復までに5年以上かかる確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで停滞が継続したものとしてカウントされます。
@@ -1127,9 +1128,9 @@
                             <div class="flex items-center gap-2 mb-4">
                                 <h2 class="text-sm font-semibold text-indigo-300 uppercase tracking-wider"
                                     data-i18n="chart.belowInit.title">初期総資産割れ 継続期間 発生確率</h2>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
-                                    <div class="tooltip-text" data-i18n-html="chart.belowInit.tooltip">総資産がシミュレーション開始時の初期総資産（リスク資産＋現金バッファ）を下回っている状態が、最長で何か月継続するかの確率を表します。<br>初期総資産はインフレ調整を行わない名目値です。<br>例えばグラフ上で横軸が5年、縦軸が30%の場合、「初期総資産割れが5年以上継続する確率が30%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで割れ状態が継続したものとしてカウントされます。<br>初期総資産と同額以上に回復した月は「割れ状態が解消された」ものとみなし、カウントをリセットします。<br>※判定は月末（支出後）の総資産を基準に行われます。</div>
+                                    <div class="tooltip-text" data-i18n-html="chart.belowInit.tooltip">総資産がシミュレーション開始時の初期総資産（リスク資産＋現金バッファ）を下回っている状態が、最長でどのくらいの期間継続するかの確率を表します。<br>初期総資産はインフレ調整を行わない名目値です。<br>例えばグラフ上で横軸が5年、縦軸が30%の場合、「初期総資産割れが5年以上継続する確率が30%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで割れ状態が継続したものとしてカウントされます。<br>初期総資産と同額以上に回復した月は「割れ状態が解消された」ものとみなし、カウントをリセットします。<br>※判定は月末（支出後）の総資産を基準に行われます。</div>
                                 </div>
                             </div>
                             <div class="chart-container">
@@ -1141,9 +1142,9 @@
                             <div class="flex items-center gap-2 mb-4">
                                 <h2 class="text-sm font-semibold text-indigo-300 uppercase tracking-wider"
                                     data-i18n="chart.sell.title">初期総資産割れ時 リスク資産連続売却期間 発生確率</h2>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
-                                    <div class="tooltip-text" data-i18n-html="chart.sell.tooltip">初期総資産割れが発生している期間中に、取崩し元としてリスク資産が連続して何か月使われたかの確率を表します。<br>「リスク資産売却」とは、当月の取崩し（生活費の引き出し）においてリスク資産から資金を引き出したことを指します（市場変動による減少は含みません）。<br>補充モード中の取崩しも、実質的にはリスク資産の売却に該当するものとして扱います。<br>カウントは以下のいずれかが発生した月にリセットされます：① 総資産が初期総資産以上に回復した ② 当月の取崩し額が0円だった ③ 現金バッファから取崩しを行った<br>※ 補充モード中は上記③を適用せずカウントを継続しますが、①または②（取崩し額0円）の場合は補充モード中でもリセットされます。<br>例えばグラフ上で横軸が3年、縦軸が20%の場合、「リスク資産の連続売却が3年以上続く確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで売却が継続したものとしてカウントされます。<br>※判定は月末（支出後）の総資産を基準に行われます。</div>
+                                    <div class="tooltip-text" data-i18n-html="chart.sell.tooltip">初期総資産割れが発生している期間中に、取崩し元としてリスク資産が連続してどのくらいの期間使われたかの確率を表します。<br>「リスク資産売却」とは、当月の取崩し（生活費の引き出し）においてリスク資産から資金を引き出したことを指します（市場変動による減少は含みません）。<br>補充モード中の取崩しも、実質的にはリスク資産の売却に該当するものとして扱います。<br>カウントは以下のいずれかが発生した月にリセットされます：① 総資産が初期総資産以上に回復した ② 当月の取崩し額が0円だった ③ 現金バッファから取崩しを行った<br>※ 補充モード中は上記③を適用せずカウントを継続しますが、①または②（取崩し額0円）の場合は補充モード中でもリセットされます。<br>例えばグラフ上で横軸が3年、縦軸が20%の場合、「リスク資産の連続売却が3年以上続く確率が20%ある」ことを意味します。<br>破綻（資産枯渇）したパスは、シミュレーション終了まで売却が継続したものとしてカウントされます。<br>※判定は月末（支出後）の総資産を基準に行われます。</div>
                                 </div>
                             </div>
                             <div class="chart-container">
@@ -1179,10 +1180,10 @@
                             <h3 class="text-sm font-semibold text-indigo-300 uppercase tracking-wider m-0"
                                 data-i18n="analysis.factorsTitle">分析対象因子
                             </h3>
-                            <div class="tooltip-container tooltip-right-align" tabindex="0">
+                            <div class="tooltip-container" tabindex="0">
                                 <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                 <div class="tooltip-text" data-i18n-html="analysis.factorsHelp">
-                                    因子をクリックすると分析対象に追加されます。<br>各因子は基準値から段階的に値を変えた5水準でシミュレーションを実行します。
+                                    因子をクリックすると分析対象の選択／解除ができます。<br>各因子は基準値から段階的に値を変えた5水準でシミュレーションを実行します。
                                 </div>
                             </div>
                         </div>
@@ -1219,7 +1220,7 @@
                                 data-i18n="analysis.target.title">
                                 指標の改善に必要な因子変動量
                             </h3>
-                            <div class="tooltip-container tooltip-right-align" tabindex="0">
+                            <div class="tooltip-container" tabindex="0">
                                 <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                 <div class="tooltip-text" data-i18n-html="analysis.target.tooltip">
                                     5つの水準のシミュレーション結果をもとに、指標の改善に必要な因子の変動量を<b>線形補間</b>で計算しています。<br>
@@ -1242,7 +1243,7 @@
                                     <option value="worst10_max_dd" data-i18n="analysis.target.metric.worst10MaxDd">最大DD
                                         10%タイル 改善 5%pt</option>
                                 </select>
-                                <div class="tooltip-container tooltip-right-align" tabindex="0">
+                                <div class="tooltip-container" tabindex="0">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text" data-i18n-html="analysis.target.metricTooltip">
                                         <b>FIRE成功率 改善 +X%pt</b>: FIRE成功率を現在値から指定幅改善するのに必要な因子変動を計算します。<br>
@@ -1316,7 +1317,7 @@
             <p class="text-slate-300 text-sm font-bold tracking-wider mb-2" data-i18n="footer.title">FIRE モンテカルロ・シミュレータ
             </p>
             <p class="text-slate-500 text-xs mb-4 flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                <span>v3.2.5</span>
+                <span>v3.2.6</span>
 
                 <span class="hidden sm:inline text-slate-700">|</span>
                 <a href="https://github.com/moriyama-eng/fire-simulator" target="_blank" rel="noopener noreferrer"
@@ -1455,7 +1456,7 @@
                         <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-3 h-[178px]">
                             <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
                                 <span class="leading-none">🔥</span>
-                                <span data-i18n="capture.successRate">FIRE 成功率</span>
+                                <span data-i18n="capture.successRate">FIRE成功率</span>
                             </div>
                             <strong id="capSuccess"
                                 class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.15] whitespace-nowrap">-%</strong>
@@ -1519,7 +1520,7 @@
             <div class="flex flex-row items-center gap-3">
                 <span class="text-[24px]">🌐</span>
                 <span id="capFooterUrl" class="text-[22px] font-semibold">https://moriyama-eng.github.io/fire-simulator/
-                    | v3.2.5</span>
+                    | v3.2.6</span>
             </div>
             <div class="flex flex-row items-center gap-3">
                 <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current">

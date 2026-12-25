@@ -64,7 +64,7 @@ describe('comparison-runner', () => {
             expect(legacy.infAr).toBe(0.7);
         });
 
-        it('clamps negative values', () => {
+        it('preserves valid negative threshold values', () => {
             const inputs = makeMockScenarioInputs({ drawdownTrigger: -30, drawdownReplenish: -10, guardrailTrigger: -25 });
             const legacy = convertComparisonParamsToLegacy(inputs, 123456, 10000);
             expect(legacy.drawdownTrigger).toBe(-30);

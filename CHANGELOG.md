@@ -5,6 +5,22 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.6] - 2026-12-25
+
+### Fixed
+- **Simulation Error Alert Duplicate Prefix Prevention**: Extracted `formatSimulationAlertMessage()` in `src/app/actions.ts` and updated `runMain()` so `error.simFailed` and already-prefixed error strings no longer duplicate the generic failure prefix in JA/EN alerts, while preserving detailed error reasons for distinct exceptions and non-`Error` values.
+- **Public & Explanation Documentation Accuracy**: Updated `README.md` / `README-ja.md` (recommending the Documentation Viewer for equation-heavy explanation docs), `docs/guide/getting-started.md` (Comparison tab shared seed behavior), `docs/reference/parameter-reference.md` (UI lower-bound differences for `expectedReturnNum` and `inflationRateNum`), `docs/reference/headless-api.md` (`analysis-runner` alignment and Comparison tab `setCommonSeed` seed `0` clamping), `docs/explanation/analysis-methodology.md` (`guardrailRelease` coupled adjustment, `modifiedEp` cloning, `>= 95%` `analysis.successRateHigh` message replacement, and `if (denom === 0)` interpolation parity), and `docs/explanation/mathematical-model.md` (cash-buffer replenishment preconditions rendered cleanly with KaTeX across all 41 equations with 0 errors).
+- **CLI Help Output Alignment**: Updated `printHelp()` in `src/cli.ts` to document `list-factors [--compact]`, `-h, --help`, `-v, --version`, and `--compact` support across both `run` and `list-factors`.
+
+### Changed
+- **UI Copy, Tooltips & Initial HTML Fallback Synchronization**: Refined JA/EN tooltips, punctuation, and terminology consistency in `src/i18n.ts` (`FIRE成功率`, `資産設定` / `Asset Settings`, `Expected inflation rate`, `Longest Underwater Period Probability`, `シミュレーション結果のURLリンクをコピー`, Cash Buffer / Guardrail / Analysis / Comparison tooltips), aligned `src/core/state.ts` dirty-tooltip fallback strings with `button.tooltipDirty`, localized `<meta name="description">` and synced all 12 corresponding `data-i18n` / `data-i18n-html` initial Japanese fallbacks in `index.html` (preserving the `<head>` inline `<script>` CSP SHA-256 hash and LF endings), and synced `tests/fixtures/dom-snippet.html`.
+- **Dead CSS/Class Cleanup, Comments, JSDoc & Internal Documentation Synchronization**: Removed 43 unreferenced `tooltip-{right,center,left}-align` classes (`index.html` × 38, `src/app/summary.ts` × 5) and unused `.spinner` / `@keyframes spin` rules (`css/style.css`), updated comments and JSDoc across 18 `src/` files (zero changes to the 8 core calculation modules) and 6 unit test files, and synchronized `docs/internal/{testing-guide,style-guide,release-checklist.template}.md` (including live 54 files / 558 cases parity and runnable Section 5.3 DOM test pattern).
+
+### Added
+- **Error Formatting & CLI Help Regression Tests (558 Tests)**: Added `tests/unit/actions-error.test.ts` (4 unit test cases covering JA/EN `error.simFailed`, distinct `Error`/`error.*`, prefix deduplication, and non-`Error` inputs) and expanded `tests/integration/cli.test.ts` `--help` assertions (`-h`, `-v`, `--compact`), bringing total coverage to 54 files / 558 cases (99.36% statements / 96.55% branches / 100% functions / 99.87% lines).
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.5 against historical golden fixtures.**
+
 ## [v3.2.5] - 2026-12-24
 
 ### Fixed

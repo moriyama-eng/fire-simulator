@@ -22,7 +22,8 @@ function getInputChecked(id: string, fallback: boolean): boolean {
 
 /**
  * Retrieves the current Simulation tab parameters from the DOM
- * (used by Comparison tab initialization; Analysis tab receives executed params via `syncBaseToAnalysis`).
+ * (used by Comparison tab initialization, scenario addition, and overwrite;
+ * Analysis tab receives executed params via `syncBaseToAnalysis`).
  * @returns Parameter object (same format as getParamsFromInputs)
  */
 export function getCurrentSimParams(): SimulationParams {

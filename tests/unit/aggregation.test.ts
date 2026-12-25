@@ -53,7 +53,7 @@ describe('aggregateResultsProduction - targetAssetMaintainRate', () => {
     });
 
     // Test case 4: targetAssetRatio=50 (50%, threshold halved) -> all paths exceed = 100%
-    it('targetAssetRatio=0.5 -> threshold halved, all paths exceed', () => {
+    it('targetAssetRatio=50 -> threshold halved, all paths exceed', () => {
         const simPaths = 10;
         const dataLen = 361;
         const finalAssets = Array(simPaths).fill(60_000_000);
@@ -74,7 +74,7 @@ describe('aggregateResultsProduction - targetAssetMaintainRate', () => {
     });
 
     // Test case 5: targetAssetRatio=200 (200%, threshold doubled) -> all paths below = 0%
-    it('targetAssetRatio=2.0 -> threshold doubled, all paths below', () => {
+    it('targetAssetRatio=200 -> threshold doubled, all paths below', () => {
         const simPaths = 10;
         const dataLen = 361;
         const finalAssets = Array(simPaths).fill(150_000_000);

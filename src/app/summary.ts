@@ -133,7 +133,7 @@ function renderPsychKpiCard(opts: {
             class="relative flex flex-col justify-between gap-1.5 sm:gap-2 p-3 rounded-lg bg-slate-900/60 border border-slate-700/50 transition-colors ${interactiveContainerClasses}">
             <div class="flex items-center justify-between gap-2 min-w-0">
                 <span class="text-xs text-slate-200 font-semibold leading-snug" data-i18n="${opts.labelKey}">${labelText}</span>
-                <div class="tooltip-container tooltip-center-align shrink-0" data-tooltip-stop="true" tabindex="0" aria-label="${tooltipAria}">
+                <div class="tooltip-container shrink-0" data-tooltip-stop="true" tabindex="0" aria-label="${tooltipAria}">
                     <span class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] -my-1.5 -mr-1.5 rounded-full text-xs cursor-pointer text-indigo-400 hover:text-indigo-300 hover:bg-slate-800/70">ℹ️</span>
                     <div class="tooltip-text">
                         ${t(opts.tooltipKey)}
@@ -207,7 +207,7 @@ export function updateSummaryCard(
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <div class="flex justify-between items-center mb-1">
                                 <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.successRate">${t('summary.successRate')}</p>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.successRate')])}">
+                                <div class="tooltip-container" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.successRate')])}">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text">
                                         ${t('summary.successRate.tooltip')}
@@ -234,7 +234,7 @@ export function updateSummaryCard(
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <div class="flex justify-between items-center mb-1">
                                 <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.targetMaintainRate">${t('summary.targetMaintainRate')}</p>
-                                <div class="tooltip-container tooltip-left-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.targetMaintainRate')])}">
+                                <div class="tooltip-container" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.targetMaintainRate')])}">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text">
                                         ${t('summary.targetMaintainRate.tooltip')}
@@ -390,6 +390,7 @@ export function updateSummaryCard(
 
 // ====================================================================
 // Summary card rendering for the un-executed state
+// Note: `_cbChecked` is retained for caller signature compatibility (empty placeholders are identical).
 // ====================================================================
 export function renderEmptySummaryCard(_cbChecked: boolean = false): void {
     const container = document.getElementById('summaryCardContainer');
@@ -410,7 +411,7 @@ export function renderEmptySummaryCard(_cbChecked: boolean = false): void {
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <div class="flex justify-between items-center mb-1">
                                 <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.successRate">${t('summary.successRate')}</p>
-                                <div class="tooltip-container tooltip-center-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.successRate')])}">
+                                <div class="tooltip-container" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.successRate')])}">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text">
                                         ${t('summary.successRate.tooltip')}
@@ -430,7 +431,7 @@ export function renderEmptySummaryCard(_cbChecked: boolean = false): void {
                         <div class="w-full bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <div class="flex justify-between items-center mb-1">
                                 <p class="text-xs text-slate-200 font-semibold uppercase tracking-widest" data-i18n="summary.targetMaintainRate">${t('summary.targetMaintainRate')}</p>
-                                <div class="tooltip-container tooltip-left-align" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.targetMaintainRate')])}">
+                                <div class="tooltip-container" tabindex="0" aria-label="${t('summary.psych.tooltipAria', [t('summary.targetMaintainRate')])}">
                                     <span class="text-xs cursor-pointer text-indigo-400 hover:text-indigo-300">ℹ️</span>
                                     <div class="tooltip-text">
                                         ${t('summary.targetMaintainRate.tooltip')}

@@ -89,7 +89,8 @@ export function getErrorMessage(): string | null { return state.errorMessage; }
 
 /**
  * Returns the currently available factors based on the base conditions.
- * Cash buffer factors are excluded when CB is OFF, and guardrail factors are excluded when GR is OFF.
+ * Factors with `requiresFeature === 'cashBuffer'` are excluded when CB is OFF, and
+ * factors with `requiresFeature === 'guardrail'` are excluded when GR is OFF.
  */
 export function getAvailableFactors(): FactorDefinition[] {
     const bp = state.baseEffectiveParams;
@@ -143,7 +144,7 @@ export function setErrorMessage(msg: string | null): void {
 
 // ----- Factor value calculation -----
 /**
- * Returns the current base value of a factor in UI display units.
+ * Returns the current base value of a factor in Japanese UI units (`FACTORS.scale`: `1e8` / `1e4` / `1`).
  * Scales down from the raw value of the internal parameter.
  */
 export function getFactorBaseValue(factorKey: string): number | null {
@@ -159,7 +160,7 @@ export function getFactorBaseValue(factorKey: string): number | null {
 }
 
 /**
- * Returns the values at 5 levels in UI display units.
+ * Returns the clamped values at 5 levels in Japanese UI units (`FACTORS.scale`: `1e8` / `1e4` / `1`).
  */
 export function getGeneratedValues(factorKey: string): number[] | null {
     const base = getFactorBaseValue(factorKey);

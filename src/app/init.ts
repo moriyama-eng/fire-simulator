@@ -62,7 +62,7 @@ function applyTranslations(): void {
     }
 }
 
-// MutationObserver: Guarantees translation of dynamically added elements
+// MutationObserver: Automatically runs applyTranslations() when nodes containing [data-i18n] are added dynamically
 let translationObserver: MutationObserver | null = null;
 function setupTranslationObserver(): void {
     if (translationObserver) translationObserver.disconnect();
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 cbInput.dispatchEvent(new Event('input', { bubbles: true }));
             }
             updateCbPanel();
-            // Update summary card if not yet executed
+            // Re-render empty summary card placeholder if simulation has not yet run
             if (!getLastSimResult()) renderEmptySummaryCard(cbToggle.checked);
         });
 
@@ -546,7 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
     import('../analysis-ui.js').then(AUI => { AUI.setupAnalysisEventDelegation(); })
         .catch(e => console.error('analysis-ui load error', e));
 
-    // 25. Tab bar pinning (fallback for environments where CSS sticky doesn't work)
+    // 25. Tab bar pinning via IntersectionObserver (switches to position: fixed when scrolled past sentinel)
     const tabNavBar = document.querySelector('.tab-nav-bar') as HTMLElement | null;
     if (tabNavBar && tabNavBar.parentNode) {
         const sentinel = document.createElement('div');

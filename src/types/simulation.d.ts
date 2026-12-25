@@ -15,17 +15,17 @@ export interface MonthEndState {
   isReplenishMode: boolean;
 }
 
-/** Threshold configuration passed to `evaluateMonthEnd` (all ratios expressed as decimal fractions in `[-1, 0]`). */
+/** Threshold configuration passed to `evaluateMonthEnd` (all ratios expressed as non-positive decimal fractions, `<= 0`, typically in `[-1, 0]`). */
 export interface MonthEndConfig {
   cashBufferToggle: boolean;
-  /** Cash buffer drawdown trigger as decimal fraction in `[-1, 0]`. */
+  /** Cash buffer drawdown trigger as decimal fraction (`<= 0`, typically in `[-1, 0]`). */
   ddThreshold: number;
-  /** Replenishment stop drawdown threshold as decimal fraction in `[-1, 0]`. */
+  /** Replenishment stop drawdown threshold as decimal fraction (`<= 0`, typically in `[-1, 0]`). */
   ddReplenishThreshold: number;
   guardrailToggle: boolean;
-  /** Guardrail activation drawdown threshold as decimal fraction in `[-1, 0]`. */
+  /** Guardrail activation drawdown threshold as decimal fraction (`<= 0`, typically in `[-1, 0]`). */
   triggerGR: number;
-  /** Guardrail deactivation drawdown threshold as decimal fraction in `[-1, 0]`. */
+  /** Guardrail deactivation drawdown threshold as decimal fraction (`<= 0`, typically in `[-1, 0]`). */
   releaseGR: number;
 }
 

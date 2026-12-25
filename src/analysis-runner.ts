@@ -21,8 +21,9 @@ import type { BaseEffectiveParams, BaseMetrics, ScenarioPoint, AnalysisResult } 
 export type { AnalysisResult, BaseMetrics, ScenarioPoint };
 
 /**
- * Converts the analysis effective parameters (ep) to the format required by the simulation engine.
- * This is the inverse of convertToEffectiveParams in app/actions.ts.
+ * Converts analysis effective parameters (`ep`) to the `SimulationParams` format required by the engine,
+ * applying canonical clamps, zeroing `initialCashBuffer` when `cashBufferToggle` is false, and forcing
+ * `useFixedSeed: true` (paired with `convertToEffectiveParams` in `app/actions.ts`).
  */
 export function convertToLegacyParams(ep: BaseEffectiveParams): SimulationParams {
     const simYears = Math.max(1, Math.round(safeNumber(ep.simYears, DEFAULTS.simYears)));
@@ -88,18 +89,18 @@ export async function runAnalysis(onProgress?: (progress: AnalysisProgress) => v
     for (const factorKey of selected) {
         const factor = AS.FACTORS.find(f => f.key === factorKey);
         if (!factor) continue;
-        const baseValue = AS.getFactorBaseValue(factorKey); // UI unit
+        const baseValue = AS.getFactorBaseValue(factorKey); // Factor UI unit (JPY scale)
         if (baseValue === null) continue;
         const results: ScenarioPoint[] = [];
         for (const level of [-2, -1, 0, 1, 2]) {
             if (level === 0) continue; // Skip the baseline level (level=0) as it has already been executed
             const modifiedEp: BaseEffectiveParams = { ...baseEp };
-            // Pass the clamped value in UI units. applyFactorChange internally multiplies by scale to convert to the raw value.
+            // Pass the clamped value in factor UI units (JPY scale). applyFactorChange multiplies by scale to convert to the raw value.
             const clampedUiValue = AS.clampFactorValue(factor.key, baseValue + factor.step * level);
             applyFactorChange(modifiedEp, factor, clampedUiValue);
             const leg = convertToLegacyParams(modifiedEp);
             const res = await runSimulation(leg, pcts, null);
-            // Calculate the display value after change (divide by scale to convert back to UI units)
+            // Calculate the display value after change (divide by scale to convert back to factor UI units, JPY scale)
             const rawValue = modifiedEp[factor.paramKey];
             const displayValue = (typeof rawValue === 'number' ? rawValue : 0) / (factor.scale || 1);
             results.push({

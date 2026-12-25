@@ -1,3 +1,6 @@
+// src/docs-app.ts
+// Single-page documentation viewer controller (Markdown token rendering, KaTeX math, TOC, and hash navigation).
+
 import '../css/tailwind.css';
 import { marked, type Token, type TokensList } from 'marked';
 import { resolveDocLink, resolveDocImageSrc } from './docs-links.js';
@@ -17,10 +20,12 @@ export interface Manifest {
   categories: ManifestCategory[];
 }
 
+/** Removes C0/DEL/C1 control characters (preserving tabs, LF, and CR) from rendered text. */
 export function stripControlChars(str: string): string {
   return str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, '');
 }
 
+/** Generates a unique lower-case URL-safe heading slug, appending `-1`, `-2`, ... on collisions. */
 export function makeSlug(text: string, counts: Map<string, number>): string {
   const base = text
     .toLowerCase()
@@ -35,6 +40,7 @@ export function makeSlug(text: string, counts: Map<string, number>): string {
   return count === 0 ? cleanBase : `${cleanBase}-${count}`;
 }
 
+/** Recursively extracts plain text from a `marked` token tree for heading text and slug generation. */
 export function extractPlainText(token: Token): string {
   if ('text' in token && typeof token.text === 'string') {
     return token.text;
@@ -50,6 +56,10 @@ export interface RenderResult {
   headings: Array<{ id: string; text: string; depth: number }>;
 }
 
+/**
+ * Renders `marked` lexer tokens into a sanitized DOM subtree (dropping raw HTML tokens and
+ * validating all links/images through `docs-links.ts`) and collects H2/H3 TOC headings.
+ */
 export function renderDocTokens(
   tokens: TokensList | Token[],
   category: string,
@@ -312,12 +322,14 @@ export function renderDocTokens(
   return { container, headings };
 }
 
+/** Returns `true` if `(catId, docId)` is explicitly listed in the public docs manifest. */
 export function isAllowedDoc(catId: string, docId: string, manifest: Manifest): boolean {
   return manifest.categories.some(
     cat => cat.id === catId && cat.docs.some(d => d.id === docId)
   );
 }
 
+/** Marks the active sidebar navigation link matching `docPath` with `.active` and `aria-current="page"`. */
 export function setActiveNavLink(docPath: string): void {
   const allLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-link');
   allLinks.forEach(link => {
@@ -355,6 +367,11 @@ export function scrollToHashTarget(hash: string): boolean {
   }
 }
 
+/**
+ * Renders KaTeX math expressions inside `container` using `$$`, `\[`, and `\(` delimiters
+ * (excluding single `$` to prevent collisions with USD currency literals), and marks math nodes
+ * and their parent containers as non-translatable to prevent browser-translation DOM mutation.
+ */
 export function renderMath(container: HTMLElement): void {
   const win = typeof window !== 'undefined' ? (window as unknown as { renderMathInElement?: (el: HTMLElement, opts: unknown) => void }) : undefined;
   if (!win || typeof win.renderMathInElement !== 'function') return;
@@ -371,7 +388,7 @@ export function renderMath(container: HTMLElement): void {
     // Graceful degradation: raw text is already populated in container before mounting
   }
 
-  // Mark math elements as non-translatable
+  // Mark math elements and their parent containers as non-translatable (protects KaTeX DOM from browser translation mutation)
   container.querySelectorAll('.katex, .katex-display').forEach(el => {
     el.setAttribute('translate', 'no');
     el.classList.add('notranslate');

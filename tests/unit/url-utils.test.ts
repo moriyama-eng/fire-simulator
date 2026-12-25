@@ -30,12 +30,7 @@ describe('normalizeAndValidateUrl', () => {
   });
 
   it('fails closed on nested encoding overflow exceeding 10 iterations', () => {
-    // 11 levels of encoding
-    let payload = 'test';
-    for (let i = 0; i < 12; i++) {
-      payload = encodeURIComponent(payload);
-    }
-    // With a non-alphanumeric character like slash
+    // 11 levels of encoding with a non-alphanumeric character (slash)
     let slashPayload = 'a/b';
     for (let i = 0; i < 11; i++) {
       slashPayload = encodeURIComponent(slashPayload);

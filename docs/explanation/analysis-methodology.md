@@ -6,7 +6,7 @@ Source files: `src/analysis-runner.ts`, `src/analysis-state.ts`, `src/analysis-u
 
 ## Overview
 
-The Analysis tab runs a one-factor-at-a-time (OAT) sensitivity analysis. For each selected factor, it runs a total of 4 additional simulations (all other factors held constant), then displays how each metric changes across the factor range.
+The Analysis tab runs a one-factor-at-a-time (OAT) sensitivity analysis. For each selected factor, it runs a total of 4 additional simulations with all other factors held constant (except that varying `guardrail_trigger_pct` above `guardrailRelease` automatically adjusts `guardrailRelease` up to `guardrailTrigger` via `resolveGuardrailRelease()`), then displays how each metric changes across the factor range.
 
 ## Factor Levels and the 5-Level Scale
 
@@ -19,6 +19,7 @@ From `src/analysis-runner.ts`:
 ```typescript
 for (const level of [-2, -1, 0, 1, 2]) {
     if (level === 0) continue; // Skip baseline (already executed)
+    const modifiedEp: BaseEffectiveParams = { ...baseEp };
     const clampedUiValue = AS.clampFactorValue(factor.key, baseValue + factor.step * level);
     applyFactorChange(modifiedEp, factor, clampedUiValue);
     ...
@@ -48,7 +49,7 @@ The 10 factors and their steps are listed in [Metrics Glossary](../reference/met
 
 The "Target Table" shows how much each factor must change to move a chosen metric by a fixed or auto-adjusted improvement target (`src/analysis-state.ts` `getSuccessRateTargetDelta()` and `src/analysis-ui.ts`):
 
-- **`success_rate_pct`**: Auto-adjusted from current base success rate — `>= 95%` hides the table (`delta = 0`, already high), `90%–<95%` uses `+1%pt`, `85%–<90%` uses `+2%pt`, and `<85%` uses `+5%pt`.
+- **`success_rate_pct`**: Auto-adjusted from current base success rate — `>= 95%` keeps the card visible while replacing the table with the `analysis.successRateHigh` message (`delta = 0`, already high), `90%–<95%` uses `+1%pt`, `85%–<90%` uses `+2%pt`, and `<85%` uses `+5%pt`.
 - **`final_p10_jpy`**: `+20,000,000 JPY` (`+$200K` in EN display units).
 - **`worst10_max_dd`**: `+0.05` (`+5%pt` reduction in drawdown severity).
 
@@ -63,9 +64,15 @@ From `src/analysis-ui.ts`:
 points.sort((a, b) => (a.factorValue - b.factorValue) || (a.metricValue - b.metricValue));
 // Scan all adjacent bracketing intervals [a, b]:
 const denom = b.metricValue - a.metricValue;
-const candidate = denom === 0
-    ? (Math.abs(a.factorValue - baseVal) <= Math.abs(b.factorValue - baseVal) ? a.factorValue : b.factorValue)
-    : a.factorValue + ((targetValue - a.metricValue) / denom) * (b.factorValue - a.factorValue);
+let candidate: number;
+if (denom === 0) {
+    candidate = Math.abs(a.factorValue - baseVal) <= Math.abs(b.factorValue - baseVal)
+        ? a.factorValue
+        : b.factorValue;
+} else {
+    const fraction = (targetValue - a.metricValue) / denom;
+    candidate = a.factorValue + fraction * (b.factorValue - a.factorValue);
+}
 ```
 
 If no adjacent interval brackets `targetValue` (strictly outside all scenario metric ranges), the row shows `"Improvement target unreachable within this factor's range."` (`analysis.outOfRange`).

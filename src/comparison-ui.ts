@@ -83,7 +83,12 @@ const OUTPUT_ROWS: OutputRowDef[] = [
     { key: 'median_max_uw', labelKey: 'comparison.medianMaxUw', tooltipKey: 'comparison.medianMaxUw.tooltip', getValue: (r) => r?.medianMaxUw, format: (v) => v !== undefined ? (v / 12).toFixed(1) + ' ' + t('unit.years') : null },
 ];
 
-// ----- Helper functions (currency conversion and boundary value conversion) -----
+// ----- Helper functions (English-mode USD <-> JPY currency conversion and boundary conversion) -----
+/**
+ * Converts an English-mode USD UI input value to internal JPY base units using the fixed `$1 = 100 JPY` convention
+ * (`unit.oku` = M USD -> `100,000,000 JPY`; `unit.man` = K USD -> `100,000 JPY`).
+ * English-mode only: do NOT call in Japanese mode (where `1 man-yen = 10,000 JPY`, 10x smaller than `$1K`).
+ */
 export function convertDisplayValueToJPY(displayValue: string | number, unitKey?: string): number {
     const numericValue = typeof displayValue === 'string' ? parseFloat(displayValue) : displayValue;
     if (isNaN(numericValue)) return 0;
@@ -93,6 +98,11 @@ export function convertDisplayValueToJPY(displayValue: string | number, unitKey?
     return numericValue;
 }
 
+/**
+ * Converts an internal JPY base amount to an English-mode USD UI value using the fixed `$1 = 100 JPY` convention
+ * (`unit.oku` -> M USD; `unit.man` -> K USD).
+ * English-mode only: do NOT call in Japanese mode.
+ */
 export function convertJPYToDisplayValue(valueInJPY: string | number | null | undefined, unitKey?: string): number {
     if (valueInJPY === undefined || valueInJPY === null) return 0;
     const numericValue = typeof valueInJPY === 'string' ? parseFloat(valueInJPY) : valueInJPY;

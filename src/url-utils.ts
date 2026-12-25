@@ -1,5 +1,5 @@
 // src/url-utils.ts
-// Strict URL normalization and scheme/traversal validation helper for docs links and SVG sanitization.
+// Strict URL normalization and scheme/traversal validation helper for docs links and strict same-origin assets.
 
 export interface UrlNormalizeOptions {
   /** When `true`, allows external `https://` and `mailto:` links only (plaintext `http://` is always rejected). */
@@ -82,7 +82,7 @@ export function normalizeAndValidateUrl(rawVal: unknown, options: UrlNormalizeOp
     return null;
   }
 
-  // Same-document fragment (#id): allow if valid
+  // Same-document fragment (#id): allowed after control-char/surrogate checks
   if (normalized.startsWith('#')) {
     return normalized;
   }
@@ -96,7 +96,7 @@ export function normalizeAndValidateUrl(rawVal: unknown, options: UrlNormalizeOp
         return normalized;
       }
     }
-    // In SVG resource attributes or strict same-origin mode: reject all schemes!
+    // In strict same-origin mode (allowExternalHttp=false): reject all schemes!
     return null;
   }
 

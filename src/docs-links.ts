@@ -28,7 +28,7 @@ function getExtension(pathname: string): string {
 
 /**
  * Resolves and validates a Markdown link `href` inside the docs viewer.
- * Classifies links as `'external'` (`https:`/`mailto:`), `'hash'`, `'spa'` (public `.md` docs),
+ * Classifies links as `'external'` (`https://`/`mailto:`), `'hash'`, `'spa'` (public `.md` docs),
  * `'asset'` (allowlisted static assets under `docs/`), or `'dangerous'` (fail-closed).
  */
 export function resolveDocLink(
