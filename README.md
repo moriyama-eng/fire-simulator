@@ -1,7 +1,5 @@
 [English](./README.md) | [日本語](./README-ja.md)
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/moriyama-eng/fire-simulator)
-
 # FIRE Monte Carlo Simulator
 
 A browser-based Monte Carlo simulator for exploring retirement asset sustainability under uncertain market returns, inflation, spending, and portfolio conditions.
@@ -166,7 +164,7 @@ Browse the interactive [Documentation Viewer (GitHub Pages)](https://moriyama-en
 
 ## Version / Update History
 
-**Current release: v3.2.6**
+**Current release: v3.2.7**
 
 For the full update history, see [CHANGELOG.md](./CHANGELOG.md).
 

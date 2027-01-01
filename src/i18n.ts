@@ -645,7 +645,7 @@ function getAppVersion(): string {
       }
     }
   } catch (_e) { /* In test environments, document may be special */ }
-  return '3.2.6'; // Fallback (sync with the actual latest version)
+  return '3.2.7'; // Fallback (sync with the actual latest version)
 }
 const APP_VERSION: string = getAppVersion();
 

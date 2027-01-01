@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="header.title">FIRE モンテカルロ・シミュレータ</title>
-    <meta name="app-version" content="3.2.6">
+    <meta name="app-version" content="3.2.7">
     <meta name="description"
         content="リスク資産と現金バッファを組み合わせたモンテカルロ・シミュレーションで、FIRE後の資産持続性を統計的に検証します。">
     <!-- FOUC Prevention Gate -->
@@ -70,8 +70,8 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- App CSS -->
-    <link rel="stylesheet" href="css/tailwind.css?v=3.2.6">
-    <link rel="stylesheet" href="css/style.css?v=3.2.6">
+    <link rel="stylesheet" href="css/tailwind.css?v=3.2.7">
+    <link rel="stylesheet" href="css/style.css?v=3.2.7">
 </head>
 
 <body class="text-slate-100 min-h-screen">
@@ -1317,7 +1317,7 @@
             <p class="text-slate-300 text-sm font-bold tracking-wider mb-2" data-i18n="footer.title">FIRE モンテカルロ・シミュレータ
             </p>
             <p class="text-slate-500 text-xs mb-4 flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                <span>v3.2.6</span>
+                <span>v3.2.7</span>
 
                 <span class="hidden sm:inline text-slate-700">|</span>
                 <a href="https://github.com/moriyama-eng/fire-simulator" target="_blank" rel="noopener noreferrer"
@@ -1453,26 +1453,26 @@
 
                     <!-- Top tier: Basic survival & wealth KPIs -->
                     <div class="grid grid-cols-3 gap-4 text-slate-200">
-                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-3 h-[178px]">
-                            <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
-                                <span class="leading-none">🔥</span>
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3 pb-3.5 flex flex-col justify-start gap-2 h-[188px]">
+                            <div class="flex items-center gap-2 h-[60px] shrink-0 text-[24px] leading-[1.25] font-bold text-slate-200">
+                                <span class="leading-none shrink-0">🔥</span>
                                 <span data-i18n="capture.successRate">FIRE成功率</span>
                             </div>
                             <strong id="capSuccess"
                                 class="font-black text-emerald-400 drop-shadow-lg text-[48px] leading-[1.15] whitespace-nowrap">-%</strong>
                         </div>
-                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-3 h-[178px]">
-                            <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
-                                <span class="leading-none">💰</span>
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3 pb-3.5 flex flex-col justify-start gap-2 h-[188px]">
+                            <div class="flex items-center gap-2 h-[60px] shrink-0 text-[24px] leading-[1.25] font-bold text-slate-200">
+                                <span class="leading-none shrink-0">💰</span>
                                 <span data-i18n="capture.finalMedian">最終総資産(中央値)</span>
                             </div>
                             <strong id="capMedian"
                                 class="font-black text-blue-300 drop-shadow-lg text-[48px] leading-[1.15] whitespace-nowrap"
                                 data-i18n="capture.emptyValue">-</strong>
                         </div>
-                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-1.5 h-[178px]">
-                            <div class="flex items-center gap-2 text-[24px] leading-tight font-bold text-slate-200">
-                                <span class="leading-none">🎯</span>
+                        <div class="bg-slate-900/55 rounded-2xl border border-indigo-400/25 px-5 pt-3 pb-3.5 flex flex-col justify-start gap-2 h-[188px]">
+                            <div class="flex items-center gap-2 h-[60px] shrink-0 text-[24px] leading-[1.25] font-bold text-slate-200">
+                                <span class="leading-none shrink-0">🎯</span>
                                 <span data-i18n="capture.targetMaintainRate">目標資産維持確率</span>
                             </div>
                             <div>
@@ -1485,24 +1485,24 @@
 
                     <!-- Divider + Psychological Load subheading -->
                     <div class="border-t border-indigo-400/30 pt-2.5 mt-2.5">
-                        <h3 class="font-bold text-indigo-300 text-[24px] leading-snug mb-3.5 flex items-center gap-2">
+                        <h3 class="font-bold text-indigo-300 text-[24px] leading-snug mb-2.5 flex items-center gap-2">
                             <span data-i18n="capture.psychHeading">心理的負荷（下振れ目安）</span>
                         </h3>
                         <!-- Bottom tier: Psychological load KPIs -->
                         <div class="grid grid-cols-3 gap-4 text-slate-200">
-                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-2.5 h-[136px]">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3 pb-3 flex flex-col justify-start gap-2 h-[128px]">
                                 <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
                                     data-i18n="capture.psychMaxDd">最大下落(確率10%)</span>
                                 <strong id="capWorst10Dd"
                                     class="font-extrabold text-slate-400 text-[42px] leading-[1.15] whitespace-nowrap">-%</strong>
                             </div>
-                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-2.5 h-[136px]">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3 pb-3 flex flex-col justify-start gap-2 h-[128px]">
                                 <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
                                     data-i18n="capture.psychMedianUw">最長停滞(確率50%)</span>
                                 <strong id="capMedianUw"
                                     class="font-extrabold text-slate-400 text-[42px] leading-[1.15] whitespace-nowrap">-</strong>
                             </div>
-                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3.5 pb-4 flex flex-col justify-start gap-2.5 h-[136px]">
+                            <div class="bg-slate-900/65 rounded-2xl border border-slate-700/60 px-5 pt-3 pb-3 flex flex-col justify-start gap-2 h-[128px]">
                                 <span class="text-[22px] leading-tight font-semibold text-slate-200 whitespace-nowrap"
                                     data-i18n="capture.psychLossSell">元本割れ売却(確率10%)</span>
                                 <strong id="capWorst10Sell"
@@ -1520,7 +1520,7 @@
             <div class="flex flex-row items-center gap-3">
                 <span class="text-[24px]">🌐</span>
                 <span id="capFooterUrl" class="text-[22px] font-semibold">https://moriyama-eng.github.io/fire-simulator/
-                    | v3.2.6</span>
+                    | v3.2.7</span>
             </div>
             <div class="flex flex-row items-center gap-3">
                 <svg viewBox="0 0 24 24" class="w-8 h-8 fill-current">

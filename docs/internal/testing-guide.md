@@ -14,9 +14,9 @@ This project uses two layers of automated testing with Vitest + jsdom across 54 
 
 | Layer | Directory | Execution Environment | Main Verification Targets | Count |
 |---|---|---|---|---|
-| Unit tests | `tests/unit/` | Vitest (node default; 17 files opt into jsdom) | Pure functions, core logic, state management, headless runner, docs parity | 47 files (477 test cases) |
-| Integration tests | `tests/integration/` | Vitest (jsdom; cli.test.ts uses node) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (81 test cases) |
-| **Total** | `tests/` | Vitest | Full test suite coverage | **54 files (558 test cases)** |
+| Unit tests | `tests/unit/` | Vitest (node default; 17 files opt into jsdom) | Pure functions, core logic, state management, headless runner, docs parity | 47 files (483 test cases) |
+| Integration tests | `tests/integration/` | Vitest (jsdom; cli.test.ts uses node) | DOM operations, UI state transitions, CLI subprocess execution | 7 files (84 test cases) |
+| **Total** | `tests/` | Vitest | Full test suite coverage | **54 files (567 test cases)** |
 
 ### 1.1 Test Target Module Map
 

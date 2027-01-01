@@ -5,6 +5,23 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v3.2.7] - 2027-01-02
+
+### Fixed
+- **Summary Card, 3:4 Share PNG & Analysis Base Card Formatting Consistency**: Replaced inline currency formatting in `src/app/summary.ts` (`finalMedian`, `initialRiskAsset`, `initialCashBuffer`) and `src/app/actions.ts` (`capRiskAsset`) with the shared `formatCurrency()` helper, and removed `{ spacedEn: true }` on `monthlyExpense` in `src/app/summary.ts`, unifying all English monetary displays to unspaced units (`$0`, `$100K`, `$1M`, `$3K`, `$5.3M` — eliminating `$0 M` / `$0 K` / `$3 K`) and Japanese risk/median assets to fixed 1-decimal `億円` (`1.0億円`). Updated the Analysis tab base scenario card in `src/analysis-ui.ts` to use `summary.grSettings` (`Guardrail` in EN) and display AR-1 variable inflation with volatility when enabled (`summary.inflation.ar1` / `summary.inflation.fixed`).
+- **EN 3:4 Share PNG Upper KPI Card Alignment & Bottom Clearance**: Standardized the upper 3 KPI card title rows (`h-[60px] shrink-0`, uniform `gap-2`) and rebalanced the `446px` inner vertical budget (`h-[188px]` upper cards + `h-[128px]` lower cards) in `index.html` `#captureContainer` (preserving the `<head>` inline `<script>` CSP SHA-256 hash and LF endings), achieving `0px` baseline variance across all 3 upper KPI values in EN and JA, `20.31px` subtitle bottom clearance, and `resScrollHeight === resClientHeight === 478`.
+- **Docs Viewer Mobile 375px Table Readability, Formula Scroll Affordances & Focus Visibility**: Removed the legacy `#docs-content table { display: block; overflow-x: auto; }` mobile override in `docs.html`, wrapped Markdown tables (`.docs-table-shell` with column-count tiers `sm`/`md`/`lg`/`xl`) and KaTeX display formulas (HTML5-valid `<span class="docs-math-shell">`) in non-scrolling outer shells with dynamic edge fades, unobtrusive scroll hints, and conditional keyboard/ARIA attributes (`tabindex="0"`, `role="region"`, `aria-label`) via `updateScrollableIndicators()` in `src/docs-app.ts` (`rAF` + `document.fonts.ready` + single `resize` listener), added inset `:focus-visible` outlines (`outline-offset: -2px`) and viewport overflow containment (`overflow: hidden`) so all public docs pages maintain `scrollWidth === 375` on mobile 375px.
+
+### Changed
+- **Comparison Tab Running-Time Disabled UX Unification**: Unified disabled visual states (`opacity-50 cursor-not-allowed`) while running across the 3 inline scenario checkbox toggle labels (`expenseChangeEnabled`, `cashBufferEnabled`, `guardrailEnabled`), `#commonPathsInput`, `#addScenarioBtn`, `.drag-handle`, and `.action-menu-trigger` in `src/comparison-ui.ts` and `css/style.css` (resolving `.drag-handle:active` cascade precedence and suppressing disabled hover color/background changes), and rebuilt `css/tailwind.css`.
+- **README First-View Cleanup & Overview Screenshot Refresh**: Removed the broken DeepWiki badge from `README.md` and `README-ja.md`, and refreshed `docs/assets/readme/fire-simulator-overview.png` (`1400×1397`, English UI, browser default Cash Buffer ON / `$100K` with fixed seed `123456`) to showcase the Psychological Load KPIs, scheduled withdrawal toggle, and unified currency formatting.
+- **Internal Documentation Synchronization**: Synchronized `docs/internal/testing-guide.md` (54 files / 567 test cases), `docs/internal/release-checklist.template.md` (unspaced USD summary examples), and `docs/internal/style-guide.md` (CSS query strings).
+
+### Added
+- **UI/UX Consistency & Docs Scroll Regression Tests (567 Tests)**: Expanded `tests/unit/summary.test.ts` (+2), `tests/unit/save-image.test.ts` (+1), `tests/integration/analysis-ui.test.ts` (+2), `tests/integration/comparison-ui.test.ts` (+1), and `tests/unit/docs-render.test.ts` (+3), bringing total coverage to 54 files / 567 test cases (99.36% statements / 96.55% branches / 100% functions / 99.87% lines).
+
+> **Mathematical calculation algorithms and reproducibility are 100% preserved; for normalized inputs, core simulation results remain bit-for-bit identical to v2.x and v3.0.0–v3.2.6 against historical golden fixtures.**
+
 ## [v3.2.6] - 2026-12-25
 
 ### Fixed

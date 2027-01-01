@@ -29,7 +29,7 @@ Exceptions: `README-ja.md` (Japanese README), `CHANGELOG-ja.md` (Japanese change
 - **Source Files**: `css/tailwind.src.css` (Tailwind directives) and `tailwind.config.cjs` (content scanner: `./index.html`, `./src/**/*.{ts,js}`).
 - **Generated Bundle**: `css/tailwind.css` (minified bundle, committed to repository).
 - **Custom App Styles**: `css/style.css` (custom CSS rules, `@font-face` definitions, animations, and non-utility CSS).
-- **Cascade Order in `index.html`**: `<link rel="stylesheet" href="css/tailwind.css?v=3.2.6">` followed by `<link rel="stylesheet" href="css/style.css?v=3.2.6">`.
+- **Cascade Order in `index.html`**: `<link rel="stylesheet" href="css/tailwind.css?v=3.2.7">` followed by `<link rel="stylesheet" href="css/style.css?v=3.2.7">`.
 - **Styling in `docs.html`**: `docs.html` markup does not use Tailwind utility classes and defines its Inter `@font-face` rules and custom docs viewer styles inside an inline `<style>` block; its entry script (`src/docs-app.ts`) imports the full pre-built `../css/tailwind.css` bundle, which in `docs.html` acts primarily as Tailwind Preflight/base resets alongside the viewer.
 
 ## Code References
