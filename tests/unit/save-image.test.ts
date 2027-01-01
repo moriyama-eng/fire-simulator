@@ -232,4 +232,29 @@ describe('saveImage()', () => {
         expect(copyBtn.title).toBe(t('button.tooltipDirty'));
         expect(copyBtn.querySelector('[data-i18n="button.copyUrl"]')?.textContent).toBe(t('button.copyUrl'));
     });
+
+    it('formats capRiskAsset via formatCurrency() consistently in JA (1.0億円) and EN ($1M / $0)', async () => {
+        const riskInput = document.getElementById('initialRiskAssetNum') as HTMLInputElement;
+        const capRiskAsset = document.getElementById('capRiskAsset')!;
+
+        setLanguage('ja');
+        riskInput.value = '1.0';
+        const pJa = saveImage();
+        await vi.advanceTimersByTimeAsync(2500);
+        await pJa;
+        expect(capRiskAsset.textContent).toBe('1.0億円');
+
+        setLanguage('en');
+        riskInput.value = '1.0';
+        const pEn = saveImage();
+        await vi.advanceTimersByTimeAsync(2500);
+        await pEn;
+        expect(capRiskAsset.textContent).toBe('$1M');
+
+        riskInput.value = '0';
+        const pZero = saveImage();
+        await vi.advanceTimersByTimeAsync(2500);
+        await pZero;
+        expect(capRiskAsset.textContent).toBe('$0');
+    });
 });

@@ -82,10 +82,10 @@ function renderBaseCard(): void {
                 ? `${t('summary.expenseScheduled')}: ${formatMonthlyWithdrawal(bp.monthlyExpense)} \u2192 ${formatMonthlyWithdrawal(bp.postChangeMonthlyExpense ?? 200_000)} (${t('summary.expenseScheduled.sub', [bp.expenseChangeYear ?? 16])})`
                 : `${t('summary.expense')}: ${formatMonthlyWithdrawal(bp.monthlyExpense)}`}</p>
             <p>${t('summary.returnVol')}: ${bp.expectedReturn.toFixed(1)}% / ${bp.volatility.toFixed(1)}%</p>
-            <p>${t('summary.inflation')}: ${bp.inflationRate.toFixed(1)}%</p>
+            <p>${t('summary.inflation')}: ${bp.useArInflation ? t('summary.inflation.ar1', [bp.inflationRate.toFixed(1), bp.infVol.toFixed(1)]) : t('summary.inflation.fixed', [bp.inflationRate.toFixed(1)])}</p>
             <p>${t('summary.simSettings')}: ${formatYears(bp.simYears)} / ${formatNumber(bp.simPaths)} ${t('unit.paths')}</p>
             <p>${t('summary.model.label')}: ${bp.modelType === 'log-t' ? t('summary.model.logt') : t('summary.model.lognormal')}</p>
-            <p>${t('summary.cbSettings')}: ${bp.cashBufferToggle ? t('cb.on') : t('cb.off')} | ${t('gr.title')}: ${bp.guardrailToggle ? t('gr.on') : t('gr.off')}</p>
+            <p>${t('summary.cbSettings')}: ${bp.cashBufferToggle ? t('cb.on') : t('cb.off')} | ${t('summary.grSettings')}: ${bp.guardrailToggle ? t('gr.on') : t('gr.off')}</p>
             <p>${t('summary.seed')}: ${bp.seed}</p>
         </div>
      `;

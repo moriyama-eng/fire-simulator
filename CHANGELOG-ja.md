@@ -5,6 +5,23 @@
 このプロジェクトのすべての顕著な変更はこのファイルに記録されます。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に基づいています。
 
+## [v3.2.7] - 2027-01-02
+
+### 修正
+- **サマリーカード・3:4 共有 PNG・分析タブ基準カードの表記統一**: `src/app/summary.ts`（`finalMedian`・`initialRiskAsset`・`initialCashBuffer`）および `src/app/actions.ts`（`capRiskAsset`）の独自金額整形を共通の `formatCurrency()` へ置き換え、`src/app/summary.ts` の月間取崩し額から `{ spacedEn: true }` を解除しました。これにより英語モードの全金額表記をスペースなし（`$0`・`$100K`・`$1M`・`$3K`・`$5.3M`、`$0 M` / `$0 K` / `$3 K` 解消）へ、日本語モードのリスク資産・最終中央値を小数第 1 位固定（`1.0億円`）へ統一しました。あわせて `src/analysis-ui.ts` の基準カードを `summary.grSettings`（EN `Guardrail`）および AR-1 変動インフレ表示（`summary.inflation.ar1` / `summary.inflation.fixed`）へ統一しました。
+- **EN 版 3:4 共有 PNG 上段 KPI カードのベースライン整列・下端余白拡充**: `index.html` `#captureContainer` の上段 3 KPI カード見出し行を固定高 `h-[60px] shrink-0`・均一 `gap-2` で揃え、結果枠の `446px` 内寸バジェットを再配分（上段 `h-[188px]`・下段 `h-[128px]`、`<head>` インライン `<script>` CSP SHA-256 ハッシュおよび LF 改行は無変更維持）しました。日英ともに上段 3 カード主値の縦位置ズレ `0px`、第 3 カード副題下端余白 `20.31px`、`resScrollHeight === resClientHeight === 478` を達成しています。
+- **ドキュメントビューア（`docs.html`）モバイル 375px の表列幅・横長数式スクロール体験・フォーカス視認性改善**: `docs.html` の旧モバイル `table` ルールを撤去し、`src/docs-app.ts` で Markdown 表（列数ティア `sm`/`md`/`lg`/`xl` 付き `.docs-table-shell`）および KaTeX display 数式（HTML5 妥当な `<span class="docs-math-shell">`）を非スクロール外側シェルでラップしました。実際に横溢れする要素にのみ `updateScrollableIndicators()`（`rAF`＋`document.fonts.ready`＋単一 `resize` リスナー）でエッジフェード・控えめなスクロールヒント・キーボード／ARIA 属性（`tabindex="0"`, `role="region"`, `aria-label`）を動的付与し、インセット `:focus-visible`（`outline-offset: -2px`）およびビューポート内封じ込め（`overflow: hidden`）により全主要ドキュメントでモバイル 375px の横溢れゼロ（`scrollWidth === 375`）を維持しています。
+
+### 変更
+- **比較タブ実行中 disabled UX の統一**: `src/comparison-ui.ts` および `css/style.css` で、実行中の行内チェックボックストグル 3 種親 `<label>`（`expenseChangeEnabled`, `cashBufferEnabled`, `guardrailEnabled`）・`#commonPathsInput`・`#addScenarioBtn`・`.drag-handle`・`.action-menu-trigger` の無効視覚表現（`opacity-50 cursor-not-allowed`、`.drag-handle:active` 競合解消、disabled ホバー時の色・背景変化抑止）を統一し、`css/tailwind.css` を再ビルドしました。
+- **README ファーストビュー整備とスクリーンショット刷新**: `README.md`・`README-ja.md` から破損していた DeepWiki バッジを削除し、`docs/assets/readme/fire-simulator-overview.png` を最新 UI（`1400×1397`、英語 UI・実ブラウザ初期デフォルト Cash Buffer ON / `$100K`＋固定シード `123456`、心理的負荷 KPI・途中取崩し変更トグル・統一通貨表記入り）へ差し替えました。
+- **内部ドキュメント同期**: `docs/internal/testing-guide.md`（54 ファイル / 567 ケース）、`docs/internal/release-checklist.template.md`（スペースなし USD 例示）、および `docs/internal/style-guide.md`（CSS クエリ文字列）を同期しました。
+
+### 追加
+- **UI/UX 統一・ドキュメントスクロール回帰テスト追加（567 テスト）**: `tests/unit/summary.test.ts`（+2）、`tests/unit/save-image.test.ts`（+1）、`tests/integration/analysis-ui.test.ts`（+2）、`tests/integration/comparison-ui.test.ts`（+1）、`tests/unit/docs-render.test.ts`（+3）を拡充し、全 54 ファイル / 567 テストケース（カバレッジ Stmts 99.36% / Branch 96.55% / Funcs 100% / Lines 99.87%）を達成しました。
+
+> **シミュレーション計算アルゴリズムおよび数学的再現性は 100% 保持されており、正規化済み入力に対するコア計算結果は既存ゴールデンフィクスチャに対し v2.x および v3.0.0〜v3.2.6 とビット単位で完全に一致します。**
+
 ## [v3.2.6] - 2026-12-25
 
 ### 修正

@@ -284,4 +284,48 @@ describe('comparison-ui integration', () => {
         expect(idleLabel.className).toContain('cursor-pointer');
         expect(idleLabel.className).not.toContain('cursor-not-allowed');
     });
+
+    it('applies unified disabled visual classes to inline checkbox toggle labels, #commonPathsInput, #addScenarioBtn, and .drag-handle while running', () => {
+        const inlineToggleFields = ['expenseChangeEnabled', 'cashBufferEnabled', 'guardrailEnabled'];
+
+        CS.setIsRunning(true);
+        renderComparisonTab();
+
+        for (const field of inlineToggleFields) {
+            const input = document.querySelector<HTMLInputElement>(`input.scenario-checkbox[data-field="${field}"]`)!;
+            const label = input.closest('label')!;
+            expect(input.disabled).toBe(true);
+            expect(label.className).toContain('opacity-50');
+            expect(label.className).toContain('cursor-not-allowed');
+            expect(label.className).not.toContain('cursor-pointer');
+        }
+
+        const pathsInput = document.getElementById('commonPathsInput') as HTMLInputElement;
+        const addBtn = document.getElementById('addScenarioBtn') as HTMLButtonElement;
+        const dragHandle = document.querySelector<HTMLElement>('.drag-handle')!;
+        expect(pathsInput.disabled).toBe(true);
+        expect(pathsInput.className).toContain('disabled:opacity-50');
+        expect(pathsInput.className).toContain('disabled:cursor-not-allowed');
+        expect(addBtn.disabled).toBe(true);
+        expect(addBtn.className).toContain('disabled:opacity-50');
+        expect(addBtn.className).toContain('disabled:cursor-not-allowed');
+        expect(dragHandle.className).toContain('opacity-50');
+        expect(dragHandle.className).toContain('cursor-not-allowed');
+        expect(dragHandle.className).not.toContain('cursor-grab');
+
+        CS.setIsRunning(false);
+        renderComparisonTab();
+
+        for (const field of inlineToggleFields) {
+            const input = document.querySelector<HTMLInputElement>(`input.scenario-checkbox[data-field="${field}"]`)!;
+            const label = input.closest('label')!;
+            expect(input.disabled).toBe(false);
+            expect(label.className).toContain('cursor-pointer');
+            expect(label.className).not.toContain('cursor-not-allowed');
+        }
+
+        const idleDragHandle = document.querySelector<HTMLElement>('.drag-handle')!;
+        expect(idleDragHandle.className).toContain('cursor-grab');
+        expect(idleDragHandle.className).not.toContain('cursor-not-allowed');
+    });
 });

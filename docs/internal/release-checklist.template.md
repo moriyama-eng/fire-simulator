@@ -178,8 +178,8 @@ When releasing a new version, please perform manual verification using the follo
 - [ ] After switching to English mode, no Japanese text remains in the UI (except for the "日本語" button itself) — <result or reason>
 - [ ] The currency display in the Simulation tab is displayed in the correct units — <result or reason>
   - Form inputs (`unit.oku` / `unit.man`): Initial risk assets `1.0` `M`, Initial cash buffer `100` `K` (no `$` prefix)
-  - Summary card condition rows: `$1 M` / `$100 K`
-- [ ] The "Final Assets (Median)" on the summary card is displayed correctly in English mode (e.g., `$5.5 M`) — <result or reason>
+  - Summary card condition rows: `$1M` / `$100K` / `$3K` (no space before unit via `formatCurrency()` / `formatMonthlyWithdrawal()`)
+- [ ] The "Final Assets (Median)" on the summary card is displayed correctly in English mode (e.g., `$5.5M`, no space before unit via `formatCurrency()`) — <result or reason>
 - [ ] The base values of the factors "Initial risk assets" and "Initial cash buffer" in the Analysis tab are displayed in the correct USD unit — <result or reason>
 - [ ] In the target table of the Analysis tab, long factor names (e.g., "Initial cash buffer") do not overflow the cell without wrapping, and horizontal scrolling or ellipsis is used if they do overflow — <result or reason>
 - [ ] The decimal values entered manually do not disappear when operating the stepper button in English mode — <result or reason>

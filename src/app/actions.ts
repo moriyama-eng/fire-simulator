@@ -330,9 +330,7 @@ export async function saveImage(): Promise<void> {
         const isJa = lang.startsWith('ja');
         const capRiskAsset = document.getElementById('capRiskAsset');
         if (capRiskAsset) {
-            capRiskAsset.textContent = isJa
-                ? (params.initialRiskAsset / 100000000).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '\u5104\u5186'
-                : formatCurrency(params.initialRiskAsset, '\u5104\u5186');
+            capRiskAsset.textContent = formatCurrency(params.initialRiskAsset, '\u5104\u5186');
         }
         const capCash = document.getElementById('capCash');
         if (capCash) {

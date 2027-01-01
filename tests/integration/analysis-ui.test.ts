@@ -133,6 +133,42 @@ describe('Base scenario card', () => {
     expect(enDetail).not.toContain('$0K');
     setLanguage('ja');
   });
+
+  it('uses summary.grSettings label (Guardrail in EN) instead of gr.title in base scenario card', () => {
+    setLanguage('en');
+    AS.setBaseContext({}, makeBaseEffectiveParams({ cashBufferToggle: false, guardrailToggle: false }));
+    renderAnalysisTab();
+    const enDetail = document.getElementById('card1Detail')?.textContent ?? '';
+    expect(enDetail).toContain('Cash buffer: OFF | Guardrail: OFF');
+    expect(enDetail).not.toContain('Spending Guardrail Settings');
+
+    setLanguage('ja');
+    AS.setBaseContext({}, makeBaseEffectiveParams({ cashBufferToggle: true, guardrailToggle: true }));
+    renderAnalysisTab();
+    const jaDetail = document.getElementById('card1Detail')?.textContent ?? '';
+    expect(jaDetail).toContain('現金バッファ設定: ON | 支出ガードレール設定: ON');
+  });
+
+  it('renders AR-1 variable inflation with volatility when useArInflation is true and fixed format when false in JA and EN', () => {
+    setLanguage('ja');
+    AS.setBaseContext({}, makeBaseEffectiveParams({ useArInflation: true, inflationRate: 2.0, infVol: 1.5 }));
+    renderAnalysisTab();
+    expect(document.getElementById('card1Detail')?.textContent).toContain('AR-1変動 (2.0%, Vol:1.5%)');
+
+    AS.setBaseContext({}, makeBaseEffectiveParams({ useArInflation: false, inflationRate: 2.0 }));
+    renderAnalysisTab();
+    expect(document.getElementById('card1Detail')?.textContent).toContain('固定 (2.0%)');
+
+    setLanguage('en');
+    AS.setBaseContext({}, makeBaseEffectiveParams({ useArInflation: true, inflationRate: 2.0, infVol: 1.5 }));
+    renderAnalysisTab();
+    expect(document.getElementById('card1Detail')?.textContent).toContain('AR-1 (2.0%, Vol:1.5%)');
+
+    AS.setBaseContext({}, makeBaseEffectiveParams({ useArInflation: false, inflationRate: 2.0 }));
+    renderAnalysisTab();
+    expect(document.getElementById('card1Detail')?.textContent).toContain('Fixed (2.0%)');
+    setLanguage('ja');
+  });
 });
 
 describe('Factor selection UI', () => {

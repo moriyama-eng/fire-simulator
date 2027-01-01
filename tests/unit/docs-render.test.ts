@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { marked } from 'marked';
-import { renderDocTokens, setActiveNavLink, makeSlug, renderMath, scrollToHashTarget } from '../../src/docs-app.js';
+import { renderDocTokens, setActiveNavLink, makeSlug, renderMath, scrollToHashTarget, getTableColTier, updateScrollableIndicators } from '../../src/docs-app.js';
 
 describe('docs-render DOM tree builder', () => {
   it('drops raw html tokens, script tags, and iframes completely', () => {
@@ -310,6 +310,146 @@ describe('docs-render DOM tree builder', () => {
       } finally {
         vi.unstubAllGlobals();
       }
+    });
+  });
+
+  describe('mobile scroll shells and dynamic scroll affordances', () => {
+    it('wraps rendered tables in .docs-table-shell with accurate data-cols and data-col-tier attributes', () => {
+      const md = `
+| Key | Meaning |
+|---|---|
+| A | Alpha |
+
+| Param | Type | Notes |
+|---|---|---|
+| x | number | Sample note |
+
+| C1 | C2 | C3 | C4 | C5 | C6 |
+|---|---|---|---|---|---|
+| 1 | 2 | 3 | 4 | 5 | 6 |
+`;
+      const tokens = marked.lexer(md);
+      const { container } = renderDocTokens(tokens, 'reference', 'http://localhost:5173/docs.html');
+      const shells = Array.from(container.querySelectorAll<HTMLElement>('.docs-table-shell'));
+
+      expect(shells.length).toBe(3);
+      expect(shells[0].getAttribute('data-cols')).toBe('2');
+      expect(shells[0].getAttribute('data-col-tier')).toBe('sm');
+      expect(shells[1].getAttribute('data-cols')).toBe('3');
+      expect(shells[1].getAttribute('data-col-tier')).toBe('md');
+      expect(shells[2].getAttribute('data-cols')).toBe('6');
+      expect(shells[2].getAttribute('data-col-tier')).toBe('xl');
+
+      expect(getTableColTier(4)).toBe('lg');
+      expect(getTableColTier(5)).toBe('lg');
+
+      for (const shell of shells) {
+        expect(shell.querySelector('.docs-scroll-hint')?.getAttribute('aria-hidden')).toBe('true');
+        expect(shell.querySelector('.docs-scroll-viewport > .docs-table-scroll > table')).not.toBeNull();
+      }
+    });
+
+    it('wraps .katex-display blocks inside HTML5-valid <span> shells while preserving translate="no" on math and immediate parent', () => {
+      const container = document.createElement('div');
+      container.innerHTML = `<p>$$\\sum_{i=1}^n x_i$$</p>`;
+
+      const mockRender = (el: HTMLElement) => {
+        const p = el.querySelector('p')!;
+        const span = document.createElement('span');
+        span.className = 'katex-display';
+        span.textContent = 'sum';
+        p.replaceChildren(span);
+      };
+      (window as unknown as { renderMathInElement?: typeof mockRender }).renderMathInElement = mockRender;
+
+      try {
+        renderMath(container);
+
+        const shell = container.querySelector('p > span.docs-scroll-shell.docs-math-shell');
+        expect(shell).not.toBeNull();
+        expect(shell?.tagName).toBe('SPAN');
+        expect(shell?.querySelector(':scope > span.docs-scroll-hint')).not.toBeNull();
+        const viewport = shell?.querySelector(':scope > span.docs-scroll-viewport');
+        expect(viewport).not.toBeNull();
+        expect(viewport?.getAttribute('translate')).toBe('no');
+        expect(viewport?.classList.contains('notranslate')).toBe(true);
+        const displayEl = viewport?.querySelector(':scope > .katex-display');
+        expect(displayEl).not.toBeNull();
+        expect(displayEl?.getAttribute('translate')).toBe('no');
+      } finally {
+        delete (window as unknown as { renderMathInElement?: typeof mockRender }).renderMathInElement;
+      }
+    });
+
+    it('dynamically toggles data-scrollable, edge flags, and keyboard/ARIA attributes only when overflowing', () => {
+      const root = document.createElement('div');
+      root.innerHTML = `
+        <div class="docs-scroll-shell docs-table-shell">
+          <div class="docs-scroll-hint" aria-hidden="true">Scroll horizontally →</div>
+          <div class="docs-scroll-viewport">
+            <div class="docs-table-scroll"><table></table></div>
+          </div>
+        </div>
+        <span class="docs-scroll-shell docs-math-shell">
+          <span class="docs-scroll-hint" aria-hidden="true">Scroll formula →</span>
+          <span class="docs-scroll-viewport">
+            <span class="katex-display"></span>
+          </span>
+        </span>
+      `;
+      const tableShell = root.querySelector<HTMLElement>('.docs-table-shell')!;
+      const tableScroller = root.querySelector<HTMLElement>('.docs-table-scroll')!;
+      const mathShell = root.querySelector<HTMLElement>('.docs-math-shell')!;
+      const mathScroller = root.querySelector<HTMLElement>('.katex-display')!;
+
+      let tableScrollWidth = 600;
+      let tableClientWidth = 335;
+      let tableScrollLeft = 0;
+      Object.defineProperty(tableScroller, 'scrollWidth', { get: () => tableScrollWidth, configurable: true });
+      Object.defineProperty(tableScroller, 'clientWidth', { get: () => tableClientWidth, configurable: true });
+      Object.defineProperty(tableScroller, 'scrollLeft', {
+        get: () => tableScrollLeft,
+        set: (v: number) => { tableScrollLeft = v; },
+        configurable: true,
+      });
+
+      Object.defineProperty(mathScroller, 'scrollWidth', { value: 300, configurable: true });
+      Object.defineProperty(mathScroller, 'clientWidth', { value: 335, configurable: true });
+
+      updateScrollableIndicators(root);
+
+      // Overflowing table gets scrollable + right fade + keyboard/ARIA region
+      expect(tableShell.getAttribute('data-scrollable')).toBe('true');
+      expect(tableShell.getAttribute('data-scroll-right')).toBe('true');
+      expect(tableShell.hasAttribute('data-scroll-left')).toBe(false);
+      expect(tableScroller.getAttribute('tabindex')).toBe('0');
+      expect(tableScroller.getAttribute('role')).toBe('region');
+      expect(tableScroller.getAttribute('aria-label')).toBe('Scrollable table');
+
+      // Non-overflowing formula gets no scroll attributes or tab stop
+      expect(mathShell.hasAttribute('data-scrollable')).toBe(false);
+      expect(mathScroller.hasAttribute('tabindex')).toBe(false);
+      expect(mathScroller.hasAttribute('role')).toBe(false);
+
+      // Scrolling to middle enables both fades; scrolling to right end clears right fade
+      tableScrollLeft = 100;
+      tableScroller.dispatchEvent(new Event('scroll'));
+      expect(tableShell.getAttribute('data-scroll-left')).toBe('true');
+      expect(tableShell.getAttribute('data-scroll-right')).toBe('true');
+
+      tableScrollLeft = 265;
+      tableScroller.dispatchEvent(new Event('scroll'));
+      expect(tableShell.getAttribute('data-scroll-left')).toBe('true');
+      expect(tableShell.hasAttribute('data-scroll-right')).toBe(false);
+
+      // Resizing wide clears all scrollable & ARIA attributes
+      tableScrollWidth = 335;
+      updateScrollableIndicators(root);
+      expect(tableShell.hasAttribute('data-scrollable')).toBe(false);
+      expect(tableShell.hasAttribute('data-scroll-left')).toBe(false);
+      expect(tableScroller.hasAttribute('tabindex')).toBe(false);
+      expect(tableScroller.hasAttribute('role')).toBe(false);
+      expect(tableScroller.hasAttribute('aria-label')).toBe(false);
     });
   });
 });

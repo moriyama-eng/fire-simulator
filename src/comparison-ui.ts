@@ -377,7 +377,7 @@ export function renderComparisonTab(): void {
             </div>
             <div class="flex items-center gap-2">
                 <label class="text-xs text-slate-300">${t('sim.paths')}</label>
-                <input type="number" id="commonPathsInput" value="${commonPaths}" min="5000" max="50000" step="5000" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 min-w-[120px] w-auto flex-1 text-sm" ${isRunning ? 'disabled' : ''}>
+                <input type="number" id="commonPathsInput" value="${commonPaths}" min="5000" max="50000" step="5000" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 min-w-[120px] w-auto flex-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed" ${isRunning ? 'disabled' : ''}>
             </div>
         </div>
     </div>
@@ -399,7 +399,7 @@ export function renderComparisonTab(): void {
                         <span class="scenario-name font-bold text-indigo-300 editable" contenteditable="${!isRunning}" data-field="name" data-id="${s.id}" aria-label="${t('comparison.scenarioName')}">${escapeHtml(s.name)}</span>
                     </div>
                     <div class="action-menu-wrapper mt-1 flex items-center justify-center gap-1" data-id="${s.id}">
-                        <span class="drag-handle text-slate-500 ${isRunning ? 'opacity-50' : ''} cursor-grab">
+                        <span class="drag-handle text-slate-500 ${isRunning ? 'opacity-50 cursor-not-allowed' : 'cursor-grab'}">
                             <svg class="drag-handle-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Drag handle">
                                 <path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                             </svg>
@@ -424,7 +424,7 @@ export function renderComparisonTab(): void {
     }
     html += `
                 <th class="add-column bg-slate-800/20 border-b border-slate-700 p-3" scope="col">
-                    <button id="addScenarioBtn" data-action="add" class="w-8 h-8 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 rounded-full text-white font-bold transition-colors shadow-md shadow-indigo-500/20 mx-auto" ${isRunning ? 'disabled' : ''} title="${t('comparison.addScenario')}">
+                    <button id="addScenarioBtn" data-action="add" class="w-8 h-8 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 rounded-full text-white font-bold transition-colors shadow-md shadow-indigo-500/20 mx-auto disabled:opacity-50 disabled:cursor-not-allowed" ${isRunning ? 'disabled' : ''} title="${t('comparison.addScenario')}">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                             <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"/>
                         </svg>
@@ -468,7 +468,8 @@ export function renderComparisonTab(): void {
                     isDisabledByCondition = true;
                 }
             }
-            const disabledAttr = (isRunning || isDisabledByCondition) ? 'disabled' : '';
+            const isDisabled = Boolean(isRunning || isDisabledByCondition);
+            const disabledAttr = isDisabled ? 'disabled' : '';
             const disabledClass = isDisabledByCondition ? 'opacity-50 cursor-not-allowed bg-slate-900' : '';
             const isPending = !scenario.result || scenario.error;
             const pendingClass = isPending ? 'pending-col' : '';
@@ -524,7 +525,7 @@ export function renderComparisonTab(): void {
                 const isChecked = scenario.inputs[rowDef.field];
                 rowHtml += `<td class="p-3 border-b border-slate-700 text-center ${pendingClass}">
                     <div class="flex justify-center items-center">
-                        <label class="relative inline-flex items-center cursor-pointer">
+                        <label class="relative inline-flex items-center ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
                             <input type="checkbox" data-id="${scenario.id}" data-field="${rowDef.field}" class="scenario-checkbox sr-only peer" ${isChecked ? 'checked' : ''} ${disabledAttr}>
                             <div class="toggle-bg w-7 h-3.5 bg-slate-600 rounded-full peer peer-checked:bg-indigo-600"></div>
                             <div class="toggle-dot absolute left-[2px] top-[2px] w-2.5 h-2.5 bg-white rounded-full peer-checked:translate-x-3.5"></div>

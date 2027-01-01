@@ -807,7 +807,11 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 8px;
 }
 
-.drag-handle:active {
+.drag-handle.cursor-not-allowed {
+    cursor: not-allowed;
+}
+
+.drag-handle:not(.cursor-not-allowed):active {
     cursor: grabbing;
 }
 
@@ -886,6 +890,16 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .action-menu-trigger:hover {
     background: rgba(99, 102, 241, 0.15);
+}
+
+.action-menu-trigger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.action-menu-trigger:disabled:hover {
+    background: transparent;
+    color: #94a3b8;
 }
 
 .action-dropdown {

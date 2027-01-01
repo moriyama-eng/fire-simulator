@@ -256,6 +256,23 @@ export function renderDocTokens(
       }
 
       case 'table': {
+        const colCount = token.header?.length || token.rows?.[0]?.length || 0;
+        const shell = document.createElement('div');
+        shell.className = 'docs-scroll-shell docs-table-shell';
+        shell.setAttribute('data-cols', String(colCount));
+        shell.setAttribute('data-col-tier', getTableColTier(colCount));
+
+        const hint = document.createElement('div');
+        hint.className = 'docs-scroll-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        hint.textContent = 'Scroll horizontally \u2192';
+
+        const viewport = document.createElement('div');
+        viewport.className = 'docs-scroll-viewport';
+
+        const scroller = document.createElement('div');
+        scroller.className = 'docs-table-scroll';
+
         const table = document.createElement('table');
         if (token.header && token.header.length > 0) {
           const thead = document.createElement('thead');
@@ -289,7 +306,11 @@ export function renderDocTokens(
           }
           table.appendChild(tbody);
         }
-        parent.appendChild(table);
+        scroller.appendChild(table);
+        viewport.appendChild(scroller);
+        shell.appendChild(hint);
+        shell.appendChild(viewport);
+        parent.appendChild(shell);
         break;
       }
 
@@ -367,10 +388,68 @@ export function scrollToHashTarget(hash: string): boolean {
   }
 }
 
+/** Returns the responsive minimum-width tier for a Markdown table based on column count. */
+export function getTableColTier(colCount: number): 'sm' | 'md' | 'lg' | 'xl' {
+  if (colCount <= 2) return 'sm';
+  if (colCount === 3) return 'md';
+  if (colCount <= 5) return 'lg';
+  return 'xl';
+}
+
+/**
+ * Syncs scroll affordance attributes (`data-scrollable`, `data-scroll-left`, `data-scroll-right`)
+ * and keyboard/ARIA region attributes only on `.docs-scroll-shell` containers whose content
+ * actually overflows horizontally. Binds a single passive `scroll` listener per scroller.
+ */
+export function updateScrollableIndicators(root: HTMLElement): void {
+  const shells = root.querySelectorAll<HTMLElement>('.docs-scroll-shell');
+  shells.forEach(shell => {
+    const scroller = shell.querySelector<HTMLElement>('.docs-table-scroll, .katex-display');
+    if (!scroller) return;
+
+    const isTable = shell.classList.contains('docs-table-shell');
+    const syncEdges = (): void => {
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      const isScrollable = maxScroll > 1;
+      if (isScrollable) {
+        shell.setAttribute('data-scrollable', 'true');
+        if (scroller.scrollLeft > 1) {
+          shell.setAttribute('data-scroll-left', 'true');
+        } else {
+          shell.removeAttribute('data-scroll-left');
+        }
+        if (scroller.scrollLeft < maxScroll - 1) {
+          shell.setAttribute('data-scroll-right', 'true');
+        } else {
+          shell.removeAttribute('data-scroll-right');
+        }
+        scroller.setAttribute('tabindex', '0');
+        scroller.setAttribute('role', 'region');
+        scroller.setAttribute('aria-label', isTable ? 'Scrollable table' : 'Scrollable formula');
+      } else {
+        shell.removeAttribute('data-scrollable');
+        shell.removeAttribute('data-scroll-left');
+        shell.removeAttribute('data-scroll-right');
+        scroller.removeAttribute('tabindex');
+        scroller.removeAttribute('role');
+        scroller.removeAttribute('aria-label');
+      }
+    };
+
+    syncEdges();
+
+    if (scroller.dataset.scrollBound !== '1') {
+      scroller.dataset.scrollBound = '1';
+      scroller.addEventListener('scroll', syncEdges, { passive: true });
+    }
+  });
+}
+
 /**
  * Renders KaTeX math expressions inside `container` using `$$`, `\[`, and `\(` delimiters
- * (excluding single `$` to prevent collisions with USD currency literals), and marks math nodes
- * and their parent containers as non-translatable to prevent browser-translation DOM mutation.
+ * (excluding single `$` to prevent collisions with USD currency literals), wraps `.katex-display`
+ * blocks in an HTML5-valid `<span>` non-scrolling shell for edge fades and scroll hints, and
+ * marks math nodes and their immediate parent containers as non-translatable.
  */
 export function renderMath(container: HTMLElement): void {
   const win = typeof window !== 'undefined' ? (window as unknown as { renderMathInElement?: (el: HTMLElement, opts: unknown) => void }) : undefined;
@@ -388,7 +467,30 @@ export function renderMath(container: HTMLElement): void {
     // Graceful degradation: raw text is already populated in container before mounting
   }
 
-  // Mark math elements and their parent containers as non-translatable (protects KaTeX DOM from browser translation mutation)
+  // Wrap display math blocks in HTML5-valid <span> shells before applying translate="no"
+  container.querySelectorAll<HTMLElement>('.katex-display').forEach(displayEl => {
+    if (displayEl.closest('.docs-math-shell')) return;
+    const parent = displayEl.parentNode;
+    if (!parent) return;
+
+    const shell = document.createElement('span');
+    shell.className = 'docs-scroll-shell docs-math-shell';
+
+    const hint = document.createElement('span');
+    hint.className = 'docs-scroll-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = 'Scroll formula \u2192';
+
+    const viewport = document.createElement('span');
+    viewport.className = 'docs-scroll-viewport';
+
+    parent.insertBefore(shell, displayEl);
+    viewport.appendChild(displayEl);
+    shell.appendChild(hint);
+    shell.appendChild(viewport);
+  });
+
+  // Mark math elements and their immediate parent containers as non-translatable (protects KaTeX DOM from browser translation mutation)
   container.querySelectorAll('.katex, .katex-display').forEach(el => {
     el.setAttribute('translate', 'no');
     el.classList.add('notranslate');
@@ -498,6 +600,23 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     contentEl.replaceChildren(container);
     loadingEl.style.display = 'none';
     contentEl.style.display = 'block';
+
+    updateScrollableIndicators(contentEl);
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        if (reqId === loadRequestId) {
+          updateScrollableIndicators(contentEl);
+        }
+      });
+    }
+    const fontSet = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts;
+    if (fontSet && fontSet.ready) {
+      fontSet.ready.then(() => {
+        if (reqId === loadRequestId) {
+          updateScrollableIndicators(contentEl);
+        }
+      }).catch(() => {});
+    }
 
     if (tocSection && headings.length > 0) {
       const label = document.createElement('div');
@@ -619,6 +738,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       loadDoc(fallback);
     }
   });
+
+  window.addEventListener('resize', () => {
+    if (contentEl && contentEl.style.display !== 'none') {
+      updateScrollableIndicators(contentEl);
+    }
+  }, { passive: true });
 
   init();
 }

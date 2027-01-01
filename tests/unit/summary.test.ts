@@ -276,16 +276,16 @@ describe('summary cards', () => {
                 monthlyExpense: 300_000,
                 expenseChangeToggle: true,
                 expenseChangeYear: 16,
-                postChangeMonthlyExpense: 250_000, // $2.5 K
+                postChangeMonthlyExpense: 250_000, // $2.5K
             }
         );
         const enText = document.getElementById('summaryCardContainer')?.textContent ?? '';
         expect(enText).toContain('Monthly withdrawal (Scheduled)');
-        expect(enText).toContain('$3 K → $2.5 K');
+        expect(enText).toContain('$3K → $2.5K');
         expect(enText).toContain('From Yr 16 (real terms)');
         expect(enText).not.toContain('{0}');
 
-        // Zero post-change expense in EN renders as $0 (never $0 K)
+        // Zero post-change expense in EN renders as $0 (never $0K or $0 K)
         updateSummaryCard(
             makeSummaryResult(),
             {
@@ -297,7 +297,83 @@ describe('summary cards', () => {
             }
         );
         const enZeroText = document.getElementById('summaryCardContainer')?.textContent ?? '';
-        expect(enZeroText).toContain('$3 K → $0');
+        expect(enZeroText).toContain('$3K → $0');
         expect(enZeroText).not.toContain('$0 K');
+        expect(enZeroText).not.toContain('$0K');
+    });
+
+    it('formats finalMedian, initialRiskAsset, and initialCashBuffer via formatCurrency() with 1-decimal JA oku and unspaced EN units', () => {
+        document.body.innerHTML = '<div id="summaryCardContainer"></div>';
+
+        setLanguage('ja');
+        updateSummaryCard(
+            makeSummaryResult({ finalMedian: 200_000_000 }),
+            {
+                ...makeSummaryParams(),
+                initialRiskAsset: 100_000_000,
+                initialCashBuffer: 10_000_000,
+                cashBufferToggle: true,
+            }
+        );
+        const jaText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(jaText).toContain('2.0億円');
+        expect(jaText).toContain('1.0億円');
+        expect(jaText).toContain('1,000万円');
+
+        setLanguage('en');
+        updateSummaryCard(
+            makeSummaryResult({ finalMedian: 538_074_816 }),
+            {
+                ...makeSummaryParams(),
+                initialRiskAsset: 50_000_000, // $500K (auto unit promotion, not $0.5 M)
+                initialCashBuffer: 10_000_000, // $100K
+                monthlyExpense: 300_000, // $3K
+                cashBufferToggle: true,
+            }
+        );
+        const enText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(enText).toContain('$5.4M');
+        expect(enText).toContain('$500K');
+        expect(enText).toContain('$100K');
+        expect(enText).toContain('$3K');
+        expect(enText).not.toContain('$5.4 M');
+        expect(enText).not.toContain('$0.5 M');
+        expect(enText).not.toContain('$100 K');
+        expect(enText).not.toContain('$3 K');
+    });
+
+    it('renders zero monetary values in EN summary card as $0 (never $0 M or $0 K) and 0万円 in JA when CB is ON', () => {
+        document.body.innerHTML = '<div id="summaryCardContainer"></div>';
+
+        setLanguage('en');
+        updateSummaryCard(
+            makeSummaryResult({ finalMedian: 0 }),
+            {
+                ...makeSummaryParams(),
+                initialRiskAsset: 0,
+                initialCashBuffer: 0,
+                cashBufferToggle: true,
+            }
+        );
+        const enText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(enText).toContain('$0');
+        expect(enText).not.toContain('$0 M');
+        expect(enText).not.toContain('$0 K');
+        expect(enText).not.toContain('$0M');
+        expect(enText).not.toContain('$0K');
+
+        setLanguage('ja');
+        updateSummaryCard(
+            makeSummaryResult({ finalMedian: 0 }),
+            {
+                ...makeSummaryParams(),
+                initialRiskAsset: 0,
+                initialCashBuffer: 0,
+                cashBufferToggle: true,
+            }
+        );
+        const jaText = document.getElementById('summaryCardContainer')?.textContent ?? '';
+        expect(jaText).toContain('0.0億円');
+        expect(jaText).toContain('0万円');
     });
 });

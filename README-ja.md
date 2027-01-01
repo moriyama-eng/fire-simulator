@@ -1,7 +1,5 @@
 [English](./README.md) | [日本語](./README-ja.md)
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/moriyama-eng/fire-simulator)
-
 # FIRE Monte Carlo Simulator
 
 市場リターン、インフレ、支出、ポートフォリオの不確実性を考慮し、FIRE後の資産持続性をモンテカルロ法で検証するブラウザベースのシミュレータです。
@@ -166,7 +164,7 @@ CLIはブラウザを開かずに同一シミュレーションモデルへア�
 
 ## バージョン / 更新履歴
 
-**現行リリース: v3.2.6**
+**現行リリース: v3.2.7**
 
 全更新履歴は [CHANGELOG-ja.md](./CHANGELOG-ja.md) を参照してください。
 
